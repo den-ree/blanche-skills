@@ -12,30 +12,33 @@
 
 ## How to use this file
 
-This checklist was generated from `wip-docs/updates.md` entries after all steps completed.
-Go through each file, open it, and check the box when satisfied.
-Add a note if something needs fixing — then decide whether it's a new `fix/` or an additional step.
+Checklist of **manual** done criteria and brief success criteria after all steps completed.
+Automated `test:` / `build:` evidence is in `updates.md` (Evidence). Use the product PR diff for file-level review.
 
 ---
 
-## Files to review
+## How to run
 
-<!-- Generated from updates.md step entries. Each file that was created or modified appears here. -->
+_From tracking `project/environment.md` when present._
 
-### [Step 1 name]
-
-- [ ] `path/to/file.swift`  
-  _Why: New `TokenRefreshHandler` added — verify error path handles expired tokens correctly_
-
-- [ ] `path/to/other.swift`  
-  _Why: `AuthManager.init` modified — check it doesn't break existing call sites_
+- Dev server: …
+- Verification commands: …
 
 ---
 
-### [Step 2 name]
+## Manual checks
 
-- [ ] `path/to/file.ts`  
-  _Why: New Firebase callable — verify input validation and error response shape_
+### [Step name]
+
+- [ ] `manual: <criterion from plan Done Criteria>`
+
+---
+
+## Not run here
+
+_Automated criteria the executor could not run (e.g. Linux cloud on an Apple project)._
+
+- [ ] `test: …` — reason: …
 
 ---
 

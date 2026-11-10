@@ -45,6 +45,7 @@ Personal overrides (ports, absolute paths, private flags) belong in `local.md` i
 
 - `local.md` / `local.*` are gitignored by convention and must never hold secrets that belong in a proper secret store.
 - Committed files above only reference env _paths_ (e.g. `.env.local`), never secret values.
+- Agent PRs need the blanche **GitHub App** secrets (`BLANCHE_GITHUB_APP_ID` + private key path/PEM) in the agent/runtime secret store — see skill `references/docs/blanche-github-app.md`. Reference env names here if useful, never key material.
 
 ---
 

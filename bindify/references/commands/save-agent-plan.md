@@ -22,6 +22,7 @@ Generate and save `plan.md` from an approved `proposal.md` into the active `wip-
 | `PATH_TO_PROPOSAL_MD` | no | Defaults to `wip-docs/proposal.md` |
 | `PATH_TO_BRIEF_MD` | no | Defaults to `wip-docs/brief.md` |
 | `ALLOW_OVERWRITE` | no | `true` only when human explicitly approves replacing an existing `plan.md` |
+| `CHAT_DECISION` | no | Explicit user words from this chat approving/rejecting the proposal. When set, fill `Human review` before generating the plan |
 
 ---
 
@@ -33,13 +34,7 @@ Write to:
 wip-docs/plan.md
 ```
 
-If `plan.md` already exists and `ALLOW_OVERWRITE` is not `true`, create:
-
-```
-wip-docs/plan-v2.md
-```
-
-Increment (`plan-v3.md`, `plan-v4.md`, ...) if needed.
+If `plan.md` already exists and `ALLOW_OVERWRITE` is not `true`, stop and ask. Do not write `plan-v2.md`. Revisions after publish use `plan-iteration-N/` branches via `publish-plan`.
 
 ---
 
@@ -53,89 +48,40 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md` stays 
    - Confirm metadata matches existing `brief.md` / `proposal.md` when present
    - If path is ambiguous, stop and ask the human
 
-2. Validate proposal approval
+2. Resolve approval
    - Read `PATH_TO_PROPOSAL_MD` fully
-   - Confirm `Human review -> Decision` is `approved` or `approved with changes`
-   - If decision is missing, `rejected`, or ambiguous, stop and ask
+   - If `Human review → Decision` is already `approved` or `approved with changes`, use it
+   - Else if the user made an **explicit** statement about this proposal in chat (`CHAT_DECISION` or clear words like "approved", "approved with changes: …", "rejected"):
+     - Fill `Human review` on the proposal: Decision, `Recorded: YYYY-MM-DD — "<quoted words>"`, plus any Changes to approach/steps they named
+     - Save the updated `proposal.md`
+   - Anything short of an explicit statement about this proposal → stop and ask
+   - If decision is `rejected` or ambiguous, stop
 
 3. Gather plan context
-   - Read proposal sections: `Approach`, `Tradeoff`, `Proposed steps`, `Risks and unknowns`
+   - Read proposal: `Primer`, `In this project`, `Proposed steps` (including Done when), `Risks and unknowns`, `Human review`
    - Read `brief.md` when available for goals, constraints, and success criteria
 
 4. Generate the execution plan
+   - Use the **skill** template `references/templates/plan.md`
    - Convert approved proposal into actionable, ordered steps
-   - Each step is the minimum work that satisfies the approved proposal. Do not add steps for later, scaffolding, or speculative flexibility.
-   - Implementation tasks name the ponytail rung: reuse, stdlib, native platform, or installed dependency when that rung holds.
-   - If the approved proposal is heavier than an earlier rung and the human was not shown that rung, stop and ask once. If they approved after seeing it, follow the approval.
-   - Respect the **Prototype-First convention**: for interactive UI features, ensure `Step-001` is scoped to a full-flow UI prototype using static/mock state
-   - Each step must include:
-     - `Step ID`
-     - `Goal`
-     - `Inputs/Dependencies`
-     - `Implementation Tasks`
-     - `Expected Outputs` (repo-relative file paths and/or artifacts)
-     - `Done Criteria`
-   - Include explicit `Out of Scope` and `Risks/Assumptions` sections
+   - `Context` carries primer subject, In this project rows, and human review changes — not rationale essays
+   - Each step is the minimum work that satisfies the approved proposal. Do not add steps for later, scaffolding, or speculative flexibility
+   - **Done Criteria** = copy each step's proposal `Done when` lines verbatim (typed `test:` / `build:` / `manual:`). Do not invent extra criteria
+   - Implementation tasks name the ponytail rung when relevant, and cite primer parameter names/values from In this project
+   - If the approved proposal is heavier than an earlier rung and the human was not shown that rung, stop and ask once. If they approved after seeing it, follow the approval
+   - Prototype-First: for interactive UI features, `Step-001` is a full-flow UI prototype using static/mock state; set `**Checkpoint:** human` on Prototype steps
+   - Each step must include: `Step ID`, `Goal`, `Inputs/Dependencies`, `Implementation Tasks`, `Expected Outputs`, `Done Criteria` (and `Checkpoint` when set)
+   - Include explicit Scope / Out of scope and Risks/Assumptions
 
 5. Save as markdown
    - Create `wip-docs/` if needed
-   - Save plan to `wip-docs/plan.md` (or versioned fallback file per Output path rules)
+   - If `plan.md` exists and `ALLOW_OVERWRITE` is not `true`, stop and ask
+   - Save to `wip-docs/plan.md`
    - Include header metadata: `Category`, `Feature`, `Plan`
    - Keep content plain markdown only
 
-6. Run link maintenance
-   - Invoke `update-links` for `wip-docs/`
-
----
-
-## Required plan template
-
-```markdown
-# Plan: <human-readable plan title>
-
-**Category:** `features` | `fixes` | `refactor` | `chore`
-**Feature:** `<feature-name>`
-**Plan:** `<plan-name>`
-**WIP path:** `wip-docs/`
-**Migration destination:** `development/<category>/<feature-name>/plans/<plan-name>/`
-**Generated From:** approved `proposal.md` (+ optional `brief.md`)
-**Date:** <YYYY-MM-DD>
-
-## Discussion Summary
-- <why this work is needed>
-- <key constraints and context>
-- <alternatives considered and why rejected>
-- <selected approach and rationale>
-
-## Scope
-- In scope: <items>
-- Out of scope: <items>
-
-## Risks and Assumptions
-- Risks: <items>
-- Assumptions: <items>
-
-## Execution Steps
-
-### Step-001: <title>
-**Goal:** <outcome>
-**Inputs/Dependencies:** <files, modules, approvals>
-**Implementation Tasks:**
-- <task 1>
-- <task 2>
-**Expected Outputs:**
-- `<repo-relative-path>`
-**Done Criteria:**
-- <observable completion condition>
-
-### Step-002: <title>
-...
-
-## Related
-- `[[brief.md]]`
-- `[[proposal.md]]`
-- `[[updates.md]]`
-```
+6. Link maintenance
+   - Do not run `update-links` here; that runs at `generate-verify` and at migration
 
 ---
 
@@ -143,19 +89,21 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md` stays 
 
 - Use repo-relative paths only
 - Do not invent decisions not present in approved proposal or brief
+- Do not invent Done Criteria beyond the proposal's Done when lines
 - Do not include source code in `plan.md`
 - Do not execute implementation work in this command
 - Do not modify `updates.md` or `verify.md`
 - Do not write the plan into the Bindify tracking submodule yet
+- Do not create `plan-v*.md` fallbacks
 - If proposal approval state is missing or invalid, stop and ask
 
 ---
 
 ## Acceptance criteria
 
-- Plan file is saved under `wip-docs/plan.md` (or versioned fallback)
+- Plan file is saved under `wip-docs/plan.md`
 - Header includes Category / Feature / Plan metadata for migration
 - Plan reflects approved proposal steps and review adjustments
-- Uses ordered, actionable steps with clear outputs and done criteria
-- Contains `Scope`, `Out of scope`, and `Risks/Assumptions`
-- `update-links` has run for `wip-docs/`
+- Done Criteria match proposal Done when lines (typed prefixes preserved)
+- Prototype steps carry `Checkpoint: human`
+- Contains `Context`, Scope, Out of scope, and Risks/Assumptions

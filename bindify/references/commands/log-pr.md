@@ -68,7 +68,7 @@ State in the log which sources were used.
    - Prefer appending the PR alignment entry to the **migrated** plan `updates.md` (or to `wip-docs/updates.md`
      if migration is deferred to `publish-bindify-pr`).
    - If the PR is a standalone fix with no plan, route to `development/fixes/<feature>/hotfixes.md` instead.
-   - Include Summary, File Changes, Key Components, **Impact & Connections**, **Architecture**.
+   - Include Summary, File Changes, Evidence (when present), **Impact & Connections**, **Architecture**, Alignment.
 6. **Write the Alignment assessment** (see format below).
 7. **Update the architecture graph.** Invoke `scan-architecture` in `fill` mode with this PR's changes as
    `SOURCE_REFS`.

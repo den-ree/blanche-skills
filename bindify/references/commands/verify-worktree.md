@@ -53,5 +53,6 @@ If `Package.swift` exists and no extra args are passed, the script runs `swift t
 
 - **Pass:** remove a stale `test-failure.log` if one exists, commit that removal, and push the branch.
 - **Fail:** write the log to `test-failure.log` at the worktree root, commit it, and push. The next `iterate-planning-mode` run on that branch must read the log first, fix the errors, and delete the file.
+- **Ready heads:** after a plan PR was marked ready, `test-failure.log` (add or remove) is the **only** allowed commit on that head. `review-plan` treats a present log as an in-scope miss.
 
 Do not run this command on a Linux cloud agent. Cloud agents edit source only; this command is the macOS verification step.

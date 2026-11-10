@@ -3,13 +3,15 @@
 Open a pull request against the Bindify tracking repo with the logs and architecture updates produced by
 `log-pr`, **including migration of active `wip-docs/` into the durable Bindify layout**.
 
+**When:** per plan, on the **plan head**, after the review round settles and human sign-off on `verify.md`, **before** the plan PR merges into its base (`feature/*` or previous plan branch). The `wip-docs/` removal and submodule bump are one blanche product commit on that plan head so the feature branch never receives another plan's WIP.
+
 The Bindify repo is a **submodule or nested repo inside the product repo** (path `.bindify/` or `bindify/`).
 This command migrates WIP artifacts, commits them on a branch in that repo, opens a PR, bumps the submodule
 pointer in the product repo, and removes `wip-docs/` from the host root.
 
 Distinct from `publish-plan`:
 - `publish-plan` kickstarts the **product** branch with committed `wip-docs/` and may write tracking `history/` for an `in-progress` card. It never writes tracking `development/`.
-- `publish-bindify-pr` is the WIP → Bindify `development/` migration/publish step, run after the product PR exists.
+- `publish-bindify-pr` is the WIP → Bindify `development/` migration/publish step for **one** plan.
 
 ---
 
@@ -68,12 +70,15 @@ If `wip-docs/` is absent, skip migration and publish whatever Bindify changes al
 2. **Branch.** In the Bindify repo, checkout `BASE`, pull, and create `BRANCH` (`log/pr-<SOURCE_PR>`).
 3. **Commit.** Stage `CHANGED_PATHS` (or all bindify changes) and commit:
    `docs(bindify): log PR #<SOURCE_PR> — <feature/plan> + architecture updates`.
-4. **Open PR.** Push and open the PR via gh:
+4. **Open PR as `blanche[bot]`.** Push the branch, then create the PR with a GitHub App installation token (so the human can review/approve). Never use the human's `gh` login:
    ```bash
-   gh pr create --base <BASE> --head <BRANCH> \
+   # SCRIPT = bindify skill references/scripts/blanche_gh_token.py
+   BLANCHE_TOKEN="$(python3 "$SCRIPT")"
+   GH_TOKEN="$BLANCHE_TOKEN" gh pr create --base <BASE> --head <BRANCH> \
      --title "Log: PR #<SOURCE_PR> — <feature/plan>" \
      --body "<summary + affected architecture objects + alignment rating; link to source PR; note WIP migration>"
    ```
+   Verify `GH_TOKEN="$BLANCHE_TOKEN" gh pr view <number> --json author --jq .author.login` is `blanche[bot]` (or your app slug + `[bot]`). App secrets: `references/docs/blanche-github-app.md` — never commit the `.pem`.
 5. **Bump submodule pointer.** In the product repo, stage the updated submodule reference so the product PR (or a
    follow-up) records which bindify log commit corresponds to it. Do not force-push.
 6. **Report.** Return the bindify PR URL, migrated destination path, whether `wip-docs/` was removed, and the updated submodule SHA.
@@ -94,7 +99,8 @@ If `wip-docs/` is absent, skip migration and publish whatever Bindify changes al
 
 - **Never commit product code into the Bindify repo** — only bindify artifacts.
 - **Never push directly to the bindify `main`** — always via a `log/...` branch + PR.
-- Use gh for PR creation; if gh is unavailable, push the branch and report the compare URL for manual PR.
+- Use a blanche GitHub App installation token (`blanche_gh_token.py`) for `gh pr create`; if credentials or gh are unavailable, push the branch and report the compare URL for a manual `blanche[bot]`-authored PR.
+- Never open the bindify log PR as the human's GitHub user.
 - If the submodule has uncommitted unrelated changes, stop and ask before staging.
 - Do not remove `wip-docs/` until copy + link maintenance succeeded.
 - Repo-relative paths only in commit bodies and markdown.
@@ -106,7 +112,7 @@ If `wip-docs/` is absent, skip migration and publish whatever Bindify changes al
 - If WIP existed: plan artifacts live under Bindify `development/<category>/<feature>/plans/<plan>/` and `wip-docs/` is gone (unless `KEEP_WIP`).
 - Coordinator is present/merged at the feature level in Bindify.
 - A `log/pr-<SOURCE_PR>` branch exists with the bindify artifacts.
-- A PR is open against the bindify `BASE` with body covering source PR, migration, architecture, and alignment.
+- A PR authored by `blanche[bot]` is open against the bindify `BASE` with body covering source PR, migration, architecture, and alignment.
 - The product repo's submodule pointer is updated to the log commit when applicable.
 
 ---

@@ -74,6 +74,7 @@ section h3 {{
 .badge-merged {{ background: #dcfce7; color: var(--merged); }}
 .badge-in-progress {{ background: #ffedd5; color: #c2410c; }}
 .badge-pr-open {{ background: #dbeafe; color: #1d4ed8; }}
+.badge-abandoned {{ background: #f3f4f6; color: #6b7280; }}
 .badge-proposed {{ background: #fef3c7; color: var(--proposed); }}
 .badge-done {{ background: #dcfce7; color: var(--merged); }}
 .badge-default {{ background: #f3f4f6; color: #6b7280; }}
@@ -305,6 +306,7 @@ function ref(refId) {{
 function badge(status) {{
   const cls = {{
     merged: "badge-merged", "in-progress": "badge-in-progress", "pr-open": "badge-pr-open",
+    abandoned: "badge-abandoned",
     proposed: "badge-proposed", done: "badge-done", passed: "badge-done",
   }}[status] || "badge-default";
   return el("span", {{ className: "badge " + cls, textContent: status }});

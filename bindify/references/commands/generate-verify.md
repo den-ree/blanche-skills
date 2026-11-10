@@ -1,24 +1,24 @@
 # Command: generate-verify
 
-Read `updates.md` for a completed plan and generate a `verify.md` human review checklist.
+Read `updates.md` for a completed plan and generate a `verify.md` human review checklist focused on **manual** criteria.
 
-This command prepares human review of the step-level execution evidence. It does not produce the root user-facing summary; that happens later via `generate-history-summary`.
+This command prepares human review of step evidence. It does not produce the root user-facing summary; that happens later via `generate-history-summary`.
 
 ---
 
 ## When to use
 
-- All steps in `plan.md` are complete
+- All steps in `plan.md` are complete (or the finish path of `iterate-planning-mode` is running)
 - All steps have a corresponding entry in `updates.md`
 - Ready to hand off: `review-plan` when the ready head is `plan/<leaf>` or `plan-iteration-N/<leaf>`, or a human when the ready head is `plan-fixes/*`
 
-`generate-verify` comes before root history summarization and WIP migration. The usual order is:
+Usual order:
 1. complete step work in `wip-docs/updates.md`
-2. run `generate-verify` → `wip-docs/verify.md` (also invoked automatically from `iterate-planning-mode` finish path)
-3. mark the product draft PR ready for review (`gh pr ready`) — done by `iterate-planning-mode` finish path
-4. on a `plan/<leaf>` or `plan-iteration-N/<leaf>` head, run `review-plan` (separate reviewer). A `plan-fixes/*` head stops here for a human — do not start another reviewer
-5. migrate via `log-pr` / `publish-bindify-pr`
-6. run `generate-history-summary`
+2. run `generate-verify` → `wip-docs/verify.md` (also from `iterate-planning-mode` finish path)
+3. mark the product draft PR ready (`gh pr ready`) — finish path
+4. on a `plan/<leaf>` or `plan-iteration-N/<leaf>` head, run `review-plan`
+5. package per plan via `log-pr` / `publish-bindify-pr` after sign-off, before the plan PR merges
+6. run `generate-history-summary` (`pr-open`, then `merged` when the plan PR merges into its base)
 
 ---
 
@@ -34,19 +34,18 @@ This command prepares human review of the step-level execution evidence. It does
 
 ## Procedure
 
-1. Read `PATH_TO_PLAN_MD` — get the full list of steps
-2. Read `PATH_TO_UPDATES_MD`
-3. For each file listed in **File Changes** across all step sections:
-   - Include the file path
-   - Write one sentence explaining *why* it needs human review, derived from the update's Summary and Notes
-   - Group entries by the step they came from
-4. Read `PATH_TO_BRIEF_MD` — extract success criteria for the overall checklist
-5. If `.bindify/project/environment.md` or `bindify/project/environment.md` exists, pull its Dev server and Verification commands into a short preamble on `verify.md` (how to start the app, open the URL, and which test/lint/build commands to run)
-6. Write `verify.md` to `wip-docs/verify.md` using the template structure; include Category / Feature / Plan metadata from the brief/plan headers
+1. Read `PATH_TO_PLAN_MD` — list steps and their Done Criteria
+2. Read `PATH_TO_UPDATES_MD` — collect Evidence subsections (`not run here` lines)
+3. Read `PATH_TO_BRIEF_MD` — extract success criteria
+4. If tracking `project/environment.md` exists, pull Dev server and Verification commands into **How to run**
+5. Write `wip-docs/verify.md` from the skill template `references/templates/verify.md`:
+   - **Manual checks**: every `manual:` Done Criterion, grouped by step
+   - **Not run here**: every automated criterion recorded as not run in Evidence
+   - **Overall checklist**: brief success criteria + standard "no new scope" item
+   - Do **not** list every changed file — the PR diff covers that
+6. Include Category / Feature / Plan metadata from brief/plan headers
 7. Run `update-links` for `wip-docs/`
-8. If invoked standalone (not already inside `iterate-planning-mode` finish path), remind the caller to mark the product draft PR ready for review — or run that finish path. On a ready `plan/<leaf>` or `plan-iteration-N/<leaf>` head, the next agent is `review-plan`, not another pass of this command.
-
-Do not attempt to replace `verify.md` with a broader narrative summary. `verify.md` stays focused on human review of changed files and success criteria.
+8. If invoked standalone (not inside iterate finish path), remind the caller to mark the draft PR ready — or run that finish path. On a ready `plan/<leaf>` or `plan-iteration-N/<leaf>` head, next agent is `review-plan`.
 
 ---
 
@@ -54,32 +53,26 @@ Do not attempt to replace `verify.md` with a broader narrative summary. `verify.
 
 Write to: `wip-docs/verify.md`
 
-### Rules for the file review entries
+### Rules
 
-- **One sentence per file** — what changed and what the human should look for
-- Focus on: new logic, modified interfaces, error paths, side effects, anything flagged in update Notes
-- Do not list files that were only renamed or had cosmetic changes unless flagged
-- If a file appears in multiple steps, list it once under the step where the most significant change happened
-
-### Rules for the checklist
-
-- Derive the overall checklist items directly from `brief.md` success criteria
-- Add a standard entry: "No new scope was introduced during apply"
-- Do not invent criteria not present in the brief
+- Manual criteria only in the main checklist
+- One checkbox per criterion
+- Do not invent criteria not in the plan or brief
+- Add standard entry: "No new scope was introduced during apply"
 
 ---
 
 ## Relationship to root history
 
-- `verify.md` is a review checklist derived from `updates.md` (still in `wip-docs/` until migration)
-- After migration, history entries under the Bindify tracking repo synthesize the user/UI digest from the same evidence
-- Both should link to the same plan evidence, but they serve different readers and should not duplicate each other
+- `verify.md` is a review checklist (still in `wip-docs/` until migration)
+- After migration, history cards synthesize the user/UI digest from the same evidence
+- Both link to the same plan evidence; they serve different readers
 
 ---
 
-## Example output entry
+## Acceptance criteria
 
-```markdown
-- [ ] `ios/App/Auth/TokenRefreshHandler.swift`  
-  _Why: New handler added in step 2 — verify the expired token error path doesn't silently fail_
-```
+- `wip-docs/verify.md` exists with Category / Feature / Plan
+- Manual Done Criteria and brief success criteria are listed
+- Automated criteria that were not run appear under Not run here
+- `update-links` has run for `wip-docs/`

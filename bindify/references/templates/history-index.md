@@ -17,3 +17,7 @@ Rebuild from entry properties whenever a card is written. Group by `status`. Eac
 ## Done
 
 - [[entries/<date>-<slug>|Short Outcome Title]] — `<topic>`
+
+## Abandoned
+
+- [[entries/<date>-<slug>|Short Outcome Title]] — `<topic>`

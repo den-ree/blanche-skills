@@ -553,9 +553,10 @@ HISTORY_SECTION_STATUS = {
     "In progress": "in-progress",
     "In review": "pr-open",
     "Done": "merged",
+    "Abandoned": "abandoned",
 }
 HISTORY_SECTION_RE = re.compile(
-    r"^## (In progress|In review|Done)\s*$", re.MULTILINE
+    r"^## (In progress|In review|Done|Abandoned)\s*$", re.MULTILINE
 )
 HISTORY_ITEM_RE = re.compile(
     r"^- \[\[([^\]|]+)(?:\|([^\]]+))?\]\](?:\s+—\s+(.+))?$"
@@ -950,7 +951,15 @@ def file_view(path: Path, bindify_root: Path, index: RefIndex) -> dict[str, Any]
     text = read_text(path)
     title = text.splitlines()[0].lstrip("# ").strip() if text else path.name
     sections: list[dict[str, Any]] = []
-    for heading in ("Intent", "What Changed", "User / Feature Impact", "Approach", "Responsibility"):
+    for heading in (
+        "Intent",
+        "What Changed",
+        "User / Feature Impact",
+        "Approach",
+        "In this project",
+        "Primer",
+        "Responsibility",
+    ):
         body = extract_section(text, heading)
         if body:
             sections.append({

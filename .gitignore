@@ -11,9 +11,8 @@ obsidian/
 mockup/
 tapelet-bindify/
 bindify-visualizer/
-/scripts/*
-!/scripts/verify-worktree.sh
+/scripts/
 language-learning-app/
-docs/
+/docs/
 *-visualizer/
 *-visualiser/

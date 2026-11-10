@@ -24,7 +24,8 @@ Use the skill template `references/templates/history-entry.md` for the card shap
 Typical timing:
 - `in-progress` mode: right after the draft `plan/<leaf>`, `plan-iteration-N/<leaf>`, or `plan-fixes/*` PR URL exists
 - `pr-open` mode: after the plan PR is ready for review, once `verify.md` exists
-- `merged` mode: after the branch is merged to `main`
+- `merged` mode: after the **plan PR merges into its base** (`feature/*` or the previous plan/iteration branch) — not after feature → `main`
+- `abandoned` mode: after `abandon-plan` closes the plan
 
 ---
 
@@ -32,7 +33,7 @@ Typical timing:
 
 | Input | Required | Description |
 |---|---|---|
-| `MODE` | yes | `in-progress` \| `pr-open` \| `merged` |
+| `MODE` | yes | `in-progress` \| `pr-open` \| `merged` \| `abandoned` |
 | `PATH_TO_BRIEF_MD` | yes | Repo-relative path to `brief.md` |
 | `PATH_TO_PLAN_MD` | yes for `pr-open` / `merged`; preferred for `in-progress` | Repo-relative path to `plan.md` |
 | `PATH_TO_UPDATES_MD` | yes for `pr-open` / `merged`; optional for `in-progress` | Repo-relative path to `updates.md` |
@@ -54,7 +55,7 @@ Write into the tracking root history area (`.bindify/history/` or `bindify/histo
 
 Naming guidance for entry files:
 - Use the first generation date as the prefix: `<YYYY-MM-DD>-<slug>.md`
-- Keep the slug stable across `in-progress` → `pr-open` → `merged`
+- Keep the slug stable across `in-progress` → `pr-open` → `merged` (or → `abandoned`)
 - If multiple plans roll up into one summary, choose a shared outcome slug rather than a single feature name
 - Never create a second entry for a `plan-fixes/*` draft — refresh the same slug and update `pr`
 
@@ -70,6 +71,7 @@ Naming guidance for entry files:
 2. **Load evidence for the mode.**
    - `in-progress`: read `PATH_TO_BRIEF_MD` (and `PATH_TO_PLAN_MD` when present). Do not require `updates.md`.
    - `pr-open` / `merged`: read `PATH_TO_UPDATES_MD` as the primary source; also read plan, brief, and `PATH_TO_VERIFY_MD` when present.
+   - `abandoned`: read brief when present; body is the one-line abandon reason (from caller). Do not require updates.
 
 3. **Determine title, tags, and link roles.**
    - Title: short outcome title (not `History Summary — …`).
@@ -82,6 +84,7 @@ Naming guidance for entry files:
 4. **Write the card body.**
    - `in-progress`: two or three sentences stating the intended outcome from the brief.
    - `pr-open` / `merged`: synthesize the combined result across steps — not a flattened changelog.
+   - `abandoned`: one or two sentences: abandoned, with the reason.
    - After the sentences, list architecture connections as aliased wikilinks only, matching the property lists:
      - `Touches [[session-store|Session store]].`
      - `Modified [[…|…]].` / `Created [[…|…]].` when applicable.
@@ -89,17 +92,17 @@ Naming guidance for entry files:
 
 5. **Write or refresh properties.**
    - `type: history`
-   - `status`: `in-progress` | `pr-open` | `merged` matching `MODE`
+   - `status`: `in-progress` | `pr-open` | `merged` | `abandoned` matching `MODE`
    - `date`: keep the original entry date on refresh; set today only when creating
    - `pr`: URL string from `PR_REF`, or `""` when absent
-   - `merge`: URL/SHA from `MERGE_REF` in `merged` mode; `""` otherwise
+   - `merge`: URL/SHA from `MERGE_REF` in `merged` mode (plan PR merge into its base); `""` otherwise
    - Keep property link lists and body aliases on the same targets
 
 6. **Rebuild `history/index.md` from all entry properties.**
    - Ensure the file exists (under `.bindify/` or `bindify/`).
    - Scan every `history/entries/*.md` frontmatter.
-   - Rebuild three sections only: **In progress**, **In review**, **Done**.
-   - Map status → section: `in-progress` → In progress; `pr-open` → In review; `merged` → Done.
+   - Rebuild sections: **In progress**, **In review**, **Done**, **Abandoned**.
+   - Map status → section: `in-progress` → In progress; `pr-open` → In review; `merged` → Done; `abandoned` → Abandoned.
    - Each item is one line: `[[entries/<file>|Title]] — <topic tags>` plus `· #<pr-number>` and `· <agent>` when those values exist on the card.
    - Omit empty sections, or leave them with no bullets. Never put path rows or status words in the line body.
 
@@ -169,8 +172,9 @@ Do not copy the card body into the index. Do not list plan/updates paths.
 
 - **Never replace `updates.md` with this card.** `updates.md` stays the append-only execution ledger.
 - **Write root history only under tracking `history/`** (`.bindify/history/` or `bindify/history/`). Do not place these cards in feature folders or `wip-docs/`.
-- **One evolving entry per outcome.** Refresh the same file for `in-progress` → `pr-open` → `merged`; do not fork duplicates for `plan-fixes/*`.
-- **`in-progress` body = intent; later modes = synthesized result.**
+- **One evolving entry per outcome.** Refresh the same file for `in-progress` → `pr-open` → `merged` (or `abandoned`); do not fork duplicates for `plan-fixes/*`.
+- **`in-progress` body = intent; `pr-open`/`merged` = synthesized result; `abandoned` = reason.**
+- **`merged` means the plan PR merged into its base**, not feature → `main`.
 - **No path dumps in the body or index.** Paths belong in properties (`plan`, `updates`, `pr`, `merge`) or stay in `updates.md`.
 - **No `## Related` on history cards.** Properties + aliased body links are the graph edges.
 - **Repo-relative / vault-relative targets only.** No absolute paths in markdown.
@@ -180,9 +184,9 @@ Do not copy the card body into the index. Do not list plan/updates paths.
 ## Acceptance criteria
 
 - A card exists under tracking `history/entries/` with YAML properties and a short body.
-- Tracking `history/index.md` groups the card under In progress / In review / Done from its `status`.
+- Tracking `history/index.md` groups the card under In progress / In review / Done / Abandoned from its `status`.
 - The same slug is reused across status transitions.
-- `pr-open` / `merged` cards synthesize outcomes and fill architecture link roles; `in-progress` cards use brief intent and may leave those lists empty.
+- `pr-open` / `merged` cards synthesize outcomes and fill architecture link roles; `in-progress` cards use brief intent and may leave those lists empty; `abandoned` cards state the reason.
 - Property link lists and body aliases target the same objects.
 - The card does not contain a status block, path rows, Evidence section, or `## Related` dump.
 - `<tracking-root>/overview.html` was regenerated after the card and index write.

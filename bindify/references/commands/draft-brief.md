@@ -72,10 +72,7 @@ Read `references/docs/working-style.md` first. User-facing chat is caveman. Ques
 5. Save markdown
    - Create `wip-docs/` if needed
    - Save plain markdown only to `wip-docs/brief.md`
-   - Set `Status` to `ready for proposal` only after the clarify gate closed. Otherwise `draft`.
-
-6. Run link maintenance
-   - Invoke `update-links` for `wip-docs/`
+   - Link maintenance runs later at `generate-verify` / migration — do not run `update-links` here
 
 ---
 
@@ -100,4 +97,3 @@ Read `references/docs/working-style.md` first. User-facing chat is caveman. Ques
 - Brief is complete enough for proposal generation and complies with the ≤150 word limit
 - `Status` is `ready for proposal` only after intention, necessity, and the done check were answered by the user
 - The brief records the necessity pick the user made, not an unstated assumption
-- `update-links` has run for `wip-docs/`

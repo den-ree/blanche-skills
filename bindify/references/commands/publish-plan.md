@@ -63,7 +63,7 @@ main  or  release/*
    - Confirm `PATH_TO_PROPOSAL_MD` exists (default `wip-docs/proposal.md`)
    - Confirm proposal `Human review → Decision` is `approved` or `approved with changes`
    - Resolve `CATEGORY` / `FEATURE_NAME` / `PLAN_NAME` from inputs or WIP headers
-   - Run `update-links` for `wip-docs/` if links look stale
+   - If `wip-docs/` already holds artifacts for a **different** Feature/Plan, stop and ask to package that plan first (`log-pr` / `publish-bindify-pr` on its plan head after sign-off). One active `wip-docs/` at a time.
 
 2. Resolve the implementation head and its PR base
    - Detect current branch: `git branch --show-current`
@@ -92,7 +92,7 @@ main  or  release/*
    - Push `feature/<feature-slug>` before opening the plan PR whenever that branch is the base, so the remote ref exists.
 
 3. Stage active WIP on the implementation branch
-   - Ensure these exist under `wip-docs/` when present: `brief.md`, `proposal.md`, `plan.md` (and any `plan-v*.md`), `coordinator.md`
+   - Ensure these exist under `wip-docs/` when present: `brief.md`, `proposal.md`, `plan.md`, `coordinator.md`
    - Do **not** create `updates.md` / `verify.md` here unless they already exist
    - Do **not** write into tracking `development/` (history card comes after the draft PR URL exists)
 
@@ -113,16 +113,24 @@ main  or  release/*
 
 5. Ensure draft pull request (`DRAFT_PR` default `true`)
    - PR base = `BASE` from the branch stack. Never substitute `main` or `release/*` when the stack says `feature/*`, `plan/*`, or `plan-iteration-*`.
+   - **PR author must be `blanche[bot]`** (so the human can review/approve). Mint a GitHub App installation token; do not use the human's `gh` login:
+     ```bash
+     # SCRIPT = bindify skill references/scripts/blanche_gh_token.py
+     # Requires BLANCHE_GITHUB_APP_ID + BLANCHE_GITHUB_APP_PRIVATE_KEY or _PATH
+     BLANCHE_TOKEN="$(python3 "$SCRIPT")"
+     ```
+     Setup: `references/docs/blanche-github-app.md`. Never commit the `.pem` or token.
    - Check for an existing PR from the implementation head:
      ```bash
-     gh pr list --head <implementation-head> --json number,isDraft,url,baseRefName
+     gh pr list --head <implementation-head> --json number,isDraft,url,baseRefName,author
      ```
    - If a PR already exists:
      - Reuse it. If it is not a draft and work has not started review yet, leave it as-is unless the human asks to convert.
-     - Report the existing URL (draught or open).
-   - If no PR exists, create a **draft**:
+     - If `author.login` is not `blanche[bot]` (or your app slug + `[bot]`), warn the human (they may be blocked from approving) and stop unless they explicitly override.
+     - Report the existing URL (draft or open).
+   - If no PR exists, create a **draft** as the app:
      ```bash
-     gh pr create --draft --base <BASE> --head <implementation-head> \
+     GH_TOKEN="$BLANCHE_TOKEN" gh pr create --draft --base <BASE> --head <implementation-head> \
        --title "<PR_TITLE>" \
        --body "$(cat <<'EOF'
      ## Plan
@@ -139,7 +147,8 @@ main  or  release/*
      EOF
      )"
      ```
-   - If `gh` is unavailable, push the branch and report the compare URL for manual draft PR creation; stop and say draft automation will not fire until a draft PR exists.
+   - Verify author: `GH_TOKEN="$BLANCHE_TOKEN" gh pr view <number> --json author --jq .author.login` must be `blanche[bot]` (or your app slug + `[bot]`).
+   - If `gh` is unavailable or App credentials are missing, push the branch and report the compare URL for manual draft PR creation **as the app**; stop and say draft automation will not fire until a `blanche[bot]`-authored draft PR exists.
    - Report the draft PR URL prominently — this is the handoff signal for draft-created agent triggers.
 
 6. Upsert the in-progress history card (tracking `history/` only)
@@ -162,7 +171,7 @@ main  or  release/*
    - Report whether the in-progress history card was written / skipped
    - Report `wip-docs/plan.md` as the path the **executor** agent will use
    - Tell the human: draft is published; a different agent should implement via `iterate-planning-mode`
-   - Remind: Bindify `development/` migration is deferred to `publish-bindify-pr` after the product PR is ready/merged; live work may already appear in tracking `history/`
+   - Remind: package **per plan** with `log-pr` / `publish-bindify-pr` on the plan head after review settles and human sign-off, **before** the plan PR merges into its base. Feature → `main` is a human PR outside bindify. Live work may already appear in tracking `history/`
 
 8. Planner wait gate (mandatory for the agent that ran `publish-plan`)
    - **Do not** run `iterate-planning-mode`, edit product code, or mark the PR ready yourself.
@@ -192,6 +201,7 @@ main  or  release/*
 - Never create `feature/` from a `plan/` or `plan-iteration-*` branch
 - Never push plan content onto `main`, `release/*`, or `feature/*`
 - Default to a **draft** PR; do not mark ready for review in this command
+- Create the draft only with a blanche GitHub App installation token (`blanche_gh_token.py`); never as the human's GitHub user
 - **Planner ≠ executor:** after opening the draft, the publishing agent must wait for ready-for-review — do not implement steps in the same session unless the human explicitly overrides
 - Do not create the plan branch / draft without a reviewed proposal
 - Do not delete `wip-docs/`
@@ -209,7 +219,7 @@ main  or  release/*
 - When the starting branch was a `plan/` or `plan-iteration-N/` branch that already had a PR, the new head is the next `plan-iteration-N/` and the draft PR targets that previous branch
 - No `wip-docs/` commit landed on `main`, `release/*`, or `feature/*`
 - `wip-docs/` plan artifacts are committed and pushed on the implementation head
-- A draft PR exists from that head into `BASE` (unless `DRAFT_PR=false`), and `BASE` is not `main` or `release/*` unless the human explicitly required it
+- A draft PR exists from that head into `BASE` (unless `DRAFT_PR=false`), `BASE` is not `main` or `release/*` unless the human explicitly required it, and the PR author is `blanche[bot]` (or your app slug + `[bot]`)
 - When tracking is present, an `in-progress` history card exists under tracking `history/` with the draft PR URL, and the index lists it under **In progress**
 - When tracking is missing, the product draft PR still exists and the handoff reports that the history card was skipped
 - No writes into tracking `development/`

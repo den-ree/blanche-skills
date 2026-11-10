@@ -1,56 +1,92 @@
 # Bindify Workflow — Visual Reference
 
-Load this document when setting up a new product, publishing plan branches, or repairing markdown links. Do not load it on every command invocation — use `SKILL.md` for the command table and canonical pipeline diagram.
+Load when setting up a product, publishing plan branches, or repairing markdown links. Do not load on every command — use `SKILL.md` for the command table.
 
 ---
 
 ## Repo and branch model
 
-Bindify tracking runs in one dedicated repository per product. Product code may span multiple repos (frontend, backend, mobile). Plan steps reference which repo they touch via a `Project Repo:` field in `plan.md`.
+Active WIP lives in the **product** repo under `wip-docs/`. Durable memory lives in the Bindify tracking repo (`.bindify/` or `bindify/`, often a submodule).
 
-```mermaid
-flowchart LR
-    subgraph bindifyRepo [Bindify_repo]
-        mainBranch["main\nstable history"]
-        planBranch["plan/plan-name\nactive work"]
-        devFolder[".bindify/development/"]
-        historyFolder[".bindify/history/"]
-    end
-
-    subgraph productRepos [Product_repos]
-        frontend["frontend"]
-        backend["backend"]
-        mobile["mobile"]
-    end
-
-    mainBranch -->|"publish-plan creates"| planBranch
-    planBranch -->|"commits updates and hotfixes"| planBranch
-    planBranch -->|"after verify sign-off"| mainBranch
-
-    planBranch --> devFolder
-    planBranch --> historyFolder
-    devFolder --> planFiles["features/feature/plans/plan-name/\nbrief proposal plan updates verify"]
-    devFolder --> fixFiles["fixes/feature/hotfixes.md"]
-    historyFolder --> historyFiles["index.md + entries/<date>-<slug>.md"]
-
-    planFiles -.->|"Project Repo per step"| frontend
-    planFiles -.->|"Project Repo per step"| backend
-    planFiles -.->|"Project Repo per step"| mobile
+```
+main  or  release/*
+└── feature/<feature-slug>              ← pushed by publish-plan; no PR in that command
+    └── plan/<plan-slug>                ← draft PR into feature
+        └── plan-iteration-N/<leaf>     ← next publish of same plan after a PR already exists
+            └── plan-fixes/<…>          ← review-plan only; draft into the reviewed head
 ```
 
 **Branch rules:**
 
-- `main` — stable merged history only.
-- `plan/<plan-name>` — created by `publish-plan` from an approved `plan.md`.
-- Executor updates and hotfix logs commit to the active plan branch.
-- Root history summaries are generated when the product PR is opened and refreshed after merge.
-- Merge to `main` only after human sign-off on `verify.md`.
+- `publish-plan` creates the stack and opens the draft plan PR. Planner waits; executor implements.
+- Executor commits only on the draft head. Never creates branches.
+- `review-plan` may append fix steps on `plan-fixes/` once.
+- Package **per plan** on the plan head after sign-off, **before** the plan PR merges into its base.
+- Feature → `main` / `release/*` is a **human** PR outside bindify.
+- History `merged` = plan PR merged into its base.
+
+```mermaid
+flowchart LR
+    subgraph product [Product_repo]
+        featureBr["feature/slug"]
+        planBr["plan/slug draft PR"]
+        fixesBr["plan-fixes optional"]
+    end
+
+    subgraph tracking [Bindify_tracking]
+        hist["history/"]
+        dev["development/"]
+    end
+
+    featureBr --> planBr
+    planBr --> fixesBr
+    planBr -->|"publish-plan"| hist
+    planBr -->|"package before merge"| dev
+```
+
+---
+
+## Pipeline roles
+
+```mermaid
+sequenceDiagram
+    participant Human
+    participant Planner
+    participant Executor
+    participant Reviewer
+    participant Tracking
+
+    Human->>Planner: dialogue, brief, proposal
+    Human->>Planner: approve proposal
+    Planner->>Planner: save-agent-plan, publish-plan
+    Planner->>Tracking: in-progress history card
+    Note over Planner: waits for ready-for-review
+    loop until DONE or checkpoint
+        Executor->>Executor: iterate-planning-mode
+        Executor-->>Human: checkpoint stop when set
+    end
+    Executor->>Executor: generate-verify, gh pr ready
+    Reviewer->>Reviewer: review-plan
+    Reviewer-->>Executor: plan-fixes draft when needed
+    Human->>Planner: sign-off, package
+    Planner->>Tracking: log-pr, publish-bindify-pr
+    Human->>Human: merge plan into feature
+    Human->>Human: feature into main outside bindify
+```
+
+**Planner:** draft-brief → generate-proposal → save-agent-plan → publish-plan → wait → package after sign-off.
+
+**Executor:** iterate-planning-mode (loop or one step) → summarize-work-for-updates → finish path.
+
+**Reviewer:** review-plan (build/CI gate + scope) → optional plan-fixes draft.
+
+**Packager:** log-pr + publish-bindify-pr on the plan head before merge.
 
 ---
 
 ## Markdown link graph
 
-Bindify markdown files form an Obsidian-compatible graph. Use inline `[[wiki-links]]` and a `## Related` section at the bottom of each file. Run `update-links` after any command that writes markdown.
+Use inline `[[wiki-links]]` and a `## Related` section on non-history files. Run `update-links` at `generate-verify` and at migration (not after every write).
 
 ```mermaid
 flowchart TD
@@ -61,186 +97,20 @@ flowchart TD
     updates["updates.md"]
     verify["verify.md"]
     historyIndex["history/index.md"]
-    historyEntry["history/entries/<date>-<slug>.md"]
-    hotfixes["hotfixes.md"]
-    updateLinksCmd["update-links"]
+    historyEntry["history/entries"]
 
-    coordinator <-->|"wiki-links"| brief
-    brief <-->|"wiki-links"| proposal
-    proposal <-->|"wiki-links"| plan
-    plan <-->|"wiki-links"| updates
-    updates <-->|"wiki-links"| verify
-    updates <-->|"wiki-links"| historyEntry
-    verify <-->|"wiki-links"| historyEntry
-    historyIndex <-->|"wiki-links"| historyEntry
-    hotfixes <-->|"wiki-links"| plan
-    hotfixes <-->|"wiki-links"| coordinator
-
-    updateLinksCmd -->|"maintains links and Related"| brief
-    updateLinksCmd -->|"maintains links and Related"| proposal
-    updateLinksCmd -->|"maintains links and Related"| plan
-    updateLinksCmd -->|"maintains links and Related"| updates
-    updateLinksCmd -->|"maintains links and Related"| verify
-    updateLinksCmd -->|"maintains links and Related"| historyIndex
-    updateLinksCmd -->|"maintains links and Related"| historyEntry
-    updateLinksCmd -->|"maintains links and Related"| hotfixes
-    updateLinksCmd -->|"maintains links and Related"| coordinator
+    coordinator <--> brief
+    brief <--> proposal
+    proposal <--> plan
+    plan <--> updates
+    updates <--> verify
+    updates <--> historyEntry
+    verify <--> historyEntry
+    historyIndex <--> historyEntry
 ```
 
 ---
 
 ## Orchestrator vs executor
 
-The orchestrator (Claude Code, Cursor) drives planning and delegates step execution. Executors (pi instances) run one step per invocation against the shared workspace.
-
-```
-Claude Code (orchestrator)
-  ├─ runs coordinate-updates → writes coordinator.md
-  ├─ runs draft-brief + generate-proposal + save-agent-plan
-  ├─ runs publish-plan → creates branch plan/<plan-name>
-  ├─ spawns pi executor: pi -p "iterate-planning-mode Step-001"
-  ├─ reads updates.md → decides next step
-  ├─ runs generate-verify when all steps done
-  └─ runs generate-history-summary at PR-open and after merge
-```
-
-```mermaid
-sequenceDiagram
-    participant Human
-    participant Orchestrator
-    participant Executor
-    participant BindifyRepo
-
-    Human->>Orchestrator: planning dialogue
-    Orchestrator->>BindifyRepo: draft-brief, generate-proposal, save-agent-plan
-    Human->>Orchestrator: approve proposal
-    Orchestrator->>BindifyRepo: publish-plan creates plan branch
-    loop each Step_ID
-        Orchestrator->>Executor: iterate-planning-mode Step-N
-        Executor->>BindifyRepo: code changes + summarize-work-for-updates
-    end
-    Orchestrator->>BindifyRepo: generate-verify
-    Orchestrator->>BindifyRepo: generate-history-summary (pr-open)
-    Human->>Orchestrator: sign off verify.md
-    Orchestrator->>BindifyRepo: merge plan branch to main
-    Orchestrator->>BindifyRepo: generate-history-summary (merged)
-```
-
-**Executor contract:** read `STEP_ID` from `plan.md`, execute only that step's tasks, append to `updates.md`, exit. Never modify `plan.md` during apply.
-
-**History contract:** `updates.md` is the append-only execution ledger. `.bindify/history/index.md` plus `.bindify/history/entries/*.md` is the root digest layer for humans and UI surfaces. History summaries may reference multiple features, plans, PRs, and docs when one outcome spans them.
-# Bindify Workflow — Visual Reference
-
-Load this document when setting up a new product, publishing plan branches, or repairing markdown links. Do not load it on every command invocation — use `SKILL.md` for the command table and canonical pipeline diagram.
-
----
-
-## Repo and branch model
-
-Bindify tracking runs in one dedicated repository per product. Product code may span multiple repos (frontend, backend, mobile). Plan steps reference which repo they touch via a `Project Repo:` field in `plan.md`.
-
-```mermaid
-flowchart LR
-    subgraph bindifyRepo [Bindify_repo]
-        mainBranch["main\nstable history"]
-        planBranch["plan/plan-name\nactive work"]
-        devFolder[".bindify/development/"]
-    end
-
-    subgraph productRepos [Product_repos]
-        frontend["frontend"]
-        backend["backend"]
-        mobile["mobile"]
-    end
-
-    mainBranch -->|"publish-plan creates"| planBranch
-    planBranch -->|"commits updates and hotfixes"| planBranch
-    planBranch -->|"after verify sign-off"| mainBranch
-
-    planBranch --> devFolder
-    devFolder --> planFiles["features/feature/plans/plan-name/\nbrief proposal plan updates verify"]
-    devFolder --> fixFiles["fixes/feature/hotfixes.md"]
-
-    planFiles -.->|"Project Repo per step"| frontend
-    planFiles -.->|"Project Repo per step"| backend
-    planFiles -.->|"Project Repo per step"| mobile
-```
-
-**Branch rules:**
-
-- `main` — stable merged history only.
-- `plan/<plan-name>` — created by `publish-plan` from an approved `plan.md`.
-- Executor updates and hotfix logs commit to the active plan branch.
-- Merge to `main` only after human sign-off on `verify.md`.
-
----
-
-## Markdown link graph
-
-Bindify markdown files form an Obsidian-compatible graph. Use inline `[[wiki-links]]` and a `## Related` section at the bottom of each file. Run `update-links` after any command that writes markdown.
-
-```mermaid
-flowchart TD
-    coordinator["coordinator.md"]
-    brief["brief.md"]
-    proposal["proposal.md"]
-    plan["plan.md"]
-    updates["updates.md"]
-    verify["verify.md"]
-    hotfixes["hotfixes.md"]
-    updateLinksCmd["update-links"]
-
-    coordinator <-->|"wiki-links"| brief
-    brief <-->|"wiki-links"| proposal
-    proposal <-->|"wiki-links"| plan
-    plan <-->|"wiki-links"| updates
-    updates <-->|"wiki-links"| verify
-    hotfixes <-->|"wiki-links"| plan
-    hotfixes <-->|"wiki-links"| coordinator
-
-    updateLinksCmd -->|"maintains links and Related"| brief
-    updateLinksCmd -->|"maintains links and Related"| proposal
-    updateLinksCmd -->|"maintains links and Related"| plan
-    updateLinksCmd -->|"maintains links and Related"| updates
-    updateLinksCmd -->|"maintains links and Related"| verify
-    updateLinksCmd -->|"maintains links and Related"| hotfixes
-    updateLinksCmd -->|"maintains links and Related"| coordinator
-```
-
----
-
-## Orchestrator vs executor
-
-The orchestrator (Claude Code, Cursor) drives planning and delegates step execution. Executors (pi instances) run one step per invocation against the shared workspace.
-
-```
-Claude Code (orchestrator)
-  ├─ runs coordinate-updates → writes coordinator.md
-  ├─ runs draft-brief + generate-proposal + save-agent-plan
-  ├─ runs publish-plan → creates branch plan/<plan-name>
-  ├─ spawns pi executor: pi -p "iterate-planning-mode Step-001"
-  ├─ reads updates.md → decides next step
-  └─ runs generate-verify when all steps done
-```
-
-```mermaid
-sequenceDiagram
-    participant Human
-    participant Orchestrator
-    participant Executor
-    participant BindifyRepo
-
-    Human->>Orchestrator: planning dialogue
-    Orchestrator->>BindifyRepo: draft-brief, generate-proposal, save-agent-plan
-    Human->>Orchestrator: approve proposal
-    Orchestrator->>BindifyRepo: publish-plan creates plan branch
-    loop each Step_ID
-        Orchestrator->>Executor: iterate-planning-mode Step-N
-        Executor->>BindifyRepo: code changes + summarize-work-for-updates
-    end
-    Orchestrator->>BindifyRepo: generate-verify
-    Human->>Orchestrator: sign off verify.md
-    Orchestrator->>BindifyRepo: merge plan branch to main
-```
-
-**Executor contract:** read `STEP_ID` from `plan.md`, execute only that step's tasks, append to `updates.md`, exit. Never modify `plan.md` during apply.
+The host agent (Cursor, Claude Code) is usually the planner/reviewer/packager. Executors may be the same harness or separate agents (pi, cloud) triggered by the draft PR. Shared filesystem is the channel: one `STEP_ID` (or a loop via `next_step.py`) against `wip-docs/plan.md`.

@@ -91,20 +91,33 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md`, the c
      ```
    - If any PR exists (open, merged, or closed), comment on the plan PR that the automatic review round is already used, then stop. Do not append more steps.
 
-3. Review against the approved plan
-   - Check out the reviewed head at the PR head. Do not commit on this branch.
+3. Build / CI gate (before scope review)
+   - Check out the reviewed head at the PR head. Do not commit on this branch (except noting existing `test-failure.log`).
+   - Wait for and read checks:
+     ```bash
+     gh pr checks <number>
+     ```
+   - Look for `test-failure.log` at the repo root on the head.
+   - Scan `updates.md` Evidence for `not run here` lines.
+   - A failing check or a present `test-failure.log` is an **in-scope miss** → schedule a fix step whose Goal is restoring a green build/test.
+   - No checks configured and no log: continue, and include in the plan PR comment that the build is **unverified**.
+   - After this command's single automatic round is already used, a later failing build is for the human (fix by hand or `publish-plan` for the next `plan-iteration-N`). Do not open a second `plan-fixes/` round.
+
+4. Review against the approved plan
    - Read `brief.md`, `plan.md`, `updates.md`, and `verify.md`
    - Read the PR diff (`gh pr diff <number>`)
-   - Split findings into **fix steps** and **noted, not scheduled** using the bar above
+   - Split findings into **fix steps** and **noted, not scheduled** using the bar above (include build-gate misses)
+   - Done Criteria bar = the criteria copied from the approved proposal. Do not invent new scope.
    - Do not edit existing `Step-###` sections. Completed steps stay as written.
 
-4. Clean review
+5. Clean review
    - If there are no fix-step findings, comment on the plan PR:
      - Result: no in-scope misses
+     - Build: green | unverified (no checks) | see Evidence
      - `Noted, not scheduled`: improvement list, or "none"
    - Do not create a branch. Do not open a PR. Stop. The human reviews the open plan PR.
 
-5. Append fix steps on the fixes branch
+6. Append fix steps on the fixes branch
    - Fetch and branch from the reviewed head tip (the open PR head):
      ```bash
      git fetch origin
@@ -125,7 +138,7 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md`, the c
    - Do not edit `updates.md` or `verify.md` here. The executor writes those while implementing the new steps.
    - Run `update-links` for `wip-docs/`.
 
-6. Commit and push the fixes branch
+7. Commit and push the fixes branch
    - Stage the `plan.md` append only (plus link updates inside `wip-docs/` if `update-links` changed them)
    - Author is blanche. Never change git config:
      ```bash
@@ -137,11 +150,14 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md`, the c
      ```
    - `git push -u origin HEAD`
 
-7. Open one draft into the reviewed head
+8. Open one draft into the reviewed head
    - Base is the reviewed head (`plan/<leaf>` or `plan-iteration-N/<leaf>`). Head is the fixes branch from step 2.
    - If that draft already exists, report its URL and stop.
-   - ```bash
-     gh pr create --draft --base "<reviewed-head>" --head "<fixes-head>" \
+   - **PR author must be `blanche[bot]`.** Mint a GitHub App installation token; do not use the human's `gh` login:
+     ```bash
+     # SCRIPT = bindify skill references/scripts/blanche_gh_token.py
+     BLANCHE_TOKEN="$(python3 "$SCRIPT")"
+     GH_TOKEN="$BLANCHE_TOKEN" gh pr create --draft --base "<reviewed-head>" --head "<fixes-head>" \
        --title "Plan fixes: <leaf>" \
        --body "$(cat <<'EOF'
      ## Plan fixes
@@ -163,16 +179,17 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md`, the c
      EOF
      )"
      ```
+   - Verify author: `GH_TOKEN="$BLANCHE_TOKEN" gh pr view <number> --json author --jq .author.login` must be `blanche[bot]` (or your app slug + `[bot]`).
    - Also comment on the **plan** PR: link the fixes draft, list the scheduled steps, and list `Noted, not scheduled`.
 
-8. Refresh the same in-progress history card
+9. Refresh the same in-progress history card
    - Reuse the existing history entry for this plan/outcome slug. Do **not** create a second card.
    - Run `generate-history-summary` in `MODE=in-progress` with `PR_REF` set to the **fixes** draft PR URL, keeping `status: in-progress`.
    - Rebuild `history/index.md` so the item stays under **In progress** with the updated PR chip.
    - Tracking writes are limited to `history/` (same exception as `publish-plan`). Do not touch `development/` and do not bump the product submodule pointer.
    - If tracking is missing, report that the history refresh was skipped.
 
-9. Stop
+10. Stop
    - Do not run `iterate-planning-mode`
    - Do not mark the fixes draft ready
    - Do not commit anything else on the reviewed head

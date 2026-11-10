@@ -92,7 +92,7 @@ human + agent dialogue
         ↓
    wip-docs/brief.md      ← problem, goals, constraints
         ↓
-   wip-docs/proposal.md   ← approach + options; human reviews
+   wip-docs/proposal.md   ← primer + project choices; human reviews
         ↓
    wip-docs/plan.md       ← source of truth for execution
         ↓
@@ -128,23 +128,13 @@ human + agent dialogue
 
 ```
 bindify/
-├── SKILL.md                           # Main skill: pipeline, rules, command index
+├── SKILL.md                           # Router: path layers, command table, hard rules
 └── references/
     ├── AGENTS.md                      # Drop-in AGENTS.md for bindify-managed repos
-    ├── commands/
-    │   ├── coordinate-updates.md
-    │   ├── save-agent-plan.md
-    │   ├── iterate-planning-mode.md
-    │   ├── summarize-work-for-updates.md
-    │   ├── generate-verify.md
-    │   ├── research-codebase.md
-    │   └── investigate.md
-    └── templates/
-        ├── brief.md
-        ├── proposal.md
-        ├── coordinator.md
-        ├── verify.md
-        └── investigation.md
+    ├── commands/                      # One file per command (see SKILL.md table)
+    ├── templates/                     # brief, proposal, plan, verify, history, …
+    ├── docs/                          # workflow, layout, working-style, blanche app
+    └── scripts/                       # next_step.py, blanche_gh_token.py, overview, …
 ```
 
 ## License
