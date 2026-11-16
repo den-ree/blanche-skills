@@ -13,8 +13,8 @@ This command prepares human review of step evidence. It does not produce the roo
 - Ready to hand off: `review-plan` when the ready head is `plan/<leaf>` or `plan-iteration-N/<leaf>`, or a human when the ready head is `plan-fixes/*`
 
 Usual order:
-1. complete step work in `wip-docs/updates.md`
-2. run `generate-verify` → `wip-docs/verify.md` (also from `iterate-planning-mode` finish path)
+1. complete step work in `wip-docs/<feature-slug>/<plan-slug>/updates.md`
+2. run `generate-verify` → `wip-docs/<feature-slug>/<plan-slug>/verify.md` (also from `iterate-planning-mode` finish path)
 3. mark the product draft PR ready (`gh pr ready`) — finish path
 4. on a `plan/<leaf>` or `plan-iteration-N/<leaf>` head, run `review-plan`
 5. package per plan via `log-pr` / `publish-bindify-pr` after sign-off, before the plan PR merges
@@ -26,9 +26,9 @@ Usual order:
 
 | Input | Required | Description |
 |---|---|---|
-| `PATH_TO_PLAN_MD` | no | Defaults to `wip-docs/plan.md` |
-| `PATH_TO_UPDATES_MD` | no | Defaults to `wip-docs/updates.md` |
-| `PATH_TO_BRIEF_MD` | no | Defaults to `wip-docs/brief.md` — for success criteria |
+| `PATH_TO_PLAN_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/plan.md` |
+| `PATH_TO_UPDATES_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/updates.md` |
+| `PATH_TO_BRIEF_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/brief.md` — for success criteria |
 
 ---
 
@@ -38,7 +38,7 @@ Usual order:
 2. Read `PATH_TO_UPDATES_MD` — collect Evidence subsections (`not run here` lines)
 3. Read `PATH_TO_BRIEF_MD` — extract success criteria
 4. If tracking `project/environment.md` exists, pull Dev server and Verification commands into **How to run**
-5. Write `wip-docs/verify.md` from the skill template `references/templates/verify.md`:
+5. Write `wip-docs/<feature-slug>/<plan-slug>/verify.md` from the skill template `references/templates/verify.md`:
    - **Manual checks**: every `manual:` Done Criterion, grouped by step
    - **Not run here**: every automated criterion recorded as not run in Evidence
    - **Overall checklist**: brief success criteria + standard "no new scope" item
@@ -51,7 +51,7 @@ Usual order:
 
 ## Output
 
-Write to: `wip-docs/verify.md`
+Write to: `wip-docs/<feature-slug>/<plan-slug>/verify.md`
 
 ### Rules
 
@@ -72,7 +72,7 @@ Write to: `wip-docs/verify.md`
 
 ## Acceptance criteria
 
-- `wip-docs/verify.md` exists with Category / Feature / Plan
+- `wip-docs/<feature-slug>/<plan-slug>/verify.md` exists with Category / Feature / Plan
 - Manual Done Criteria and brief success criteria are listed
 - Automated criteria that were not run appear under Not run here
 - `update-links` has run for `wip-docs/`

@@ -3,7 +3,7 @@
 **Category:** `features` | `fixes` | `refactor` | `chore`  
 **Feature:** [feature-name in kebab-case]  
 **Plan:** [plan-name in kebab-case]  
-**WIP path:** `wip-docs/brief.md`  
+**WIP path:** `wip-docs/<feature-slug>/<plan-slug>/brief.md`  
 **Migration destination:** `development/<category>/<feature>/plans/<plan-name>/`  
 **Created:** YYYY-MM-DD  
 **Status:** `draft` | `ready for proposal`  

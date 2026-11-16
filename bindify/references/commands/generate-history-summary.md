@@ -56,8 +56,8 @@ Write into the tracking root history area (`.bindify/history/` or `bindify/histo
 Naming guidance for entry files:
 - Use the first generation date as the prefix: `<YYYY-MM-DD>-<slug>.md`
 - Keep the slug stable across `in-progress` → `pr-open` → `merged` (or → `abandoned`)
-- If multiple plans roll up into one summary, choose a shared outcome slug rather than a single feature name
-- Never create a second entry for a `plan-fixes/*` draft — refresh the same slug and update `pr`
+- One card per plan. Default slug is `<feature-slug>-<plan-slug>`. Do not reuse a feature-only slug for a second plan
+- Never create a second entry for a `plan-iteration-*` or `plan-fixes/*` draft of that same plan — refresh the same slug and update `pr`
 
 ---
 
@@ -77,7 +77,7 @@ Naming guidance for entry files:
    - Title: short outcome title (not `History Summary — …`).
    - Tags: always include `history`; add lowercase topic tags from the feature name / brief (e.g. `auth`).
    - `plan` / `updates` properties: wikilinks to the current plan and updates files.
-     - While still in `wip-docs/`: `[[plan]]` / `[[updates]]` (or paths that resolve to those WIP files).
+     - While still in `wip-docs/<feature-slug>/<plan-slug>/`: `[[plan]]` / `[[updates]]` (or paths that resolve to those WIP files).
      - After migration: point at the durable `development/...` plan and updates notes.
    - Architecture link roles (`touches` / `modified` / `created`): empty lists in `in-progress`; fill from Architecture sections in `updates.md` for `pr-open` / `merged`.
 

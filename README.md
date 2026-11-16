@@ -1,6 +1,6 @@
 # Bindify Agent Skill
 
-Filesystem-based coordination for AI agents working on software — brief, propose, plan, apply, and verify through structured markdown. **Active feature work lives in `wip-docs/` at the project root**; durable plans migrate into a Bindify tracking repo (`.bindify/` or `bindify/`, often a submodule). Tracking `history/` is an Obsidian-friendly brain of short property-backed cards that can appear as soon as a draft plan PR opens.
+Filesystem-based coordination for AI agents working on software — brief, propose, plan, apply, and verify through structured markdown. **Active plan work lives in `wip-docs/<feature>/<plan>/` at the project root**, so several plans of one feature can sit side by side. Durable plans migrate into a Bindify tracking repo (`.bindify/` or `bindify/`, often a submodule). Tracking `history/` is an Obsidian-friendly brain of short property-backed cards that can appear as soon as a draft plan PR opens.
 
 Compatible with any AI coding tool that supports the [Agent Skills open format](https://agentskills.io/home).
 
@@ -83,27 +83,27 @@ The skill is available automatically in pi sessions.
 
 ## What This Skill Offers
 
-Bindify is a filesystem protocol — no message queue, no HTTP. Agents communicate by reading and writing markdown. Active work stays in a flat, agent-readable `wip-docs/` folder; completed plans migrate into the Bindify tracking repo.
+Bindify is a filesystem protocol — no message queue, no HTTP. Agents communicate by reading and writing markdown. Active work stays in `wip-docs/<feature>/<plan>/` at the host root, so several plans of one feature can sit side by side. Completed plans migrate into the Bindify tracking repo.
 
 ### Pipeline
 
 ```
 human + agent dialogue
         ↓
-   wip-docs/brief.md      ← problem, goals, constraints
+   wip-docs/<feature>/<plan>/brief.md      ← problem, goals, constraints
         ↓
-   wip-docs/proposal.md   ← primer + project choices; human reviews
+   wip-docs/<feature>/<plan>/proposal.md   ← primer + project choices; human reviews
         ↓
-   wip-docs/plan.md       ← source of truth for execution
+   wip-docs/<feature>/<plan>/plan.md       ← source of truth for execution
         ↓
-   wip-docs/updates.md    ← append-only execution log
+   wip-docs/<feature>/<plan>/updates.md    ← append-only execution log
         ↓
-   wip-docs/verify.md     ← human checklist
+   wip-docs/<feature>/<plan>/verify.md     ← human checklist
         ↓
-   publish-bindify-pr     ← migrate into Bindify development/... and remove wip-docs/
+   publish-bindify-pr     ← migrate that plan into Bindify development/...
 ```
 
-`wip-docs/coordinator.md` runs in parallel as a conversation journal for intent, decisions, and pivots.
+`wip-docs/<feature>/coordinator.md` is the shared journal for every plan of that feature.
 
 ### Commands
 

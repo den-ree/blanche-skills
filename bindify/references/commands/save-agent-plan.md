@@ -19,8 +19,8 @@ Generate and save `plan.md` from an approved `proposal.md` into the active `wip-
 | `CATEGORY` | yes | `features` \| `fixes` \| `refactor` \| `chore` — must match proposal/brief metadata |
 | `FEATURE_NAME` | yes | Feature name in kebab-case |
 | `PLAN_NAME` | yes | Plan name in kebab-case |
-| `PATH_TO_PROPOSAL_MD` | no | Defaults to `wip-docs/proposal.md` |
-| `PATH_TO_BRIEF_MD` | no | Defaults to `wip-docs/brief.md` |
+| `PATH_TO_PROPOSAL_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/proposal.md` |
+| `PATH_TO_BRIEF_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/brief.md` |
 | `ALLOW_OVERWRITE` | no | `true` only when human explicitly approves replacing an existing `plan.md` |
 | `CHAT_DECISION` | no | Explicit user words from this chat approving/rejecting the proposal. When set, fill `Human review` before generating the plan |
 
@@ -31,7 +31,7 @@ Generate and save `plan.md` from an approved `proposal.md` into the active `wip-
 Write to:
 
 ```
-wip-docs/plan.md
+wip-docs/<feature-slug>/<plan-slug>/plan.md
 ```
 
 If `plan.md` already exists and `ALLOW_OVERWRITE` is not `true`, stop and ask. Do not write `plan-v2.md`. Revisions after publish use `plan-iteration-N/` branches via `publish-plan`.
@@ -60,6 +60,7 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md` stays 
 3. Gather plan context
    - Read proposal: `Primer`, `In this project`, `Proposed steps` (including Done when), `Risks and unknowns`, `Human review`
    - Read `brief.md` when available for goals, constraints, and success criteria
+   - Read sibling plan folders under `wip-docs/<feature-slug>/` (`brief.md`, `proposal.md`, `plan.md`, `updates.md`, `verify.md` when present) and the feature `coordinator.md`
 
 4. Generate the execution plan
    - Use the **skill** template `references/templates/plan.md`
@@ -72,11 +73,12 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md` stays 
    - Prototype-First: for interactive UI features, `Step-001` is a full-flow UI prototype using static/mock state; set `**Checkpoint:** human` on Prototype steps
    - Each step must include: `Step ID`, `Goal`, `Inputs/Dependencies`, `Implementation Tasks`, `Expected Outputs`, `Done Criteria` (and `Checkpoint` when set)
    - Include explicit Scope / Out of scope and Risks/Assumptions
+   - Add `## Nearby work`: one bullet per sibling plan, with its repo-relative path and the areas its docs say will change. Steps stay off those areas, or say how they account for them. Omit the section when there are no siblings
 
 5. Save as markdown
    - Create `wip-docs/` if needed
    - If `plan.md` exists and `ALLOW_OVERWRITE` is not `true`, stop and ask
-   - Save to `wip-docs/plan.md`
+   - Save to `wip-docs/<feature-slug>/<plan-slug>/plan.md`
    - Include header metadata: `Category`, `Feature`, `Plan`
    - Keep content plain markdown only
 
@@ -101,7 +103,7 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md` stays 
 
 ## Acceptance criteria
 
-- Plan file is saved under `wip-docs/plan.md`
+- Plan file is saved under `wip-docs/<feature-slug>/<plan-slug>/plan.md`
 - Header includes Category / Feature / Plan metadata for migration
 - Plan reflects approved proposal steps and review adjustments
 - Done Criteria match proposal Done when lines (typed prefixes preserved)

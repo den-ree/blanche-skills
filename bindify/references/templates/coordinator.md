@@ -3,7 +3,7 @@
 **Category:** `features` | `fixes` | `refactor` | `chore`  
 **Feature:** [feature-name in kebab-case]  
 **Plan:** [plan-name in kebab-case] _(optional until a plan exists)_  
-**WIP path:** `wip-docs/coordinator.md`  
+**WIP path:** `wip-docs/<feature-slug>/coordinator.md`  
 **Status:** `active` | `paused` | `done`  
 **Started:** YYYY-MM-DD  
 **Last updated:** YYYY-MM-DD  

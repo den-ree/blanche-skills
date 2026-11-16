@@ -41,7 +41,7 @@ Branch naming for create belongs to `publish-plan` / `review-plan`. See `publish
 | Input | Required | Description |
 |---|---|---|
 | `FEATURE` | yes | Human-readable feature reference |
-| `PATH_TO_PLAN_MD` | no | Defaults to `wip-docs/plan.md` |
+| `PATH_TO_PLAN_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/plan.md` |
 | `STEP_ID` | no | Exact `Step-###`. When omitted, loop via `next_step.py` |
 | `LIST_OF_EXISTING_MD_FILES` | no | Additional repo-relative context docs |
 | `SUMMARISE_FILE` | no | Optional summary file for quick context |
@@ -68,8 +68,8 @@ Read `references/docs/working-style.md` first. Chat is caveman. Code comments an
 1. Resolve next action:
    ```bash
    python3 <skill>/references/scripts/next_step.py \
-     --plan "${PATH_TO_PLAN_MD:-wip-docs/plan.md}" \
-     --updates wip-docs/updates.md
+     --plan "${PATH_TO_PLAN_MD:-wip-docs/<feature-slug>/<plan-slug>/plan.md}" \
+     --updates wip-docs/<feature-slug>/<plan-slug>/updates.md
    ```
    - If `STEP_ID` was passed, use that step once (still validate it is unfinished).
    - Output `DONE` → run [Finish path](#finish-path-plan-complete) if every step is logged; else report.
@@ -77,6 +77,8 @@ Read `references/docs/working-style.md` first. Chat is caveman. Code comments an
    - Output `Step-00N` → execute that step (below). When looping (no `STEP_ID`), after the commit re-run `next_step.py` and continue.
 
 2. Read the plan step; validate schema.
+   - Re-read sibling plan folders under `wip-docs/<feature-slug>/` and `## Nearby work`.
+   - If this step would change an area a sibling doc says it owns, stop and ask. Do not widen the step.
 
 3. If `test-failure.log` exists at repo root, read it first; compiler/test errors take priority.
 
@@ -92,7 +94,7 @@ Read `references/docs/working-style.md` first. Chat is caveman. Code comments an
    - Where the environment cannot run them (e.g. Linux cloud on Apple projects), record `not run here — <reason>`.
    - `manual:` — leave for `verify.md`; do not invent a pass.
 
-7. Append evidence via `summarize-work-for-updates` → `wip-docs/updates.md` (include Evidence).
+7. Append evidence via `summarize-work-for-updates` → `wip-docs/<feature-slug>/<plan-slug>/updates.md` (include Evidence).
 
 8. **One commit per step** on the locked draft head (blanche author, never change git config):
    ```bash
@@ -124,7 +126,7 @@ Read `references/docs/working-style.md` first. Chat is caveman. Code comments an
 
 Run only when `next_step.py` prints `DONE`. Still on the **same** draft-PR head.
 
-1. Run `generate-verify` → `wip-docs/verify.md` (includes `update-links`)
+1. Run `generate-verify` → `wip-docs/<feature-slug>/<plan-slug>/verify.md` (includes `update-links`)
 2. Commit `verify.md` as its **own** blanche commit
 3. Push the same branch
 4. Resolve the draft PR for this head; if `MARK_PR_READY` is true, `gh pr ready <number>` and verify `isDraft: false`

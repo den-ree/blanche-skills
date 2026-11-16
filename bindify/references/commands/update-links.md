@@ -3,7 +3,7 @@
 Maintain Obsidian-friendly links across bindify markdown files by normalizing inline `[[wiki-links]]` and, for non-history files, `## Related` backlinks.
 
 Works for:
-- flat active WIP: `wip-docs/`
+- active WIP: `wip-docs/<feature-slug>/<plan-slug>/` and `wip-docs/<feature-slug>/coordinator.md`
 - nested durable plans: `development/<category>/<feature>/plans/<plan>/` inside `.bindify/` or `bindify/`
 - root history: tracking `history/` (cards + index)
 
@@ -23,7 +23,7 @@ Works for:
 
 | Input | Required | Description |
 |---|---|---|
-| `PLAN_FOLDER_PATH` | yes | Repo-relative path to `wip-docs/`, a nested plan folder under Bindify `development/`, or tracking `history/` |
+| `PLAN_FOLDER_PATH` | yes | Repo-relative path to `wip-docs/<feature-slug>/<plan-slug>/`, `wip-docs/<feature-slug>/` for the coordinator, a plan folder under Bindify `development/`, or tracking `history/` |
 | `CHANGED_FILES` | no | List of recently edited markdown files for targeted link repair |
 
 ---
@@ -32,8 +32,9 @@ Works for:
 
 1. Discover markdown files
    - Read all `.md` files under `PLAN_FOLDER_PATH`
-   - If path is `wip-docs/`, include `coordinator.md` in the same flat folder
-   - If path is a nested plan folder, also include sibling `../../coordinator.md` and related `fixes/*/hotfixes.md` when explicitly referenced
+   - If path is `wip-docs/<feature-slug>/<plan-slug>/`, also include `../coordinator.md` and sibling plan folders when those files link here
+   - If path is `wip-docs/<feature-slug>/`, include `coordinator.md` and each plan folder under it
+   - If path is a tracking plan folder, also include sibling `../../coordinator.md` and related `fixes/*/hotfixes.md` when explicitly referenced
    - If path is tracking `history/`, include `history/index.md` and every `history/entries/*.md`
 
 2. Branch on history cards vs other files
@@ -45,8 +46,8 @@ Works for:
 3. Normalize inline links (non-history)
    - Detect file mentions and add `[[...]]` links when obvious and safe
    - Keep existing manual link text intact
-   - For flat `wip-docs/`, prefer same-folder targets: `[[brief.md]]`, `[[proposal.md]]`, `[[plan.md]]`, `[[updates.md]]`, `[[verify.md]]`, `[[coordinator.md]]`
-   - For nested Bindify plans, prefer relative targets: `[[plan.md]]`, `[[../coordinator.md]]` as appropriate
+   - Inside a plan folder, prefer same-folder targets: `[[brief.md]]`, `[[proposal.md]]`, `[[plan.md]]`, `[[updates.md]]`, `[[verify.md]]`, plus `[[../coordinator.md]]`
+   - For the feature coordinator, link each plan folder. For tracking plans, prefer `[[plan.md]]` and `[[../coordinator.md]]`
 
 4. Rebuild `## Related` section (non-history only)
    - Ensure each non-history file has one `## Related` section
@@ -103,4 +104,4 @@ For each `history/entries/*.md`:
 - All changed plan/WIP files contain valid wiki-links where needed
 - Every updated non-history file has a `## Related` section
 - History cards keep property link lists and body aliases on the same targets, with no `## Related` dump
-- Cross-file navigation is consistent and non-duplicative for flat WIP, nested plans, and history
+- Cross-file navigation is consistent and non-duplicative for active WIP, tracking plans, and history

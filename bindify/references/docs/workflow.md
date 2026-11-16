@@ -6,7 +6,7 @@ Load when setting up a product, publishing plan branches, or repairing markdown 
 
 ## Repo and branch model
 
-Active WIP lives in the **product** repo under `wip-docs/`. Durable memory lives in the Bindify tracking repo (`.bindify/` or `bindify/`, often a submodule).
+Active WIP lives in the **product** repo under `wip-docs/<feature>/<plan>/`. Durable memory lives in the Bindify tracking repo (`.bindify/` or `bindify/`, often a submodule). Several plans of one feature keep their own folders.
 
 ```
 main  or  release/*
@@ -19,6 +19,8 @@ main  or  release/*
 **Branch rules:**
 
 - `publish-plan` creates the stack and opens the draft plan PR. Planner waits; executor implements.
+- A different plan, while on `plan/<other>`, `plan-iteration-N/<other>`, or `plan-fixes/…` of the same feature, is cut from that tip. The draft PR still targets `feature/<feature-slug>`. Do not check out the feature branch first.
+- Merge a plan PR into the feature branch with a merge commit. After the earlier plan merges, the later pull request contains only the later plan.
 - Executor commits only on the draft head. Never creates branches.
 - `review-plan` may append fix steps on `plan-fixes/` once.
 - Package **per plan** on the plan head after sign-off, **before** the plan PR merges into its base.
@@ -113,4 +115,4 @@ flowchart TD
 
 ## Orchestrator vs executor
 
-The host agent (Cursor, Claude Code) is usually the planner/reviewer/packager. Executors may be the same harness or separate agents (pi, cloud) triggered by the draft PR. Shared filesystem is the channel: one `STEP_ID` (or a loop via `next_step.py`) against `wip-docs/plan.md`.
+The host agent (Cursor, Claude Code) is usually the planner/reviewer/packager. Executors may be the same harness or separate agents (pi, cloud) triggered by the draft PR. Shared filesystem is the channel: one `STEP_ID` (or a loop via `next_step.py`) against `wip-docs/<feature>/<plan>/plan.md`. Read sibling plan folders before the step.

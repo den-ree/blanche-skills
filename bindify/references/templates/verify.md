@@ -3,8 +3,8 @@
 **Category:** `features` | `fixes` | `refactor` | `chore`  
 **Feature:** [feature-name in kebab-case]  
 **Plan:** [plan-name in kebab-case]  
-**WIP path:** `wip-docs/verify.md`  
-**Plan file:** `wip-docs/plan.md`  
+**WIP path:** `wip-docs/<feature-slug>/<plan-slug>/verify.md`  
+**Plan file:** `wip-docs/<feature-slug>/<plan-slug>/plan.md`  
 **Generated:** YYYY-MM-DD  
 **Status:** `pending` | `in review` | `passed` | `issues found`
 

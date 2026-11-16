@@ -8,7 +8,7 @@ This command writes execution evidence, not the final user-facing story. Root hi
 
 ## Command Objective
 
-Produce a compact, scannable summary of the latest implementation work and append it to `wip-docs/updates.md`.
+Produce a compact, scannable summary of the latest implementation work and append it to `wip-docs/<feature-slug>/<plan-slug>/updates.md`.
 
 Required in every entry (never empty):
 
@@ -17,15 +17,15 @@ Required in every entry (never empty):
 
 ## File Naming and Location Rules
 
-- **Location**: `wip-docs/updates.md` while active
+- **Location**: `wip-docs/<feature-slug>/<plan-slug>/updates.md` while active
 - Exact filename `updates.md`. No per-step files or `updates/` folder.
 - Do **not** write into tracking `development/` during apply.
 
 ## Inputs
 
-- `target_md_path` (optional): defaults to `wip-docs/updates.md`
+- `target_md_path` (optional): defaults to `wip-docs/<feature-slug>/<plan-slug>/updates.md`
 - `step_name` (recommended): e.g. `Step-003: Add Onboarding Flow`
-- `source_context_paths` (optional): e.g. `wip-docs/plan.md`
+- `source_context_paths` (optional): e.g. `wip-docs/<feature-slug>/<plan-slug>/plan.md`
 - `changed_files` (optional but preferred): repo-relative paths
 - `evidence` (optional): list of `{criterion, command, result}` for typed Done Criteria (`test:` / `build:` / `manual:`). Use `not run here — <reason>` when the environment cannot run the command
 
@@ -33,7 +33,7 @@ Required in every entry (never empty):
 
 1. Gather context from plan step and changed files
 2. Build the entry (format below). Scope = this step only
-3. Append to `wip-docs/updates.md` (create with feature overview header if missing — include Category / Feature / Plan)
+3. Append to `wip-docs/<feature-slug>/<plan-slug>/updates.md` (create with feature overview header if missing — include Category / Feature / Plan)
 4. Do not rewrite past entries
 5. Do not run `update-links` or `scan-architecture` here
 
@@ -45,7 +45,7 @@ Required in every entry (never empty):
 **Category:** `features` | `fixes` | `refactor` | `chore`
 **Feature:** [feature name]
 **Plan:** `<plan-name>`
-**WIP path:** `wip-docs/`
+**WIP path:** `wip-docs/<feature-slug>/<plan-slug>/`
 **Created:** [ISO8601 timestamp]
 
 ### Feature Overview
@@ -100,7 +100,7 @@ Checkpoint approval entries (appended by iterate when the human approves a check
 
 ## Acceptance Criteria
 
-- Appends a new section to `wip-docs/updates.md` with timestamp and step name
+- Appends a new section to `wip-docs/<feature-slug>/<plan-slug>/updates.md` with timestamp and step name
 - New files include header + feature overview with Category/Feature/Plan
 - File Changes lists materially changed files with anchors
 - Evidence lists typed criteria results when applicable

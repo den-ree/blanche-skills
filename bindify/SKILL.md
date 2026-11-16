@@ -5,7 +5,7 @@ description: Use when the user references wip-docs/, .bindify/, bindify commands
 
 # Bindify
 
-Filesystem protocol for AI agents on software work. Active feature docs live in flat `wip-docs/` at the project root. The tracking repo (`.bindify/` or `bindify/`) holds architecture, migrated plans, and `history/`.
+Filesystem protocol for AI agents on software work. Active plan docs live in `wip-docs/<feature>/<plan>/` at the project root. The tracking repo (`.bindify/` or `bindify/`) holds architecture, migrated plans, and `history/`.
 
 Load command and template files from this skill's `references/` on demand. Layout detail: `references/docs/layout.md`. Pipeline diagrams: `references/docs/workflow.md`.
 
@@ -14,7 +14,7 @@ Load command and template files from this skill's `references/` on demand. Layou
 | Layer | Where | Use |
 |---|---|---|
 | Skill | This install | Commands + templates |
-| Active WIP | `wip-docs/` | Write brief/proposal/plan/updates/verify/coordinator |
+| Active WIP | `wip-docs/<feature>/<plan>/` | Write brief/proposal/plan/updates/verify. Coordinator at `wip-docs/<feature>/coordinator.md` |
 | Tracking | `.bindify/` or `bindify/` | Read project/architecture; migrate development/ at packaging; history may start at draft PR |
 
 Never open tracking looking for skill commands or templates.
@@ -57,8 +57,10 @@ Never open tracking looking for skill commands or templates.
 
 ## Hard rules
 
-- Active docs stay in `wip-docs/` until packaging. Do not write active plan artifacts into tracking `development/` during apply.
-- Branch stack: see `publish-plan.md`. Executors never create branches. Only `review-plan` creates `plan-fixes/`.
+- Active docs stay in `wip-docs/<feature>/<plan>/` until packaging. Coordinator is `wip-docs/<feature>/coordinator.md`. Several plans of one feature can sit side by side. Read sibling plan docs before writing a proposal or plan, and again before a step. Do not write active plan artifacts into tracking `development/` during apply. Flat files directly in `wip-docs/` mean stop and ask.
+- Branch stack: see `publish-plan.md`. A different plan, while on another plan or `plan-fixes` branch of the same feature, is cut from the current tip. Its draft PR still targets `feature/<feature-slug>`. Merge that PR with a merge commit. Executors never create branches. Only `review-plan` creates `plan-fixes/`.
+- One history card per plan. Slug is `<feature-slug>-<plan-slug>`. Iterations and `plan-fixes` refresh that card.
+- Packaging migrates and deletes that plan folder only. The feature folder goes away when no plan folders remain.
 - Never modify existing plan steps during apply. Execution state → `updates.md`. `review-plan` may append steps on `plan-fixes/` only.
 - Every update entry needs Impact & Connections + Architecture. Append-only for `updates.md` and `hotfixes.md`.
 - Architecture `Responsibility` is human-owned. `scan-architecture fill` appends change-log lines and edges only — and runs at packaging, not per step.

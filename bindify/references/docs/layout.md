@@ -5,7 +5,7 @@
 | Layer | Where | What | Agent rule |
 |---|---|---|---|
 | **Skill** | Installed skill (e.g. `~/.agents/skills/bindify/`) | `SKILL.md`, `references/commands/`, `references/templates/` | How to run bindify. Always read commands/templates from here. |
-| **Active WIP** | `<project-root>/wip-docs/` | `brief.md`, `proposal.md`, `plan.md`, `updates.md`, `verify.md`, `coordinator.md` | Write active feature docs here. Flat; one feature at a time. |
+| **Active WIP** | `<project-root>/wip-docs/<feature>/<plan>/` | `brief.md`, `proposal.md`, `plan.md`, `updates.md`, `verify.md`. Coordinator at `wip-docs/<feature>/coordinator.md` | Write the active plan here. Several plans of one feature can sit side by side. |
 | **Tracking** | `<project-root>/.bindify/` or `bindify/` | `development/`, `architecture/`, `history/`, `project/` | Durable memory. Exception: `history/` may start at draft PR. |
 
 Resolve tracking root as: explicit path → `.bindify/` → `bindify/` → ask if neither.
@@ -18,18 +18,37 @@ The tracking repo is often a nested git repo / submodule. Many agents cannot rel
 
 ```
 <project-root>/
-├── wip-docs/                 ← ACTIVE feature only
-│   ├── coordinator.md
-│   ├── brief.md
-│   ├── proposal.md
-│   ├── plan.md
-│   ├── updates.md
-│   └── verify.md
+├── wip-docs/
+│   └── <feature-slug>/
+│       ├── coordinator.md
+│       ├── <plan-slug>/
+│       │   ├── brief.md
+│       │   ├── proposal.md
+│       │   ├── plan.md
+│       │   ├── updates.md
+│       │   └── verify.md
+│       └── <other-plan-slug>/
+│           └── …
 ├── .bindify/  or  bindify/   ← tracking
 └── ... product source ...
 ```
 
-Rules: one active feature; every artifact carries Category / Feature / Plan; migrate via `publish-bindify-pr` / `log-pr`, then remove `wip-docs/`.
+`<feature-slug>` matches `feature/<feature-slug>` and the `Feature` header. `<plan-slug>` matches the leaf of `plan/<plan-slug>` and the `Plan` header. `plan-iteration-N/<plan-slug>` and `plan-fixes` for that plan use the same folder. `plan-v2.md` and later stay inside the plan folder.
+
+The coordinator is once per feature, shared by that feature's plans.
+
+Resolve a folder:
+
+- Drafting uses `FEATURE_NAME` and `PLAN_NAME`.
+- On `plan/<leaf>` or `plan-iteration-N/<leaf>`, the plan folder is `<leaf>`.
+- On `plan-fixes/…`, the plan folder is the leaf of that pull request's base (`plan/<leaf>` or `plan-iteration-N/<leaf>`).
+- The feature folder is the `Feature` header in that plan folder.
+- If that does not resolve to one folder, stop and ask.
+- If markdown files sit directly in `wip-docs/` (`wip-docs/brief.md` and the other flat names), stop and ask. Do not write a nested tree beside them.
+
+A later plan reads the other plan folders under the same feature. Those docs are the map of what the earlier work intends to change. `plan.md` records them under `## Nearby work`. Implementation reads them again and stops if a step would change an area a sibling doc says it owns.
+
+Packaging copies one plan folder to `development/<category>/<feature>/plans/<plan>/`, merges the feature coordinator, and deletes that plan folder. The feature folder, including `coordinator.md`, goes away only when no plan folders remain.
 
 ## Tracking tree
 

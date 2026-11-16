@@ -22,7 +22,7 @@ Do **not** use for a normal merge or for packaging a finished plan.
 | `REASON` | yes | One-line reason from the human |
 | `FEATURE_NAME` | no | Infer from `wip-docs/` headers when omitted |
 | `PLAN_NAME` | no | Infer from `wip-docs/` headers when omitted |
-| `KEEP_WIP` | no | Defaults to `true`. When `false`, delete `wip-docs/` after the history card is updated (only with explicit human approval) |
+| `KEEP_WIP` | no | Defaults to `true`. When `false`, delete `wip-docs/<feature-slug>/<plan-slug>/` after the history card is updated (only with explicit human approval). Delete the feature folder only when no plan folders remain |
 
 ---
 
@@ -37,7 +37,7 @@ Do **not** use for a normal merge or for packaging a finished plan.
 4. Close each matching PR as `blanche[bot]` with a comment naming `REASON`. Mint token via `blanche_gh_token.py`. Do **not** delete remote or local branches.
 5. Refresh the history card with `generate-history-summary` in `MODE=abandoned`, same slug, body = one-line reason. Status `abandoned`.
 6. Rebuild `history/index.md` (Abandoned section) and overview via the history-summary path.
-7. If `KEEP_WIP=false` and the human confirmed: delete host `wip-docs/`. Default: leave `wip-docs/` for the human to inspect.
+7. If `KEEP_WIP=false` and the human confirmed: delete `wip-docs/<feature-slug>/<plan-slug>/`. Delete `wip-docs/<feature-slug>/` only when no plan folders remain. Default: leave the plan folder for the human to inspect.
 8. Report closed PR URLs, history card path, and that branches remain.
 
 ---

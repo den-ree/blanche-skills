@@ -6,7 +6,7 @@ Generate `proposal.md` from a ready `brief.md`, then hand off to human review.
 
 ## When to use
 
-- `wip-docs/brief.md` exists and is marked `ready for proposal`
+- `wip-docs/<feature-slug>/<plan-slug>/brief.md` exists and is marked `ready for proposal`
 - The team needs a primer-based implementation proposal
 - Human review should happen before creating `plan.md`
 
@@ -19,7 +19,7 @@ Generate `proposal.md` from a ready `brief.md`, then hand off to human review.
 | `CATEGORY` | yes | `features` \| `fixes` \| `refactor` \| `chore` — must match brief metadata |
 | `FEATURE_NAME` | yes | Feature name in kebab-case — must match brief metadata |
 | `PLAN_NAME` | yes | Plan name in kebab-case — must match brief metadata |
-| `PATH_TO_BRIEF_MD` | no | Defaults to `wip-docs/brief.md` |
+| `PATH_TO_BRIEF_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/brief.md` |
 
 ---
 
@@ -28,7 +28,7 @@ Generate `proposal.md` from a ready `brief.md`, then hand off to human review.
 Write to:
 
 ```
-wip-docs/proposal.md
+wip-docs/<feature-slug>/<plan-slug>/proposal.md
 ```
 
 ---
@@ -38,7 +38,7 @@ wip-docs/proposal.md
 Read `references/docs/working-style.md` first. Chat is caveman. `proposal.md` stays normal prose.
 
 1. Validate inputs and path
-   - Confirm `PATH_TO_BRIEF_MD` (default `wip-docs/brief.md`) exists
+   - Confirm `PATH_TO_BRIEF_MD` (default `wip-docs/<feature-slug>/<plan-slug>/brief.md`) exists
    - Confirm brief header `Category` / `Feature` / `Plan` match the inputs (or infer inputs from the brief)
 
 2. Validate brief readiness
@@ -47,6 +47,7 @@ Read `references/docs/working-style.md` first. Chat is caveman. `proposal.md` st
    - If not ready, stop and ask for brief updates
 
 3. Research before writing
+   - Read sibling plan folders under `wip-docs/<feature-slug>/` (`brief.md`, `proposal.md`, `plan.md`, `updates.md`, `verify.md` when present) and `wip-docs/<feature-slug>/coordinator.md`. Those docs say what nearby work intends to change.
    - Climb the ponytail ladder: need, existing code, stdlib, native platform, installed dependency, one line, then the minimum that works. Read the code the change would touch first.
    - Identify the **primer subject**: the main technology, platform API, algorithm, or domain concept the change introduces or depends on. For a fix, the mechanism that failed. At most two primers. If nothing needs teaching, plan `Primer: none — <one line>`.
    - Read installed SDK / library docs and existing repo usage for that subject. Run `research-codebase` when the area is unfamiliar. Record paths actually read under **Sources**.
@@ -65,7 +66,7 @@ Read `references/docs/working-style.md` first. Chat is caveman. `proposal.md` st
    - Leave `Human review` empty for the human (or for a later chat-recorded decision)
 
 5. Save markdown
-   - Save plain markdown only to `wip-docs/proposal.md`
+   - Save plain markdown only to `wip-docs/<feature-slug>/<plan-slug>/proposal.md`
 
 6. Link maintenance
    - Templates already carry `## Related`. Do not run `update-links` here; that runs at `generate-verify` and at migration.
@@ -89,7 +90,7 @@ Read `references/docs/working-style.md` first. Chat is caveman. `proposal.md` st
 
 ## Acceptance criteria
 
-- `wip-docs/proposal.md` exists with matching Category/Feature/Plan metadata
+- `wip-docs/<feature-slug>/<plan-slug>/proposal.md` exists with matching Category/Feature/Plan metadata
 - Proposal has Primer (or `Primer: none`), In this project, Proposed steps with typed Done when, and Risks ≤ 3 bullets
 - If user-facing, Step-001 specifies a Prototype step
 - `Status` is `proposed`

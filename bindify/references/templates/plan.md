@@ -3,7 +3,7 @@
 **Category:** `features` | `fixes` | `refactor` | `chore`
 **Feature:** `<feature-name>`
 **Plan:** `<plan-name>`
-**WIP path:** `wip-docs/`
+**WIP path:** `wip-docs/<feature-slug>/<plan-slug>/`
 **Migration destination:** `development/<category>/<feature-name>/plans/<plan-name>/`
 **Generated From:** approved `proposal.md` (+ optional `brief.md`)
 **Date:** <YYYY-MM-DD>
@@ -24,6 +24,11 @@
 
 - Risks: <items>
 - Assumptions: <items>
+
+## Nearby work
+
+- `wip-docs/<feature-slug>/<other-plan>/plan.md` — <areas that plan says it will change>
+- Omit this section when no sibling plan folders exist
 
 ## Execution Steps
 

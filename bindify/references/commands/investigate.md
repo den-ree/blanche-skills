@@ -21,7 +21,7 @@ Do not use this command to execute a plan step, log a hotfix, or write `brief.md
 | `TOPIC` | yes | Feature, fix, or question in the user's words |
 | `CATEGORY_HINT` | no | `features` \| `fixes` \| `refactor` \| `chore` — narrows the name scan |
 | `TARGET_AREA` | no | Code area for the later pass. Required only when the scan names no files and the question still needs code |
-| `SAVE` | no | `true` writes `wip-docs/investigation.md`. Default: reply only |
+| `SAVE` | no | `true` writes `wip-docs/<feature-slug>/investigation.md`. Default: reply only |
 
 ---
 
@@ -32,7 +32,7 @@ Reply with the skill template `references/templates/investigation.md`.
 Write a file only when `SAVE=true`:
 
 ```
-wip-docs/investigation.md
+wip-docs/<feature-slug>/investigation.md
 ```
 
 That file is scratch. It is not brief, proposal, plan, updates, verify, or coordinator. Migration does not copy it.
@@ -80,7 +80,7 @@ Read this command fully before opening the product tree.
 
 6. Fill the template
    - **Related fixes**, **Already done**, and **Still open** come from the slices. If nothing matched, say `no feature-name match` and list the feature names scanned
-   - **Brief seed** restates the gap a later brief would capture. It is not `wip-docs/brief.md`
+   - **Brief seed** restates the gap a later brief would capture. It is not `wip-docs/<feature-slug>/<plan-slug>/brief.md`
    - Do not invent causes the slices did not state
 
 7. Hand-off
@@ -95,17 +95,17 @@ Read this command fully before opening the product tree.
 - Match hyphen segments, not substrings
 - Do not grep the tracking tree for file contents during the name scan
 - Do not modify product code, tracking files, or plan artifacts
-- Do not write `wip-docs/brief.md`, `proposal.md`, or `plan.md`
+- Do not write `wip-docs/<feature-slug>/<plan-slug>/brief.md`, `proposal.md`, or `plan.md`
 - Do not start `draft-brief`, `log-hotfix`, or `iterate-planning-mode` from this command
 - Repo-relative paths only
 - No code dumps in the note
-- If `SAVE=true` and `wip-docs/` already holds a different feature, stop and ask
+- If `SAVE=true`, `FEATURE_NAME` is required. If `wip-docs/` has flat markdown files, or an existing feature folder whose slug differs from `FEATURE_NAME`, stop and ask
 
 ---
 
 ## Acceptance criteria
 
-- The note exists in the reply (and at `wip-docs/investigation.md` only when `SAVE=true`)
+- The note exists in the reply (and at `wip-docs/<feature-slug>/investigation.md` only when `SAVE=true`)
 - Feature-folder names were listed before any product source file was opened
 - Related fixes are limited to matched `hotfixes.md` entries and matched plan briefs
 - **Brief seed** is present and labeled as input for `draft-brief`, not as the brief

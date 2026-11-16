@@ -21,7 +21,7 @@ This is a bindify command. It is not a separate skill. Invoke it from the bindif
 | `FEATURE` | yes | What the prototype covers |
 | `ENTRY` | yes | First screen or route the user starts from |
 | `JOURNEY` | yes | The path that must be clickable end to end |
-| `PATH_TO_PLAN_MD` | no | Defaults to `wip-docs/plan.md` when implementing a plan step |
+| `PATH_TO_PLAN_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/plan.md` when implementing a plan step |
 
 ---
 

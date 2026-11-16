@@ -19,7 +19,7 @@ Initiated by the human at any point during a chat session.
 Check if `coordinator.md` exists at:
 
 ```
-wip-docs/coordinator.md
+wip-docs/<feature-slug>/coordinator.md
 ```
 
 - **Does not exist** → follow the [Create path](#create-path)
@@ -31,9 +31,9 @@ If `wip-docs/` is empty but a completed feature coordinator already lives under 
 
 ## Create path
 
-Run this when `wip-docs/coordinator.md` does not exist yet.
+Run this when `wip-docs/<feature-slug>/coordinator.md` does not exist yet.
 
-1. Create `wip-docs/` at the host project root if missing
+1. Create `wip-docs/<feature-slug>/` at the host project root if missing. If markdown files sit directly in `wip-docs/`, stop and ask
 2. Create `coordinator.md` using the **skill** template at `references/templates/coordinator.md` (not the project tracking folder)
 3. Set header metadata: `Category`, `Feature` (and `Plan` when known)
 4. Fill **Intent** — what this feature is and why. Use only what the user stated. If intention or necessity was never answered, ask (see `references/docs/working-style.md`) and stop before writing. Chat is caveman; `coordinator.md` stays normal prose.
@@ -44,7 +44,7 @@ Run this when `wip-docs/coordinator.md` does not exist yet.
 
 ## Update path
 
-Run this when `wip-docs/coordinator.md` already exists.
+Run this when `wip-docs/<feature-slug>/coordinator.md` already exists.
 
 1. Read the full existing `coordinator.md`
 2. Read the current conversation — identify what is new since the last session entry
@@ -106,7 +106,7 @@ Run this when `wip-docs/coordinator.md` already exists.
 ## Output path
 
 ```
-wip-docs/coordinator.md
+wip-docs/<feature-slug>/coordinator.md
 ```
 
 On migration (`publish-bindify-pr` / `log-pr`), this file is merged into the Bindify tracking repo at `development/<category>/<feature-name>/coordinator.md`.

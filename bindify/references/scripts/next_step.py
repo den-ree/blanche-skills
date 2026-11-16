@@ -2,7 +2,7 @@
 """Print the next unfinished plan step for iterate-planning-mode.
 
 Usage:
-  python3 next_step.py --plan wip-docs/plan.md --updates wip-docs/updates.md
+  python3 next_step.py --plan wip-docs/<feature-slug>/<plan-slug>/plan.md --updates wip-docs/<feature-slug>/<plan-slug>/updates.md
 
 Output (one line):
   Step-00N

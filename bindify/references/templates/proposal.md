@@ -3,7 +3,7 @@
 **Category:** `features` | `fixes` | `refactor` | `chore`  
 **Feature:** [feature-name in kebab-case]  
 **Plan:** [plan-name in kebab-case]  
-**Brief:** `wip-docs/brief.md`  
+**Brief:** `wip-docs/<feature-slug>/<plan-slug>/brief.md`  
 **Generated:** YYYY-MM-DD  
 **Status:** `proposed` | `in review` | `approved` | `rejected`  
 **Budgets:** Primer ≤ 300 words (+ parameter table); Risks ≤ 3 bullets (excluding frontmatter and human review)

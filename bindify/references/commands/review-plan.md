@@ -29,10 +29,10 @@ In-scope misses on an open plan PR are **not** `log-hotfix`. Hotfix logs are for
 | Input | Required | Description |
 |---|---|---|
 | `REVIEW_PR` | no | Plan PR number or URL. Defaults to the PR that triggered this agent |
-| `PATH_TO_PLAN_MD` | no | Defaults to `wip-docs/plan.md` on the plan branch |
-| `PATH_TO_BRIEF_MD` | no | Defaults to `wip-docs/brief.md` |
-| `PATH_TO_UPDATES_MD` | no | Defaults to `wip-docs/updates.md` |
-| `PATH_TO_VERIFY_MD` | no | Defaults to `wip-docs/verify.md` |
+| `PATH_TO_PLAN_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/plan.md` on the plan branch |
+| `PATH_TO_BRIEF_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/brief.md` |
+| `PATH_TO_UPDATES_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/updates.md` |
+| `PATH_TO_VERIFY_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/verify.md` |
 
 ---
 

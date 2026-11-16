@@ -9,7 +9,7 @@ The agent that runs `publish-plan` is the **planner**. It must **not** implement
 ## When to use
 
 - The human says `/bindify` or asks to publish the plan
-- `wip-docs/plan.md` is ready and tied to an approved proposal
+- `wip-docs/<feature-slug>/<plan-slug>/plan.md` is ready and tied to an approved proposal
 - Ready to start `iterate-planning-mode` on a persistent product branch (often via a draft-PR trigger)
 
 ---
@@ -18,11 +18,11 @@ The agent that runs `publish-plan` is the **planner**. It must **not** implement
 
 | Input | Required | Description |
 |---|---|---|
-| `CATEGORY` | no | Infer from `wip-docs/brief.md` / `plan.md` header when omitted |
+| `CATEGORY` | no | Infer from `wip-docs/<feature-slug>/<plan-slug>/brief.md` / `plan.md` header when omitted |
 | `FEATURE_NAME` | no | Infer from WIP headers when omitted |
 | `PLAN_NAME` | no | Infer from WIP headers when omitted |
-| `PATH_TO_PROPOSAL_MD` | no | Defaults to `wip-docs/proposal.md` |
-| `PATH_TO_PLAN_MD` | no | Defaults to `wip-docs/plan.md` |
+| `PATH_TO_PROPOSAL_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/proposal.md` |
+| `PATH_TO_PLAN_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/plan.md` |
 | `BRANCH_NAME` | no | Implementation head. Leave empty and follow the branch stack. Set only when the human names an exact head (`plan/<plan-name>` or `plan-iteration-N/<plan-name>`) |
 | `BASE` | no | PR base. Leave empty and follow the branch stack. Set only when the human names the exact base (`feature/<feature-name>`, `plan/<plan-name>`, or `plan-iteration-N/<plan-name>`). Do not default this to `main` or `release/*` |
 | `ALLOW_OVERWRITE` | no | `true` only with explicit human approval if an existing `plan/` branch would be reset |
@@ -42,7 +42,8 @@ The agent that runs `publish-plan` is the **planner**. It must **not** implement
 | `plan/<leaf>` that **already has a PR**, same plan | `plan-iteration-1/<leaf>`, or the next free `plan-iteration-N/<leaf>` | iteration → `plan/<leaf>` |
 | `plan-iteration-N/<leaf>` that **already has a PR**, same plan | `plan-iteration-(N+1)/<leaf>` | new head → current iteration branch |
 | `plan/<leaf>` or `plan-iteration-N/<leaf>` with **no PR yet**, same plan | Nothing new. Stay on it | into its parent (feature branch, or the previous iteration) |
-| anything else (`develop`, `hotfix/*`, `plan-fixes/*`, a different plan's branch) | Stop and ask | — |
+| `plan/<other>`, `plan-iteration-N/<other>`, or `plan-fixes/…` for a **different** plan, same feature | `plan/<plan-slug>` from the current tip. Do not check out the feature branch first | `plan/<plan-slug>` → `feature/<feature-slug>` |
+| anything else (`develop`, `hotfix/*`) | Stop and ask | — |
 
 ```
 main  or  release/*
@@ -59,11 +60,11 @@ main  or  release/*
 ## Procedure
 
 1. Validate prerequisites
-   - Confirm `PATH_TO_PLAN_MD` exists (default `wip-docs/plan.md`)
-   - Confirm `PATH_TO_PROPOSAL_MD` exists (default `wip-docs/proposal.md`)
+   - Confirm `PATH_TO_PLAN_MD` exists (default `wip-docs/<feature-slug>/<plan-slug>/plan.md`)
+   - Confirm `PATH_TO_PROPOSAL_MD` exists (default `wip-docs/<feature-slug>/<plan-slug>/proposal.md`)
    - Confirm proposal `Human review → Decision` is `approved` or `approved with changes`
    - Resolve `CATEGORY` / `FEATURE_NAME` / `PLAN_NAME` from inputs or WIP headers
-   - If `wip-docs/` already holds artifacts for a **different** Feature/Plan, stop and ask to package that plan first (`log-pr` / `publish-bindify-pr` on its plan head after sign-off). One active `wip-docs/` at a time.
+   - Sibling plan folders under the same feature are expected. If markdown files sit directly in `wip-docs/`, stop and ask.
 
 2. Resolve the implementation head and its PR base
    - Detect current branch: `git branch --show-current`
@@ -84,20 +85,22 @@ main  or  release/*
      - Look for an existing PR: `gh pr list --head <current> --json number,url,baseRefName`.
      - **No PR yet:** stay. This is a retry, not an iteration. If the head is `plan/<leaf>`, `BASE` = `feature/<feature-slug>` (stop and ask if that feature branch does not exist — do not default to `main`). If the head is `plan-iteration-N/<leaf>`, `BASE` is the previous branch in the stack (`plan/<leaf>` when N is 1, otherwise `plan-iteration-(N-1)/<leaf>`).
      - **PR already exists:** do not commit more planning work on this head. Create the next iteration from the current tip, then check it out before any commit. First name is `plan-iteration-1/<leaf>`. If that name exists locally or on `origin`, use the next free N. `BASE` = the branch you were on. Implementation head = the new iteration branch.
-   - **Current branch is some other `plan/*` or `plan-iteration-*` (different leaf):**
-     - Do not create `plan-iteration-*` for this leaf, and do not branch `plan/<plan-slug>` off the current plan branch.
-     - Check out existing `feature/<feature-slug>` and create or reuse `plan/<plan-slug>` from it. `BASE` = that feature branch.
-     - If `feature/<feature-slug>` does not exist, stop and ask. Never create `feature/` from a `plan/` branch.
+   - **Current branch is `plan/<other>`, `plan-iteration-N/<other>`, or `plan-fixes/…` for a different plan:**
+     - Do not create `plan-iteration-*` for the new leaf.
+     - `feature/<feature-slug>` must already exist, and `git merge-base --is-ancestor feature/<feature-slug> HEAD` must succeed. The feature slug is this plan's `Feature` header.
+     - If the feature slug differs from the current stack, the feature branch is missing, or it is not an ancestor of HEAD, stop and ask. Never create `feature/` from a plan branch.
+     - Create `plan/<plan-slug>` from the current tip. Do not check out the feature branch first. Do not commit while still on the other plan's branch.
+     - `BASE` = `feature/<feature-slug>`. The earlier plan's commits stay in this pull request until that plan is merged into the feature branch with a merge commit.
    - **Any other current branch:** stop and ask. Do not invent a base.
    - Push `feature/<feature-slug>` before opening the plan PR whenever that branch is the base, so the remote ref exists.
 
 3. Stage active WIP on the implementation branch
-   - Ensure these exist under `wip-docs/` when present: `brief.md`, `proposal.md`, `plan.md`, `coordinator.md`
+   - Ensure these exist under `wip-docs/<feature-slug>/<plan-slug>/` when present: `brief.md`, `proposal.md`, `plan.md`. Coordinator is `wip-docs/<feature-slug>/coordinator.md`
    - Do **not** create `updates.md` / `verify.md` here unless they already exist
    - Do **not** write into tracking `development/` (history card comes after the draft PR URL exists)
 
 4. Commit and push (product repo)
-   - Stage `wip-docs/` (and only related product files the human already asked to include)
+   - Stage `wip-docs/<feature-slug>/<plan-slug>/` and `wip-docs/<feature-slug>/coordinator.md` (and only related product files the human already asked to include). Do not restage sibling plan folders that arrived from the branch point.
    - Commit with blanche author (do not change git config):
      ```bash
      git commit --author="blanche <blanche@bindify.app>" -m "$(cat <<'EOF'
@@ -136,7 +139,7 @@ main  or  release/*
      ## Plan
      - Feature: <feature-name>
      - Plan: <plan-name>
-     - Plan file: `wip-docs/plan.md`
+     - Plan file: `wip-docs/<feature-slug>/<plan-slug>/plan.md`
 
      ## Status
      Draft — ready for executor agents via iterate-planning-mode.
@@ -155,8 +158,8 @@ main  or  release/*
    - After a draft PR URL exists, resolve the Bindify tracking root (`.bindify/` then `bindify/`).
    - If the tracking checkout is missing, still keep the product draft PR and report that the history card was skipped — do not fail the publish.
    - When tracking is present, run `generate-history-summary` in `MODE=in-progress` with:
-     - `PATH_TO_BRIEF_MD` = `wip-docs/brief.md`
-     - `PATH_TO_PLAN_MD` = `wip-docs/plan.md`
+     - `PATH_TO_BRIEF_MD` = `wip-docs/<feature-slug>/<plan-slug>/brief.md`
+     - `PATH_TO_PLAN_MD` = `wip-docs/<feature-slug>/<plan-slug>/plan.md`
      - `PR_REF` = the draft PR URL
      - `FEATURE_NAME` / `ENTRY_SLUG` from WIP headers
      - `AGENT` = `blanche` (or the working agent label when known)
@@ -169,7 +172,7 @@ main  or  release/*
    - Report implementation head, `BASE`, and whether `feature/`, `plan/`, or `plan-iteration-N/` was created or reused
    - Report **draft PR URL** (or existing PR URL)
    - Report whether the in-progress history card was written / skipped
-   - Report `wip-docs/plan.md` as the path the **executor** agent will use
+   - Report `wip-docs/<feature-slug>/<plan-slug>/plan.md` as the path the **executor** agent will use
    - Tell the human: draft is published; a different agent should implement via `iterate-planning-mode`
    - Remind: package **per plan** with `log-pr` / `publish-bindify-pr` on the plan head after review settles and human sign-off, **before** the plan PR merges into its base. Feature → `main` is a human PR outside bindify. Live work may already appear in tracking `history/`
 
@@ -198,7 +201,9 @@ main  or  release/*
 - From `feature/*`, create or reuse `plan/<plan-slug>` only. Do not create a second feature branch
 - From a `plan/` or `plan-iteration-N/` branch that already has a PR, the next publish of the **same** plan is `plan-iteration-N/<leaf>` targeting that branch. Do not open another `plan/<leaf>` and do not target `main` or `release/*`
 - A `plan/` or `plan-iteration-N/` head with no PR yet is reused. Do not spawn an iteration just because you are already on it
-- Never create `feature/` from a `plan/` or `plan-iteration-*` branch
+- A different plan, while on `plan/<other>`, `plan-iteration-N/<other>`, or `plan-fixes/…` of the same feature, is cut from that tip. Its draft PR targets `feature/<feature-slug>`. Do not check out the feature branch first
+- Merge a plan PR into the feature branch with a merge commit. Squash or rebase leaves the earlier plan's commits on the later branch
+- Never create `feature/` from a `plan/`, `plan-iteration-*`, or `plan-fixes/` branch
 - Never push plan content onto `main`, `release/*`, or `feature/*`
 - Default to a **draft** PR; do not mark ready for review in this command
 - Create the draft only with a blanche GitHub App installation token (`blanche_gh_token.py`); never as the human's GitHub user

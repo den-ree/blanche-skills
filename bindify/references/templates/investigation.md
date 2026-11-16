@@ -35,7 +35,7 @@ _Omit this section when no product file was opened._
 
 ## Brief seed
 
-Input for `draft-brief` (`DISCUSSION_SOURCES`). Not a brief. The clarify gate still runs. Do not copy this block into `wip-docs/brief.md` unchanged.
+Input for `draft-brief` (`DISCUSSION_SOURCES`). Not a brief. The clarify gate still runs. Do not copy this block into `wip-docs/<feature-slug>/<plan-slug>/brief.md` unchanged.
 
 - **Problem:** [one or two sentences]
 - **Goals:** [observable outcomes]

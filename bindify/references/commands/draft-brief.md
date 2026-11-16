@@ -28,10 +28,10 @@ Create `brief.md` from planning discussion inputs and mark it ready for proposal
 Write to:
 
 ```
-wip-docs/brief.md
+wip-docs/<feature-slug>/<plan-slug>/brief.md
 ```
 
-Active work is always flat under `wip-docs/` at the **host project root**. Do not write into `.bindify/` or `bindify/` during drafting. `CATEGORY` / `FEATURE_NAME` / `PLAN_NAME` are stored as header metadata for later migration.
+`<feature-slug>` is `FEATURE_NAME`. `<plan-slug>` is `PLAN_NAME`. Do not write into `.bindify/` or `bindify/` during drafting. Sibling plan folders stay untouched.
 
 ---
 
@@ -41,8 +41,10 @@ Read `references/docs/working-style.md` first. User-facing chat is caveman. Ques
 
 1. Resolve output path
    - Validate `CATEGORY`, `FEATURE_NAME`, and `PLAN_NAME`
-   - Ensure `wip-docs/` exists at the host project root (create if missing)
-   - If `wip-docs/` already contains artifacts for a *different* feature/plan, stop and ask (one active feature at a time)
+   - Ensure `wip-docs/<feature-slug>/<plan-slug>/` exists at the host project root (create if missing)
+   - If markdown files sit directly in `wip-docs/`, stop and ask
+   - If the checkout is a plan, iteration, or `plan-fixes` branch whose `Feature` header differs from `FEATURE_NAME`, stop and ask
+   - If this plan folder already has a `brief.md`, stop and ask before replacing it
 
 2. Clarify gate — required before any write
    - Run this even when the user sounds sure. Users often name a solution they do not need.
@@ -70,8 +72,8 @@ Read `references/docs/working-style.md` first. User-facing chat is caveman. Ques
    - Set `Status` to `ready for proposal` only when the clarify gate has closed. Otherwise `draft`
 
 5. Save markdown
-   - Create `wip-docs/` if needed
-   - Save plain markdown only to `wip-docs/brief.md`
+   - Create `wip-docs/<feature-slug>/<plan-slug>/` if needed
+   - Save plain markdown only to `wip-docs/<feature-slug>/<plan-slug>/brief.md`
    - Link maintenance runs later at `generate-verify` / migration — do not run `update-links` here
 
 ---
@@ -93,7 +95,7 @@ Read `references/docs/working-style.md` first. User-facing chat is caveman. Ques
 
 ## Acceptance criteria
 
-- `wip-docs/brief.md` exists with `Category`, `Feature`, and `Plan` metadata
+- `wip-docs/<feature-slug>/<plan-slug>/brief.md` exists with `Category`, `Feature`, and `Plan` metadata
 - Brief is complete enough for proposal generation and complies with the ≤150 word limit
 - `Status` is `ready for proposal` only after intention, necessity, and the done check were answered by the user
 - The brief records the necessity pick the user made, not an unstated assumption

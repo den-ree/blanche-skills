@@ -7,7 +7,7 @@ Quick entry for bindify-managed repos. Full protocol: this skill's `SKILL.md`.
 | Layer | Path | Use for |
 |---|---|---|
 | Skill | Installed bindify skill | Commands + templates |
-| Active WIP | `wip-docs/` at host root | brief / proposal / plan / updates / verify / coordinator |
+| Active WIP | `wip-docs/<feature>/<plan>/` at host root | brief / proposal / plan / updates / verify. Coordinator at `wip-docs/<feature>/coordinator.md` |
 | Tracking | `.bindify/` or `bindify/` | `project/`, `architecture/`, `history/`; migrate `development/` at packaging |
 
 Never open the tracking folder looking for skill command specs or templates.
@@ -16,7 +16,7 @@ Never open the tracking folder looking for skill command specs or templates.
 
 1. Skill `SKILL.md` + the relevant `references/commands/<name>.md`
 2. Feature/fix question before a brief → `investigate`
-3. `wip-docs/` if present
+3. `wip-docs/<feature>/<plan>/` for the branch you are on, plus sibling plan folders under that feature
 4. Tracking `project/profile.md` + `project/environment.md`
 5. Tracking `architecture/_map.md` when reasoning about impact
 6. Skill `references/docs/workflow.md` when branch or link graph is unclear
@@ -26,4 +26,4 @@ Never open the tracking folder looking for skill command specs or templates.
 - Do not run `xcodebuild`, `xcrun`, or Simulator
 - If `test-failure.log` exists at repo root, fix those errors first, delete the log, commit
 - Record `not run here` for build/test Done Criteria that need macOS
-- Focus on typed source changes + `wip-docs/updates.md` evidence
+- Focus on typed source changes + `wip-docs/<feature>/<plan>/updates.md` evidence
