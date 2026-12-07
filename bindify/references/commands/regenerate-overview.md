@@ -1,6 +1,6 @@
 # Command: regenerate-overview
 
-Build the history dashboard from the tracking vault. Architecture stays on the left, history and active work on the right, and selecting either draws lines to the objects it changed.
+Build the history dashboard from the tracking vault. Architecture stays on the left, history and active work on the right. Selecting a module, history entry, or active work enters focus mode: unrelated cells dim, related cells stay lit with impact tags, and a RELATED rail lists jump targets. No relationship arrows.
 
 ---
 
@@ -41,7 +41,7 @@ Build the history dashboard from the tracking vault. Architecture stays on the l
 
 - `<tracking-root>/overview.html` — static dashboard. Markdown under `history/`, `architecture/`, and plan docs stays the source of truth.
 
-The page reads a history card's `touches` / `modified` / `created` properties as lines from that update to architecture. Active work lines come from the current plan's step Architecture sections. Those sections must use `` `created` `` / `` `modified` `` / `` `touches` `` plus a wikilink, or the diagram has nothing to draw.
+The page reads a history card's `touches` / `modified` / `created` properties as focus targets on architecture. Active work focus comes from the current plan's step Architecture sections. Those sections must use `` `created` `` / `` `modified` `` / `` `touches` `` plus a wikilink, or focus mode has nothing to highlight. Expanded history/active cards open Plan steps inline; each step can expand for a short detail with an optional full step page.
 
 ---
 

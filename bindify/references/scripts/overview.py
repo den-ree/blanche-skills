@@ -22,72 +22,96 @@ def render_html(data: dict[str, Any]) -> str:
 <title>Bindify Overview</title>
 <style>
 :root {{
-  --bg: #f4f5f7;
-  --card: #fff;
-  --text: #1a1d23;
-  --muted: #5c6570;
-  --border: #e2e6ea;
-  --accent: #2563eb;
+  --bg: #d8dde3;
+  --panel: #e8ecf0;
+  --card: #f3f5f7;
+  --card-lit: #fbfcfd;
+  --text: #1c242c;
+  --muted: #5a6570;
+  --border: #9aa7b4;
+  --border-soft: #b7c1cb;
+  --accent: #2f5f8a;
+  --accent-soft: #d7e4ef;
+  --arch: #2f5f8a;
+  --history: #2f6b4f;
+  --active: #8a4b1f;
   --merged: #166534;
-  --proposed: #a16207;
+  --proposed: #8a6a12;
+  --bezel: #6d7884;
+  --inset: #cfd6dd;
+  --font-ui: "IBM Plex Sans", "Source Sans 3", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "Source Code Pro", ui-monospace, Menlo, monospace;
 }}
 * {{ box-sizing: border-box; }}
-body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg); color: var(--text); line-height: 1.55; }}
+body {{
+  margin: 0; font-family: var(--font-ui);
+  background:
+    linear-gradient(180deg, #cfd5dc 0%, var(--bg) 42%, #c4ccd4 100%);
+  color: var(--text); line-height: 1.55; min-height: 100vh;
+}}
 header {{
   position: sticky; top: 0; z-index: 10;
-  background: var(--card); border-bottom: 1px solid var(--border);
-  padding: .9rem 1.25rem;
+  background: #eef1f4; border-bottom: 1px solid var(--border);
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.55);
+  padding: .85rem 1.25rem;
 }}
-header h1 {{ margin: 0; font-size: 1.15rem; }}
-.breadcrumb {{ margin: .2rem 0 0; font-size: .85rem; color: var(--muted); }}
+header h1 {{
+  margin: 0; font-size: 1.02rem; font-family: var(--font-mono);
+  letter-spacing: .04em; text-transform: uppercase; font-weight: 650;
+}}
+.breadcrumb {{ margin: .2rem 0 0; font-size: .82rem; color: var(--muted); font-family: var(--font-mono); }}
 .breadcrumb a {{ color: var(--accent); text-decoration: none; }}
 .breadcrumb a:hover {{ text-decoration: underline; }}
-main {{ max-width: 1280px; margin: 0 auto; padding: 1.25rem 1.25rem 3rem; }}
+main {{ max-width: 1280px; margin: 0 auto; padding: 1.15rem 1.25rem 3rem; }}
 .intent {{ margin: 0 0 .9rem; color: var(--muted); font-size: .9rem; }}
 section {{
-  background: #f8fafc; border: 1px solid var(--border);
-  border-radius: 12px; padding: 1rem 1rem .9rem; margin-bottom: 1rem;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 6px; padding: 1rem 1rem .9rem; margin-bottom: 1rem;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 1px 0 rgba(40,50,60,.08);
 }}
 section h2 {{ margin: 0; font-size: 1.12rem; font-weight: 650; border: none; padding: 0; }}
 .page-head {{
-  margin-bottom: .9rem; padding-bottom: .75rem; border-bottom: 1px dashed #dbe3ea;
+  margin-bottom: .9rem; padding-bottom: .75rem; border-bottom: 1px solid var(--border-soft);
 }}
 .kind-line, .board-card .kind, .history-card .kind {{
   display: block; margin-top: .15rem; font-size: .68rem; font-weight: 700;
-  letter-spacing: .07em; text-transform: uppercase; color: #64748b;
+  letter-spacing: .08em; text-transform: uppercase; color: #64748b;
+  font-family: var(--font-mono);
 }}
 .kind-line {{ margin: .28rem 0 0; }}
 section h3 {{
-  margin: 1rem 0 .55rem; padding-top: .75rem; border-top: 1px dashed #dbe3ea;
-  font-size: .68rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #64748b;
+  margin: 1rem 0 .55rem; padding-top: .75rem; border-top: 1px solid var(--border-soft);
+  font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #64748b;
+  font-family: var(--font-mono);
 }}
-.home-band {{ margin-top: .85rem; padding-top: .85rem; border-top: 1px dashed #dbe3ea; }}
+.home-band {{ margin-top: .85rem; padding-top: .85rem; border-top: 1px solid var(--border-soft); }}
 .home-band:first-child {{ margin-top: 0; padding-top: 0; border-top: none; }}
 .home-band > .layer-label {{ padding-top: 0; margin-bottom: .55rem; }}
 .stack {{ display: flex; flex-direction: column; gap: .5rem; }}
 .muted {{ color: var(--muted); font-size: .85rem; }}
 .badge {{
-  display: inline-block; padding: .12rem .5rem; border-radius: 999px;
-  font-size: .7rem; font-weight: 600; text-transform: uppercase;
+  display: inline-block; padding: .12rem .45rem; border-radius: 3px;
+  font-size: .68rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .05em; font-family: var(--font-mono);
+  border: 1px solid transparent;
 }}
-.badge-merged {{ background: #dcfce7; color: var(--merged); }}
-.badge-in-progress {{ background: #ffedd5; color: #c2410c; }}
-.badge-pr-open {{ background: #dbeafe; color: #1d4ed8; }}
-.badge-abandoned {{ background: #f3f4f6; color: #6b7280; }}
-.badge-proposed {{ background: #fef3c7; color: var(--proposed); }}
-.badge-done {{ background: #dcfce7; color: var(--merged); }}
-.badge-default {{ background: #f3f4f6; color: #6b7280; }}
+.badge-merged {{ background: #d9f0e1; color: var(--merged); border-color: #9dccad; }}
+.badge-in-progress {{ background: #f7e4d4; color: #9a4b16; border-color: #dfb48f; }}
+.badge-pr-open {{ background: #dce8f4; color: #1d4e7a; border-color: #9eb8d2; }}
+.badge-abandoned {{ background: #e8eaed; color: #606870; border-color: #c5ccd3; }}
+.badge-proposed {{ background: #f4ecd2; color: var(--proposed); border-color: #d7c789; }}
+.badge-done {{ background: #d9f0e1; color: var(--merged); border-color: #9dccad; }}
+.badge-default {{ background: #e8eaed; color: #606870; border-color: #c5ccd3; }}
 .board-card, .history-card, .active-card, .change-step {{
-  background: #fff; border: 1px solid #d5dee7; border-radius: 10px;
-  padding: .65rem .75rem .55rem; box-shadow: 0 1px 2px rgba(16,24,40,.05); text-align: left;
+  background: var(--card); border: 1px solid var(--border-soft); border-radius: 4px;
+  padding: .65rem .75rem .55rem; box-shadow: inset 0 1px 0 rgba(255,255,255,.7); text-align: left;
 }}
 .history-card, button.board-card {{ font: inherit; color: inherit; width: 100%; cursor: pointer; }}
-button.board-card:hover {{
-  border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.14);
-}}
-.history-card:hover, .history-card.selected {{
-  border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,.16);
+button.board-card:hover {{ border-color: var(--accent); background: var(--card-lit); }}
+.history-card:hover {{ border-color: var(--history); background: var(--card-lit); }}
+.history-card.selected {{
+  border-color: var(--history); background: #edf7f1;
+  box-shadow: inset 3px 0 0 var(--history), inset 0 1px 0 rgba(255,255,255,.7);
 }}
 .board-card.is-missing {{ opacity: .62; cursor: default; }}
 .history-card h3, .board-card .name, .active-title {{
@@ -97,17 +121,20 @@ button.board-card:hover {{
 .card-meta {{ display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }}
 ul.compact {{ margin: .35rem 0; padding-left: 1.15rem; }}
 ul.compact li {{ margin: .2rem 0; font-size: .9rem; }}
-.ref-chip {{
+.ref-chip, .plan-toggle {{
   display: inline-block; padding: .28rem .6rem; margin: .15rem .3rem .15rem 0;
-  border-radius: 8px; font-size: .78rem; font-weight: 600; text-decoration: none;
-  background: #fff; color: #1e293b; border: 1px solid #d5dee7;
-  box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  border-radius: 3px; font-size: .78rem; font-weight: 600; text-decoration: none;
+  background: var(--card-lit); color: #1e293b; border: 1px solid var(--border-soft);
+  font-family: var(--font-ui); cursor: pointer;
 }}
-.ref-chip:hover {{
-  text-decoration: none; border-color: #94a3b8; box-shadow: 0 0 0 3px rgba(148,163,184,.2);
+.ref-chip:hover, .plan-toggle:hover {{
+  text-decoration: none; border-color: var(--bezel); background: #fff;
 }}
-.ref-arch:hover {{ border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.14); }}
-.ref-history:hover {{ border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,.16); }}
+.plan-toggle.open {{
+  border-color: var(--history); background: #edf7f1; color: #1f5138;
+}}
+.ref-arch:hover {{ border-color: var(--arch); }}
+.ref-history:hover {{ border-color: var(--history); }}
 .chip-row {{ margin: .35rem 0; }}
 .arch-impact {{ margin: .4rem 0; font-size: .85rem; }}
 .arch-impact .note {{ color: var(--muted); }}
@@ -115,91 +142,179 @@ ul.compact li {{ margin: .2rem 0; font-size: .9rem; }}
 .active-note {{ margin: .35rem 0 .15rem; }}
 .detail-header {{ display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }}
 .open-editor {{ font-size: .78rem; color: var(--muted); }}
-details {{ margin: .85rem 0 0; padding-top: .7rem; border-top: 1px dashed #dbe3ea; }}
+details {{ margin: .85rem 0 0; padding-top: .7rem; border-top: 1px solid var(--border-soft); }}
 details summary {{
-  cursor: pointer; font-size: .68rem; font-weight: 700; letter-spacing: .07em;
-  text-transform: uppercase; color: #64748b;
+  cursor: pointer; font-size: .68rem; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: #64748b; font-family: var(--font-mono);
 }}
 details ul.compact {{ list-style: none; padding-left: 0; }}
 details ul.compact li {{
-  background: #fff; border: 1px solid #d5dee7; border-radius: 8px;
-  padding: .4rem .6rem; margin: .35rem 0; box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  background: var(--card); border: 1px solid var(--border-soft); border-radius: 4px;
+  padding: .4rem .6rem; margin: .35rem 0;
 }}
-#graph {{ width: 100%; height: 280px; border: 1px solid var(--border); border-radius: 8px; background: #fafbfc; }}
+#graph {{ width: 100%; height: 280px; border: 1px solid var(--border); border-radius: 4px; background: #fafbfc; }}
 .file-changes {{ font-size: .82rem; color: var(--muted); }}
 code, .path-chip {{
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: .78em; background: #f3f4f6; padding: .05rem .28rem; border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: .78em; background: #e7ebef; padding: .05rem .28rem; border-radius: 3px;
 }}
 .path-chip {{
-  font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: inherit; font-family: var(--font-mono);
   font-size: .78em; border: 1px solid transparent; cursor: pointer; color: inherit;
 }}
-.path-chip:hover {{ border-color: #93c5fd; background: #eff6ff; }}
-.path-chip.copied {{ background: #dcfce7; border-color: #86efac; }}
+.path-chip:hover {{ border-color: #93b0c8; background: #e7eef5; }}
+.path-chip.copied {{ background: #d9f0e1; border-color: #9dccad; }}
 .prose p {{ margin: .45rem 0; }}
 .prose ul.compact {{ margin: .2rem 0 .7rem; }}
 .prose strong {{ font-weight: 650; }}
 .arch-diagram, .arch-nested {{ position: relative; }}
 .arch-diagram {{
-  background: #f8fafc; border: 1px solid var(--border);
-  border-radius: 12px; padding: 1rem 1rem .85rem;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 6px; padding: 1rem 1rem .85rem;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
 }}
-.arch-arrows {{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }}
 .arch-system {{ display: flex; justify-content: center; position: relative; z-index: 1; }}
 .layer-band {{
   display: grid; grid-template-columns: 108px 1fr; gap: .65rem; align-items: start;
-  margin-top: .7rem; padding-top: .7rem; border-top: 1px dashed #dbe3ea;
+  margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--border-soft);
   position: relative; z-index: 1;
 }}
 .layer-label {{
-  font-size: .68rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
-  color: #64748b; padding-top: .65rem;
+  font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: #64748b; padding-top: .65rem; font-family: var(--font-mono);
 }}
 .layer-nodes, .standards-nodes {{ display: flex; flex-wrap: wrap; gap: .5rem; }}
 .arch-card {{
   font: inherit; color: inherit; appearance: none;
-  background: #fff; border: 1px solid #d5dee7; border-radius: 10px;
+  background: var(--card); border: 1px solid var(--border-soft); border-radius: 4px;
   padding: .5rem .7rem .45rem; min-width: 132px; max-width: 210px; cursor: pointer;
-  box-shadow: 0 1px 2px rgba(16,24,40,.05); text-align: left;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7); text-align: left;
 }}
 .arch-card:hover, .arch-card.hot, .arch-card.link,
 .arch-card.modified, .arch-card.created, .arch-card.touches {{
-  border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.14);
+  border-color: var(--arch); background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--arch), inset 0 1px 0 rgba(255,255,255,.7);
 }}
-.arch-card.dim {{ opacity: .35; }}
+.arch-card.hot {{
+  background: #e5eef6;
+}}
+.arch-card.dim, .history-card.dim, .active-card.dim {{ opacity: .34; filter: grayscale(.15); }}
 .impact-tag {{
   display: inline-block; margin-top: .28rem; font-size: .62rem; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase; color: #1d4ed8;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--arch);
+  font-family: var(--font-mono);
 }}
 .split-board {{
   position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .78fr);
-  background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--panel); border: 2px solid var(--bezel); border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,.45),
+    inset 0 2px 6px rgba(60,70,80,.08),
+    0 1px 0 rgba(255,255,255,.35);
 }}
+.split-board.is-focus {{ background: #e3e8ed; }}
 .split-arch, .split-history {{ position: relative; z-index: 1; padding: 1rem; }}
-.split-arch {{ border-right: 1px dashed #dbe3ea; }}
+.split-arch {{ border-right: 1px solid var(--border); background: linear-gradient(180deg, #e9eef2 0%, var(--panel) 100%); }}
 .split-label {{ padding-top: 0; margin: 0 0 .55rem; }}
-.tone-arch {{ color: #2563eb; }}
-.tone-history {{ color: #059669; }}
-.tone-active {{ color: #c2410c; }}
+.tone-arch {{ color: var(--arch); }}
+.tone-history {{ color: var(--history); }}
+.tone-active {{ color: var(--active); }}
 .layer-label.tone-arch::before, .layer-label.tone-history::before, .layer-label.tone-active::before {{
   content: ""; display: inline-block; width: .45rem; height: .45rem; margin-right: .4rem;
-  border: 2px solid currentColor; border-radius: 2px; vertical-align: 1px;
+  border: 2px solid currentColor; border-radius: 1px; vertical-align: 1px;
 }}
 .active-card {{ cursor: pointer; width: 100%; }}
-.active-card:hover, .active-card.selected {{
-  border-color: #c2410c; box-shadow: 0 0 0 3px rgba(194,65,12,.16);
+.active-card:hover {{ border-color: var(--active); background: var(--card-lit); }}
+.active-card.selected {{
+  border-color: var(--active); background: #f7eee6;
+  box-shadow: inset 3px 0 0 var(--active), inset 0 1px 0 rgba(255,255,255,.7);
 }}
-.history-card.linked {{ border-color: #059669; box-shadow: 0 0 0 3px rgba(5,150,105,.16); }}
-.history-card.dim {{ opacity: .4; }}
-.split-board > .history-links {{ z-index: 0; }}
+.history-card.linked {{
+  border-color: var(--history); background: #edf7f1;
+  box-shadow: inset 3px 0 0 var(--history), inset 0 1px 0 rgba(255,255,255,.7);
+}}
+.related-rail {{
+  display: none; margin: 0 0 .85rem; padding: .55rem .65rem .5rem;
+  background: var(--inset); border: 1px solid var(--border); border-radius: 4px;
+  box-shadow: inset 0 1px 2px rgba(40,50,60,.08);
+}}
+.related-rail.visible {{ display: block; }}
+.related-rail .rail-label {{
+  font-family: var(--font-mono); font-size: .64rem; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase; color: #566270; margin: 0 0 .4rem;
+}}
+.related-rail .rail-list {{ display: flex; flex-direction: column; gap: .28rem; }}
+.related-rail .rail-empty {{ margin: 0; font-size: .8rem; color: var(--muted); }}
+.rail-item {{
+  font: inherit; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: auto 1fr; gap: .45rem; align-items: baseline;
+  width: 100%; padding: .28rem .4rem; border-radius: 3px;
+  background: var(--card-lit); border: 1px solid var(--border-soft); color: var(--text);
+}}
+.rail-item:hover {{ border-color: var(--accent); background: #fff; }}
+.rail-kind {{
+  font-family: var(--font-mono); font-size: .62rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+}}
+.rail-item.arch .rail-kind {{ color: var(--arch); }}
+.rail-item.history .rail-kind {{ color: var(--history); }}
+.rail-item.open-full .rail-kind {{ color: var(--accent); }}
+.rail-title {{ font-size: .8rem; line-height: 1.3; }}
+.arch-hint {{
+  margin: .75rem 0 0; font-family: var(--font-mono); font-size: .72rem;
+  letter-spacing: .02em; color: var(--muted);
+}}
+.plan-steps {{
+  margin: .45rem 0 .15rem; padding: .45rem;
+  background: var(--inset); border: 1px solid var(--border-soft); border-radius: 4px;
+}}
+.plan-step {{
+  width: 100%; font: inherit; text-align: left; cursor: pointer;
+  background: var(--card-lit); border: 1px solid var(--border-soft); border-radius: 3px;
+  padding: .4rem .5rem; margin: 0 0 .35rem; color: inherit;
+}}
+.plan-step:last-child {{ margin-bottom: 0; }}
+.plan-step:hover {{ border-color: var(--accent); }}
+.plan-step.open {{
+  border-color: var(--accent); background: #eef4f9;
+  box-shadow: inset 3px 0 0 var(--accent);
+}}
+.plan-step.is-planned {{ opacity: .78; }}
+.plan-step-head {{
+  display: flex; gap: .5rem; align-items: baseline; justify-content: space-between;
+}}
+.plan-step-meta {{
+  font-family: var(--font-mono); font-size: .62rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
+}}
+.plan-step-title {{ font-size: .84rem; font-weight: 650; line-height: 1.35; }}
+.plan-step-detail {{
+  margin-top: .45rem; padding-top: .45rem; border-top: 1px solid var(--border-soft);
+  font-size: .84rem;
+}}
+.plan-step-detail .chip-row {{ margin: .25rem 0; }}
+.plan-step-actions {{ margin-top: .4rem; }}
+.open-full-link {{
+  font-family: var(--font-mono); font-size: .68rem; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase; color: var(--accent);
+  background: transparent; border: 1px solid var(--border-soft); border-radius: 3px;
+  padding: .2rem .45rem; cursor: pointer;
+}}
+.open-full-link:hover {{ border-color: var(--accent); background: #fff; }}
 @media (max-width: 900px) {{
   .split-board {{ grid-template-columns: 1fr; }}
-  .split-arch {{ border-right: none; border-bottom: 1px dashed #dbe3ea; }}
+  .split-arch {{ border-right: none; border-bottom: 1px solid var(--border); }}
 }}
 .arch-card .name {{ display: block; font-weight: 650; font-size: .86rem; line-height: 1.3; }}
-.arch-card .kind {{ display: block; margin-top: .15rem; font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }}
-.arch-card.system {{ min-width: 220px; border-color: #c7d2fe; background: #eef2ff; }}
+.arch-card .kind {{
+  display: block; margin-top: .15rem; font-size: .68rem; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .04em; font-family: var(--font-mono);
+}}
+.arch-card.system {{ min-width: 220px; border-color: #8fa6bc; background: #e7eef5; }}
+.arch-card.selected {{
+  border-color: var(--arch); background: #dfeaf3;
+  box-shadow: inset 3px 0 0 var(--arch), inset 0 1px 0 rgba(255,255,255,.7);
+}}
 .standards-row {{ margin-top: .85rem; position: relative; z-index: 1; }}
 .inline-ref {{ display: inline-flex; vertical-align: middle; margin: .1rem .15rem; }}
 .change-group {{ margin: .35rem 0 .8rem; }}
@@ -210,29 +325,28 @@ code, .path-chip {{
 .change-step.note {{ grid-template-columns: 1fr; }}
 .step-pill {{
   font: inherit; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-  color: #1e3a8a; background: #fff; border: 1px solid #d5dee7;
-  border-radius: 999px; padding: .28rem .55rem; white-space: nowrap;
-  box-shadow: inset 3px 0 0 #2563eb, 0 1px 2px rgba(16,24,40,.04);
+  color: #1e3a5f; background: var(--card-lit); border: 1px solid var(--border-soft);
+  border-radius: 3px; padding: .28rem .55rem; white-space: nowrap;
+  box-shadow: inset 3px 0 0 var(--accent); font-family: var(--font-mono);
 }}
 button.step-pill {{ cursor: pointer; }}
-button.step-pill:hover {{ border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.14); }}
+button.step-pill:hover {{ border-color: var(--accent); }}
 .step-copy {{ font-size: .9rem; line-height: 1.45; padding-top: .12rem; }}
 .uml {{
-  background: #fff; border: 1px solid #d5dee7; border-radius: 10px;
+  background: var(--card); border: 1px solid var(--border-soft); border-radius: 4px;
   padding: .85rem 1rem .7rem; overflow-x: auto;
-  box-shadow: 0 1px 2px rgba(16,24,40,.05);
 }}
 .uml-caption {{
   font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: #64748b; margin: .35rem 0 .25rem;
+  color: #64748b; margin: .35rem 0 .25rem; font-family: var(--font-mono);
 }}
 .uml-row {{ display: flex; align-items: center; gap: .35rem; margin: .4rem 0; flex-wrap: nowrap; }}
 .uml-box {{
-  background: #fff; border: 1.5px solid #1e293b; border-radius: 2px;
-  min-width: 128px; max-width: 240px; box-shadow: 2px 2px 0 rgba(15,23,42,.05);
+  background: var(--card-lit); border: 1.5px solid #1e293b; border-radius: 2px;
+  min-width: 128px; max-width: 240px;
 }}
 button.uml-box {{ font: inherit; color: inherit; cursor: pointer; text-align: left; padding: 0; }}
-button.uml-box:hover {{ border-color: #2563eb; }}
+button.uml-box:hover {{ border-color: var(--accent); }}
 .uml-box .stereo {{
   font-size: .65rem; font-style: italic; color: #64748b; text-align: center;
   padding: .22rem .45rem 0;
@@ -255,7 +369,7 @@ button.uml-box:hover {{ border-color: #2563eb; }}
 }}
 .uml-action {{
   padding-top: .55rem; text-align: right; font-size: .68rem; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase; color: #64748b;
+  letter-spacing: .06em; text-transform: uppercase; color: #64748b; font-family: var(--font-mono);
 }}
 .uml-pointer {{ min-width: 0; width: 40px; padding-top: .85rem; }}
 .uml-pointer .uml-line {{ min-width: 0; }}
@@ -480,7 +594,7 @@ function renderActiveWork(item, selected) {{
   if (sentence) card.appendChild(el("p", {{ className: "muted active-note", textContent: sentence }}));
 
   const chips = el("div", {{ className: "chip-row" }});
-  if (item.plan_ref_id) chips.appendChild(ref(item.plan_ref_id));
+  if (item.plan_ref_id) chips.appendChild(planToggle(item.plan_ref_id));
   linked.forEach(seg => chips.appendChild(ref(seg.ref_id)));
   if (chips.childNodes.length) card.appendChild(chips);
   card.onclick = event => {{
@@ -514,7 +628,7 @@ function historyCard(item, selected) {{
     if (paragraphs.length) paragraphs.forEach(text => card.appendChild(el("p", {{ textContent: text }})));
     else card.appendChild(bullets(item.summaries));
     const chips = el("div", {{ className: "chip-row" }});
-    if (entry && entry.plan_ref_id) chips.appendChild(ref(entry.plan_ref_id));
+    if (entry && entry.plan_ref_id) chips.appendChild(planToggle(entry.plan_ref_id));
     if (entry && entry.updates_ref_id) chips.appendChild(ref(entry.updates_ref_id));
     if (entry && entry.pr_ref_id) chips.appendChild(ref(entry.pr_ref_id));
     if (chips.childNodes.length) card.appendChild(chips);
@@ -527,24 +641,195 @@ function historyCard(item, selected) {{
   return card;
 }}
 
-function renderBoard(root, slug, activeName) {{
+function planNameFromRef(refId) {{
+  const r = DATA.refs[refId];
+  if (r && r.route && r.route.indexOf("#/plan/") === 0) {{
+    return decodeURIComponent(r.route.slice("#/plan/".length));
+  }}
+  const match = String(refId || "").match(/^plan-artifact\\/([^/]+)/);
+  return match ? match[1] : "";
+}}
+
+function planToggle(refId) {{
+  const r = DATA.refs[refId];
+  const planName = planNameFromRef(refId);
+  const label = r ? r.label : ("Plan · " + planName);
+  const btn = el("button", {{
+    className: "plan-toggle", type: "button", textContent: label,
+  }});
+  btn.onclick = event => {{
+    event.preventDefault();
+    event.stopPropagation();
+    const card = btn.closest(".history-card, .active-card");
+    if (!card) return;
+    const existing = card.querySelector(":scope > .plan-steps");
+    if (existing) {{
+      existing.remove();
+      btn.classList.remove("open");
+      return;
+    }}
+    btn.classList.add("open");
+    card.appendChild(renderInlinePlanSteps(planName));
+  }};
+  return btn;
+}}
+
+function stepKey(planName, stepId) {{
+  const padded = String(stepId).padStart(3, "0");
+  const raw = String(stepId);
+  if (DATA.views.steps[planName + "/" + padded]) return planName + "/" + padded;
+  if (DATA.views.steps[planName + "/" + raw]) return planName + "/" + raw;
+  return planName + "/" + padded;
+}}
+
+function renderInlinePlanSteps(planName) {{
+  const wrap = el("div", {{ className: "plan-steps" }});
+  const plan = DATA.views.plans[planName];
+  if (!plan || !(plan.steps || []).length) {{
+    wrap.appendChild(el("p", {{ className: "muted", textContent: "No plan steps recorded." }}));
+    return wrap;
+  }}
+  for (const step of plan.steps) {{
+    wrap.appendChild(renderInlineStep(planName, step));
+  }}
+  return wrap;
+}}
+
+function renderInlineStep(planName, step) {{
+  const key = stepKey(planName, step.id);
+  const logged = !!step.logged;
+  const row = el("button", {{
+    className: "plan-step" + (logged ? "" : " is-planned"),
+    type: "button",
+  }});
+  const head = el("div", {{ className: "plan-step-head" }});
+  head.appendChild(el("div", {{ className: "plan-step-title", textContent: step.title || ("Step " + step.id) }}));
+  head.appendChild(el("div", {{
+    className: "plan-step-meta",
+    textContent: (logged ? "Done" : "Planned") + " · " + displayStep(step.id),
+  }}));
+  row.appendChild(head);
+  row.onclick = event => {{
+    event.preventDefault();
+    event.stopPropagation();
+    const open = row.classList.contains("open");
+    const parent = row.parentNode;
+    parent.querySelectorAll(".plan-step.open").forEach(other => {{
+      other.classList.remove("open");
+      const detail = other.querySelector(".plan-step-detail");
+      if (detail) detail.remove();
+    }});
+    if (open) return;
+    row.classList.add("open");
+    row.appendChild(renderInlineStepDetail(planName, step, key));
+  }};
+  return row;
+}}
+
+function summaryPreview(summary) {{
+  if (!summary) return "";
+  if (typeof summary === "string") return summary;
+  if (!Array.isArray(summary) || !summary.length) return "";
+  if (Array.isArray(summary[0])) {{
+    const first = summary[0];
+    return first.map(seg => {{
+      if (!seg) return "";
+      if (typeof seg === "string") return seg;
+      if (seg.type === "text" || seg.type === "code") return seg.text || "";
+      if (seg.type === "ref") {{
+        const r = DATA.refs[seg.ref_id];
+        return r ? r.label : seg.ref_id;
+      }}
+      return "";
+    }}).join("").trim();
+  }}
+  if (summary[0] && summary[0].type === "ul") {{
+    return summaryPreview(summary[0].items && summary[0].items[0]);
+  }}
+  if (summary[0] && summary[0].segments) return summaryPreview(summary[0].segments);
+  return summaryPreview([summary]);
+}}
+
+function renderInlineStepDetail(planName, step, key) {{
+  const detail = el("div", {{ className: "plan-step-detail" }});
+  const view = DATA.views.steps[key];
+  if (!view) {{
+    detail.appendChild(el("p", {{
+      className: "muted",
+      textContent: step.logged ? "Step logged — open full view for details." : "Not logged yet.",
+    }}));
+  }} else {{
+    const preview = summaryPreview(view.summary);
+    if (preview) detail.appendChild(el("p", {{ textContent: preview.length > 280 ? preview.slice(0, 277) + "…" : preview }}));
+    else detail.appendChild(el("p", {{ className: "muted", textContent: "No summary." }}));
+    const links = view.architecture_links || [];
+    if (links.length) {{
+      const chips = el("div", {{ className: "chip-row" }});
+      links.slice(0, 6).forEach(link => {{
+        const r = DATA.refs[link.ref_id];
+        const label = (link.action ? link.action + " · " : "") + ((r && r.label) || link.ref_id);
+        const chip = el("button", {{
+          className: "ref-chip ref-arch", type: "button", textContent: label,
+        }});
+        chip.onclick = event => {{
+          event.preventDefault();
+          event.stopPropagation();
+          navigate("#/module/" + String(link.ref_id || "").replace(/^arch\\//, ""));
+        }};
+        chips.appendChild(chip);
+      }});
+      detail.appendChild(chips);
+    }}
+  }}
+  if (step.logged) {{
+    const actions = el("div", {{ className: "plan-step-actions" }});
+    const open = el("button", {{
+      className: "open-full-link", type: "button", textContent: "Open full",
+    }});
+    open.onclick = event => {{
+      event.preventDefault();
+      event.stopPropagation();
+      const id = key.split("/")[1] || step.id;
+      navigate("#/step/" + planName + "/" + id);
+    }};
+    actions.appendChild(open);
+    detail.appendChild(actions);
+  }}
+  return detail;
+}}
+
+function renderBoard(root, slug, activeName, moduleId) {{
   slug = slug || "";
   activeName = activeName || "";
+  moduleId = moduleId || "";
   const entry = slug ? DATA.history_entries[slug] : null;
   if (slug && !entry) {{ renderNotFound(root); return; }}
   const activeItem = activeName
     ? (DATA.active_work || []).find(item => item.name === activeName)
     : null;
   if (activeName && !activeItem) {{ renderNotFound(root); return; }}
+  if (moduleId) {{
+    const arch = DATA.views.arch[moduleId];
+    if (!arch) {{ renderNotFound(root); return; }}
+  }}
   if (entry) setBreadcrumb([{{ label: "Timeline", href: "#/" }}, {{ label: entry.title }}]);
   else if (activeItem) setBreadcrumb([{{ label: "Timeline", href: "#/" }}, {{ label: activeTitle(activeItem) }}]);
+  else if (moduleId) {{
+    const archRef = DATA.refs[(DATA.views.arch[moduleId] || {{}}).ref_id];
+    setBreadcrumb([
+      {{ label: "Timeline", href: "#/" }},
+      {{ label: (archRef && archRef.label) || moduleId.split("/").pop() }},
+    ]);
+  }}
   else setBreadcrumb([{{ label: "Timeline", href: "#/" }}]);
   if (DATA.intent) root.appendChild(el("p", {{ className: "intent", textContent: DATA.intent }}));
 
-  const board = el("div", {{ className: "split-board" }});
+  const board = el("div", {{
+    className: "split-board" + ((slug || activeName || moduleId) ? " is-focus" : ""),
+  }});
   if (slug) board.dataset.slug = slug;
   if (activeName) board.dataset.active = activeName;
-  board.appendChild(svgEl("svg", {{ class: "arch-arrows history-links" }}));
+  if (moduleId) board.dataset.module = moduleId;
 
   const left = el("div", {{ className: "split-arch" }});
   left.appendChild(el("div", {{ className: "layer-label split-label tone-arch", textContent: "Architecture" }}));
@@ -552,6 +837,10 @@ function renderBoard(root, slug, activeName) {{
   board.appendChild(left);
 
   const right = el("div", {{ className: "split-history" }});
+  const rail = el("div", {{ className: "related-rail", id: "related-rail" }});
+  rail.appendChild(el("div", {{ className: "rail-label", textContent: "Related" }}));
+  rail.appendChild(el("div", {{ className: "rail-list" }}));
+  right.appendChild(rail);
   if (DATA.active_work.length) {{
     const stack = el("div", {{ className: "stack" }});
     for (const item of DATA.active_work) stack.appendChild(renderActiveWork(item, item.name === activeName));
@@ -566,12 +855,11 @@ function renderBoard(root, slug, activeName) {{
   board.appendChild(right);
   root.appendChild(board);
 
-  const paint = () => paintHistoryLinks(board);
+  const paint = () => paintFocus(board);
   requestAnimationFrame(() => {{
     paint();
-    const selectedCard = board.querySelector(".history-card.selected");
+    const selectedCard = board.querySelector(".history-card.selected, .active-card.selected, .arch-card.selected");
     if (selectedCard) selectedCard.scrollIntoView({{ block: "nearest" }});
-    requestAnimationFrame(paint);
   }});
   if (window.__bindifyRelayout) window.removeEventListener("resize", window.__bindifyRelayout);
   window.__bindifyRelayout = paint;
@@ -588,7 +876,11 @@ function archCard(node, extraClass) {{
   card.dataset.id = node.id;
   card.appendChild(el("span", {{ className: "name", textContent: nodeLabel(node) }}));
   card.appendChild(el("span", {{ className: "kind", textContent: node.type.replace("-", " ") }}));
-  card.onclick = () => navigate("#/arch/" + node.id);
+  card.onclick = () => {{
+    const current = (location.hash.match(/^#\\/module\\/(.+)/) || [])[1];
+    const id = decodeURIComponent(current || "");
+    navigate(id === node.id ? "#/" : "#/module/" + node.id);
+  }};
   return card;
 }}
 
@@ -596,8 +888,6 @@ function renderArchitecture(options) {{
   options = options || {{}};
   const arch = DATA.architecture || {{ nodes: [], edges: [], layers: [] }};
   const panel = el("div", {{ className: options.nested ? "arch-nested" : "arch-diagram" }});
-  const svg = svgEl("svg", {{ class: "arch-arrows" }});
-  panel.appendChild(svg);
 
   const layerOf = {{}};
   const layerOrder = [];
@@ -639,52 +929,14 @@ function renderArchitecture(options) {{
   }}
   panel.appendChild(el("p", {{
     className: "muted arch-hint",
-    textContent: "Hover a box to see what it depends on. Click to open it.",
+    textContent: "Tap a module to focus related work. Hover to preview dependencies.",
   }}));
   wireDiagram(panel);
   return panel;
 }}
 
-function svgEl(name, attrs) {{
-  const node = document.createElementNS("http://www.w3.org/2000/svg", name);
-  for (const [k, v] of Object.entries(attrs || {{}})) node.setAttribute(k, v);
-  return node;
-}}
-
-function clearArrows(panel) {{
-  const svg = panel.querySelector("svg.arch-arrows");
-  while (svg.firstChild) svg.removeChild(svg.firstChild);
+function clearHoverFocus(panel) {{
   panel.querySelectorAll(".arch-card").forEach(card => card.classList.remove("hot", "link", "dim"));
-}}
-
-function drawArrows(panel, sourceId, targets) {{
-  const svg = panel.querySelector("svg.arch-arrows");
-  while (svg.firstChild) svg.removeChild(svg.firstChild);
-  const box = panel.getBoundingClientRect();
-  svg.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
-  const marker = svgEl("marker", {{
-    id: "arch-arrow", markerWidth: "8", markerHeight: "8", refX: "7", refY: "3", orient: "auto",
-  }});
-  marker.appendChild(svgEl("path", {{ d: "M0,0 L7,3 L0,6 Z", fill: "#2563eb" }}));
-  const defs = svgEl("defs");
-  defs.appendChild(marker);
-  svg.appendChild(defs);
-  const src = panel.querySelector('.arch-card[data-id="' + sourceId + '"]');
-  if (!src) return;
-  const a = src.getBoundingClientRect();
-  for (const targetId of targets) {{
-    const dst = panel.querySelector('.arch-card[data-id="' + targetId + '"]');
-    if (!dst) continue;
-    const b = dst.getBoundingClientRect();
-    const x1 = a.left + a.width / 2 - box.left;
-    const y1 = a.bottom - box.top - 2;
-    const x2 = b.left + b.width / 2 - box.left;
-    const y2 = b.top - box.top + 2;
-    svg.appendChild(svgEl("path", {{
-      d: "M" + x1 + "," + y1 + " C" + x1 + "," + ((y1 + y2) / 2) + " " + x2 + "," + ((y1 + y2) / 2) + " " + x2 + "," + y2,
-      fill: "none", stroke: "#2563eb", "stroke-width": "1.5", "marker-end": "url(#arch-arrow)",
-    }}));
-  }}
 }}
 
 function wireDiagram(panel) {{
@@ -697,7 +949,7 @@ function wireDiagram(panel) {{
   panel.querySelectorAll(".arch-card").forEach(card => {{
     card.onmouseenter = () => {{
       const board = panel.closest(".split-board");
-      if (board && (board.dataset.slug || board.dataset.active)) return;
+      if (board && (board.dataset.slug || board.dataset.active || board.dataset.module)) return;
       const targets = depends[card.dataset.id] || [];
       panel.querySelectorAll(".arch-card").forEach(other => {{
         other.classList.remove("hot", "link", "dim");
@@ -706,13 +958,11 @@ function wireDiagram(panel) {{
         else if (targets.includes(other.dataset.id)) other.classList.add("link");
         else other.classList.add("dim");
       }});
-      if (targets.length) drawArrows(panel, card.dataset.id, targets);
-      else clearArrows(panel);
     }};
     card.onmouseleave = () => {{
       const board = panel.closest(".split-board");
-      if (board && (board.dataset.slug || board.dataset.active)) return;
-      clearArrows(panel);
+      if (board && (board.dataset.slug || board.dataset.active || board.dataset.module)) return;
+      clearHoverFocus(panel);
     }};
   }});
 }}
@@ -769,21 +1019,86 @@ function relatedHistory(impacts) {{
   return slugs;
 }}
 
-function paintHistoryLinks(board) {{
+function historyForArch(archId) {{
+  const slugs = [];
+  for (const [slug, entry] of Object.entries(DATA.history_entries || {{}})) {{
+    for (const impact of entry.arch_impacts || []) {{
+      const id = String(impact.ref_id || "").replace(/^arch\\//, "");
+      if (id === archId) {{ slugs.push(slug); break; }}
+    }}
+  }}
+  return slugs;
+}}
+
+function moduleNeighbors(moduleId) {{
+  const ids = new Set();
+  for (const edge of (DATA.architecture.edges || [])) {{
+    if (edge.relation !== "depends-on" && edge.relation !== "follows" && edge.relation !== "used-by") continue;
+    if (edge.source === moduleId) ids.add(edge.target);
+    if (edge.target === moduleId) ids.add(edge.source);
+  }}
+  ids.delete(moduleId);
+  return Array.from(ids);
+}}
+
+function timelineTitle(slug) {{
+  const item = (DATA.timeline || []).find(row => row.slug === slug);
+  if (item) return item.title;
+  const entry = DATA.history_entries[slug];
+  return entry ? entry.title : slug;
+}}
+
+function archTitle(archId) {{
+  const node = (DATA.architecture.nodes || []).find(n => n.id === archId);
+  if (node) return nodeLabel(node);
+  const view = DATA.views.arch[archId];
+  if (view) {{
+    const r = DATA.refs[view.ref_id];
+    if (r) return r.label;
+  }}
+  return archId.split("/").pop();
+}}
+
+function fillRelatedRail(board, items) {{
+  const rail = board.querySelector("#related-rail");
+  if (!rail) return;
+  const list = rail.querySelector(".rail-list");
+  list.innerHTML = "";
+  if (!(items || []).length) {{
+    rail.classList.remove("visible");
+    list.appendChild(el("p", {{ className: "rail-empty", textContent: "No related items." }}));
+    return;
+  }}
+  rail.classList.add("visible");
+  for (const item of items) {{
+    const btn = el("button", {{
+      className: "rail-item " + item.kind, type: "button",
+    }});
+    btn.appendChild(el("span", {{ className: "rail-kind", textContent: item.kindLabel || item.kind }}));
+    btn.appendChild(el("span", {{ className: "rail-title", textContent: item.title }}));
+    btn.onclick = event => {{
+      event.preventDefault();
+      event.stopPropagation();
+      navigate(item.href);
+    }};
+    list.appendChild(btn);
+  }}
+}}
+
+function paintFocus(board) {{
   if (!board.isConnected) return;
-  const svg = board.querySelector(":scope > svg.history-links");
-  if (!svg) return;
-  while (svg.firstChild) svg.removeChild(svg.firstChild);
   board.querySelectorAll(".impact-tag").forEach(node => node.remove());
   board.querySelectorAll(".arch-card").forEach(card => {{
-    card.classList.remove("hot", "link", "dim", "modified", "touches", "created");
+    card.classList.remove("hot", "link", "dim", "modified", "touches", "created", "selected");
   }});
   board.querySelectorAll(".history-card").forEach(card => card.classList.remove("dim", "linked"));
+  board.querySelectorAll(".active-card").forEach(card => card.classList.remove("dim"));
   const slug = board.dataset.slug || "";
   const activeName = board.dataset.active || "";
+  const moduleId = board.dataset.module || "";
   const hint = board.querySelector(".arch-hint");
+
   if (activeName) {{
-    if (hint) hint.textContent = "Amber is this work. Blue is the architecture it changes. Green is history that changed the same parts.";
     const impacts = activeImpacts(activeName);
     const byId = {{}};
     impacts.forEach(impact => {{ byId[impact.id] = impact; }});
@@ -796,99 +1111,105 @@ function paintHistoryLinks(board) {{
         card.classList.add("dim");
       }}
     }});
-    const related = relatedHistory(impacts);
+    const related = relatedHistory(impacts).filter(s => {{
+      const entry = DATA.history_entries[s];
+      return entry;
+    }});
+    board.querySelectorAll(".history-card").forEach(card => {{
+      if (related.indexOf(card.dataset.slug) !== -1) card.classList.add("linked");
+      else if (related.length || impacts.length) card.classList.add("dim");
+    }});
+    const railItems = impacts.map(impact => ({{
+      kind: "arch",
+      kindLabel: impact.action,
+      title: archTitle(impact.id),
+      href: "#/module/" + impact.id,
+    }})).concat(related.map(relatedSlug => ({{
+      kind: "history",
+      kindLabel: "history",
+      title: timelineTitle(relatedSlug),
+      href: "#/history/" + relatedSlug,
+    }})));
+    fillRelatedRail(board, railItems);
+    if (hint) {{
+      hint.textContent = "Focus: " + impacts.length + " modules · " + related.length + " related updates";
+    }}
+    return;
+  }}
+
+  if (slug) {{
+    const impacts = historyImpacts(slug);
+    const byId = {{}};
+    impacts.forEach(impact => {{ byId[impact.id] = impact; }});
+    board.querySelectorAll(".arch-card").forEach(card => {{
+      const impact = byId[card.dataset.id];
+      if (impact) {{
+        card.classList.add(impact.action);
+        card.appendChild(el("span", {{ className: "impact-tag", textContent: impact.action }}));
+      }} else if (impacts.length) {{
+        card.classList.add("dim");
+      }}
+    }});
+    board.querySelectorAll(".history-card").forEach(card => {{
+      if (card.dataset.slug !== slug && impacts.length) card.classList.add("dim");
+    }});
+    board.querySelectorAll(".active-card").forEach(card => {{
+      if (impacts.length) card.classList.add("dim");
+    }});
+    fillRelatedRail(board, impacts.map(impact => ({{
+      kind: "arch",
+      kindLabel: impact.action,
+      title: archTitle(impact.id),
+      href: "#/arch/" + impact.id,
+    }})));
+    if (hint) {{
+      hint.textContent = "Focus: " + impacts.length + " modules changed by this update";
+    }}
+    return;
+  }}
+
+  if (moduleId) {{
+    const neighbors = moduleNeighbors(moduleId);
+    const related = historyForArch(moduleId);
+    board.querySelectorAll(".arch-card").forEach(card => {{
+      if (card.dataset.id === moduleId) card.classList.add("selected", "hot");
+      else if (neighbors.indexOf(card.dataset.id) !== -1) card.classList.add("link");
+      else card.classList.add("dim");
+    }});
     board.querySelectorAll(".history-card").forEach(card => {{
       if (related.indexOf(card.dataset.slug) !== -1) card.classList.add("linked");
       else if (related.length) card.classList.add("dim");
     }});
-    const source = board.querySelector(".active-card.selected .active-title") || board.querySelector(".active-card.selected");
-    if (!source) return;
-    const box = board.getBoundingClientRect();
-    svg.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
-    const defs = svgEl("defs");
-    [["hist-link", "#2563eb"], ["hist-history", "#059669"]].forEach(([id, color]) => {{
-      const marker = svgEl("marker", {{
-        id: id, markerWidth: "8", markerHeight: "8", refX: "7", refY: "3", orient: "auto",
-      }});
-      marker.appendChild(svgEl("path", {{ d: "M0,0 L7,3 L0,6 Z", fill: color }}));
-      defs.appendChild(marker);
+    board.querySelectorAll(".active-card").forEach(card => {{
+      if (related.length) card.classList.add("dim");
     }});
-    svg.appendChild(defs);
-    const origin = source.getBoundingClientRect();
-    const x1 = origin.left - box.left;
-    const y1 = origin.top + origin.height / 2 - box.top;
-    impacts.forEach(impact => {{
-      const target = board.querySelector('.arch-card[data-id="' + impact.id + '"]');
-      if (!target) return;
-      const edge = target.getBoundingClientRect();
-      const x2 = edge.right - box.left;
-      const y2 = edge.top + edge.height / 2 - box.top;
-      const mid = (x1 + x2) / 2;
-      svg.appendChild(svgEl("path", {{
-        d: "M" + x1 + "," + y1 + " C" + mid + "," + y1 + " " + mid + "," + y2 + " " + x2 + "," + y2,
-        fill: "none", stroke: "#2563eb", "stroke-width": "1.6", "marker-end": "url(#hist-link)",
-      }}));
-    }});
-    const hx1 = origin.left + origin.width / 2 - box.left;
-    const hy1 = origin.bottom - box.top;
-    related.forEach(relatedSlug => {{
-      const card = board.querySelector('.history-card[data-slug="' + relatedSlug + '"]');
-      if (!card) return;
-      const title = card.querySelector("h3") || card;
-      const edge = title.getBoundingClientRect();
-      const x2 = edge.left + edge.width / 2 - box.left;
-      const y2 = edge.top - box.top;
-      const mid = (hy1 + y2) / 2;
-      svg.appendChild(svgEl("path", {{
-        d: "M" + hx1 + "," + hy1 + " C" + hx1 + "," + mid + " " + x2 + "," + mid + " " + x2 + "," + y2,
-        fill: "none", stroke: "#059669", "stroke-width": "1.6", "marker-end": "url(#hist-history)",
-      }}));
-    }});
-    return;
-  }}
-  if (!slug) {{
-    if (hint) hint.textContent = "Select active work or an update to see what it changed.";
-    return;
-  }}
-  if (hint) hint.textContent = "Green is the open update. Blue is the architecture it changed.";
-  const impacts = historyImpacts(slug);
-  const byId = {{}};
-  impacts.forEach(impact => {{ byId[impact.id] = impact; }});
-  board.querySelectorAll(".arch-card").forEach(card => {{
-    const impact = byId[card.dataset.id];
-    if (impact) {{
-      card.classList.add(impact.action);
-      card.appendChild(el("span", {{ className: "impact-tag", textContent: impact.action }}));
-    }} else if (impacts.length) {{
-      card.classList.add("dim");
+    const railItems = [
+      {{
+        kind: "open-full",
+        kindLabel: "open",
+        title: "Open " + archTitle(moduleId),
+        href: "#/arch/" + moduleId,
+      }},
+    ].concat(neighbors.map(id => ({{
+      kind: "arch",
+      kindLabel: "linked",
+      title: archTitle(id),
+      href: "#/module/" + id,
+    }}))).concat(related.map(relatedSlug => ({{
+      kind: "history",
+      kindLabel: "history",
+      title: timelineTitle(relatedSlug),
+      href: "#/history/" + relatedSlug,
+    }})));
+    fillRelatedRail(board, railItems);
+    if (hint) {{
+      hint.textContent = "Focus: " + neighbors.length + " linked modules · " + related.length + " history hits";
     }}
-  }});
-  const source = board.querySelector(".history-card.selected h3") || board.querySelector(".history-card.selected");
-  if (!source || !impacts.length) return;
-  const box = board.getBoundingClientRect();
-  svg.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
-  const defs = svgEl("defs");
-  const marker = svgEl("marker", {{
-    id: "hist-link", markerWidth: "8", markerHeight: "8", refX: "7", refY: "3", orient: "auto",
-  }});
-  marker.appendChild(svgEl("path", {{ d: "M0,0 L7,3 L0,6 Z", fill: "#2563eb" }}));
-  defs.appendChild(marker);
-  svg.appendChild(defs);
-  const origin = source.getBoundingClientRect();
-  const x1 = origin.left - box.left;
-  const y1 = origin.top + origin.height / 2 - box.top;
-  impacts.forEach(impact => {{
-    const target = board.querySelector('.arch-card[data-id="' + impact.id + '"]');
-    if (!target) return;
-    const edge = target.getBoundingClientRect();
-    const x2 = edge.right - box.left;
-    const y2 = edge.top + edge.height / 2 - box.top;
-    const mid = (x1 + x2) / 2;
-    svg.appendChild(svgEl("path", {{
-      d: "M" + x1 + "," + y1 + " C" + mid + "," + y1 + " " + mid + "," + y2 + " " + x2 + "," + y2,
-      fill: "none", stroke: "#2563eb", "stroke-width": "1.6", "marker-end": "url(#hist-link)",
-    }}));
-  }});
+    return;
+  }}
+
+  fillRelatedRail(board, []);
+  if (hint) hint.textContent = "Tap a module or update to focus related items.";
 }}
 
 function renderHistoryEntry(root, slug) {{
@@ -1240,6 +1561,9 @@ function route() {{
   if (!parts.length) {{ renderBoard(app, ""); return; }}
   if (parts[0] === "history" && parts[1]) {{ renderBoard(app, decodeURIComponent(parts[1])); return; }}
   if (parts[0] === "active" && parts[1]) {{ renderBoard(app, "", decodeURIComponent(parts[1])); return; }}
+  if (parts[0] === "module" && parts[1]) {{
+    renderBoard(app, "", "", decodeURIComponent(parts.slice(1).join("/"))); return;
+  }}
   if (parts[0] === "plan" && parts[1]) {{ renderPlan(app, parts[1]); return; }}
   if (parts[0] === "step" && parts[1] && parts[2]) {{ renderStep(app, parts[1], parts[2]); return; }}
   if (parts[0] === "arch" && parts[1]) {{
