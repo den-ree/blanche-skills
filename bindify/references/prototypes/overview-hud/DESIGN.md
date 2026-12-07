@@ -3,23 +3,23 @@
 Review artifact only. Do not wire into `overview.py` until this look is approved.
 
 ## Locked direction
-- **Theme:** white board for readability.
-- **Exactly two accents:**
-  - Yellow `#ffe566` / border `#d4b20a` — selected architecture + history + related tint
-  - Orange `#ff5a36` — selected active work only
-- Everything else stays neutral gray/white. No mint/cyan/extra neons.
-- **Selection:** filled color only (no Selected badge).
-- **Related rail:** title-first; type chip is neutral gray.
-- **Fonts:** IBM Plex Sans only. No mono headers/chips.
-- **Shape:** rounded cards (`12px`).
+- **Keep current UX/layout:** focus spotlight, RELATED rail, Plan → steps → detail, rounded cards.
+- **Colors:** restore the original overview palette from before the HUD prototype experiments.
+  - Board: `#f4f5f7` / white cards / `#e2e6ea` borders / dark text
+  - Architecture selection: blue `#2563eb`
+  - History selection / related: green `#059669`
+  - Active work selection: amber `#c2410c`
+- Soft fills + ring shadows (not neon solid cards).
+- **Fonts:** IBM Plex Sans for UI text.
+- No Selected badge.
 
 ## Hierarchy
-| Rank | What | Size |
-|---|---|---|
-| 1 | Outcome / module **name** | largest |
-| 2 | Section titles (Architecture / History) | medium sans |
-| 3 | Body copy | regular |
-| 4 | Type labels (`module`, date) | smallest |
+| Rank | What |
+|---|---|
+| 1 | Outcome / module name |
+| 2 | Section titles |
+| 3 | Body copy |
+| 4 | Type labels (`module`, date) |
 
-## Out of scope for prototype
-- Real vault parsing / generator changes.
+## Out of scope
+- Generator (`overview.py`) changes until approved.
