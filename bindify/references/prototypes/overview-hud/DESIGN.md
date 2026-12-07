@@ -1,6 +1,6 @@
 # Overview HUD prototype — design notes
 
-Review artifact only. Do not wire into `overview.py` until this look is approved.
+Approved and ported into `references/scripts/overview.py`. This page stays as the reference for the look; change the generator, not this file, when the overview changes.
 
 ## Locked direction
 - Keep current UX/layout: focus spotlight, RELATED rail, Plan → steps → detail, rounded cards.
@@ -19,5 +19,6 @@ Review artifact only. Do not wire into `overview.py` until this look is approved
 3. Body copy
 4. Type labels (`module`, date)
 
-## Out of scope
-- Generator (`overview.py`) changes until approved.
+## Generator notes
+- Detail pages (history entry, plan, step, module, file) are not in the prototype; they use the same tokens: white sections, frame borders, pill chips.
+- An empty architecture folder shows "No architecture modules recorded yet." in the left pane.
