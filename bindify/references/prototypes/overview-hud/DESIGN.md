@@ -3,7 +3,8 @@
 Review artifact only. Do not wire into `overview.py` until this look is approved.
 
 ## Locked direction
-- **Theme:** amber HUD on black (satellite / keypad inspo), flat frames, no soft grey bezel.
+- **Theme:** Resource Overview palette — black ground, white primary text, gray labels; warm amber/orange only as accents (selection, impact tags, filled controls).
+- **Readability rule:** never paint body copy / titles in bright amber.
 - **Keep behavior:** focus spotlight + RELATED rail (no arrows); Plan → inline steps → step detail → Open full.
 
 ## Hierarchy rules (the current bug)
