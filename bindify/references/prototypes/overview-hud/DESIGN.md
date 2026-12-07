@@ -5,6 +5,8 @@ Review artifact only. Do not wire into `overview.py` until this look is approved
 ## Locked direction
 - **Theme:** Resource Overview palette — black ground, white primary text, gray labels; warm amber/orange only as accents (selection, impact tags, filled controls).
 - **Readability rule:** never paint body copy / titles in bright amber.
+- **Shape:** rounded cards/panels (`12px` / `8px`), not sharp HUD rectangles.
+- **Selection:** selected item gets 2px amber border + stronger fill + `Selected` pill; related items use a quieter amber tint.
 - **Keep behavior:** focus spotlight + RELATED rail (no arrows); Plan → inline steps → step detail → Open full.
 
 ## Hierarchy rules (the current bug)

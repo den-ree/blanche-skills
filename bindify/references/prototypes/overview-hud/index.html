@@ -20,11 +20,15 @@
     --muted-2: #6e6e6e;
     --accent: #f0a020;
     --accent-2: #e4572e;
-    --accent-soft: rgba(240,160,32,.14);
+    --accent-soft: rgba(240,160,32,.22);
+    --accent-strong: rgba(240,160,32,.38);
     --fill: #f0a020;
     --on-fill: #0a0a0a;
     --ok: #3ddc84;
     --danger: #e4572e;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-xs: 6px;
     --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
     --font-ui: "IBM Plex Sans", "Segoe UI", sans-serif;
   }
@@ -89,9 +93,10 @@
     letter-spacing: .04em;
     color: var(--muted);
     margin: 0 0 .9rem;
-    padding: .45rem .55rem;
+    padding: .55rem .65rem;
     border: 1px dashed var(--frame);
     background: var(--surface);
+    border-radius: var(--radius-sm);
   }
   .prototype-note strong { color: var(--text-bright); }
   .prototype-note code { color: var(--accent); }
@@ -101,8 +106,10 @@
     grid-template-columns: minmax(0, 1.2fr) minmax(300px, .85fr);
     border: 1px solid var(--frame);
     background: var(--panel);
+    border-radius: calc(var(--radius) + 2px);
+    overflow: hidden;
   }
-  .board.is-focus { box-shadow: inset 0 0 0 1px var(--frame-strong); }
+  .board.is-focus { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(240,160,32,.35); }
 
   .pane { padding: .85rem .9rem 1rem; min-width: 0; }
   .pane-arch { border-right: 1px solid var(--frame); }
@@ -139,6 +146,8 @@
     padding: .55rem .6rem .5rem;
     background: var(--surface);
     border: 1px solid var(--frame);
+    border-radius: var(--radius-sm);
+    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
   }
   .arch-card:hover { border-color: var(--frame-strong); background: var(--surface-2); }
   .arch-card .name {
@@ -159,15 +168,19 @@
     color: var(--muted-2);
   }
   .arch-card.system { min-width: 180px; border-color: var(--frame-strong); }
-  .arch-card.selected,
-  .arch-card.hot,
-  .arch-card.link,
-  .arch-card.hit {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    box-shadow: inset 3px 0 0 var(--accent);
+  .arch-card.hit,
+  .arch-card.link {
+    border-color: rgba(240,160,32,.55);
+    background: rgba(240,160,32,.12);
   }
-  .arch-card.dim, .history-card.dim, .active-card.dim { opacity: .32; }
+  .arch-card.selected,
+  .arch-card.hot {
+    border-color: var(--accent);
+    border-width: 2px;
+    background: var(--accent-strong);
+    box-shadow: 0 0 0 3px rgba(240,160,32,.22);
+  }
+  .arch-card.dim, .history-card.dim, .active-card.dim { opacity: .28; filter: saturate(.7); }
   .impact-tag {
     display: inline-block;
     margin-top: .28rem;
@@ -175,7 +188,23 @@
     font-size: .55rem;
     letter-spacing: .08em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--on-fill);
+    background: var(--accent);
+    border-radius: 999px;
+    padding: .12rem .4rem;
+  }
+  .sel-pill {
+    display: inline-block;
+    margin-left: .35rem;
+    font-family: var(--font-mono);
+    font-size: .55rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--on-fill);
+    background: var(--accent);
+    border-radius: 999px;
+    padding: .12rem .4rem;
+    vertical-align: middle;
   }
 
   .hint {
@@ -192,6 +221,7 @@
     padding: .5rem .55rem;
     border: 1px solid var(--frame);
     background: var(--surface);
+    border-radius: var(--radius-sm);
   }
   .rail.visible { display: block; }
   .rail-label {
@@ -212,11 +242,12 @@
     align-items: baseline;
     text-align: left;
     cursor: pointer;
-    padding: .28rem .35rem;
+    padding: .32rem .4rem;
     border: 1px solid var(--frame);
     background: var(--surface-2);
     color: var(--text);
     font: inherit;
+    border-radius: var(--radius-xs);
   }
   .rail-item:hover { border-color: var(--accent); background: var(--accent-soft); }
   .rail-kind {
@@ -234,15 +265,22 @@
 
   .history-card, .active-card {
     border: 1px solid var(--frame);
-    padding: .65rem .7rem .55rem;
+    padding: .7rem .75rem .6rem;
     background: var(--surface);
     cursor: pointer;
+    border-radius: var(--radius);
+    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
   }
   .history-card:hover, .active-card:hover { border-color: var(--frame-strong); background: var(--surface-2); }
-  .history-card.selected, .active-card.selected, .history-card.linked {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    box-shadow: inset 3px 0 0 var(--accent);
+  .history-card.linked {
+    border-color: rgba(240,160,32,.5);
+    background: rgba(240,160,32,.1);
+  }
+  .history-card.selected, .active-card.selected {
+    border: 2px solid var(--accent);
+    background: var(--accent-strong);
+    box-shadow: 0 0 0 3px rgba(240,160,32,.22);
+    padding: calc(.7rem - 1px) calc(.75rem - 1px) calc(.6rem - 1px);
   }
   .card-meta {
     display: flex;
@@ -263,9 +301,10 @@
     font-size: .55rem;
     letter-spacing: .08em;
     text-transform: uppercase;
-    padding: .12rem .35rem;
+    padding: .12rem .4rem;
     border: 1px solid var(--frame);
     color: var(--text);
+    border-radius: 999px;
   }
   .badge.merged { color: var(--ok); border-color: rgba(61,220,132,.45); }
   .badge.progress { color: var(--danger); border-color: rgba(255,90,54,.45); }
@@ -292,9 +331,10 @@
     color: var(--text);
     background: var(--surface-2);
     border: 1px solid var(--frame);
-    padding: .28rem .5rem;
+    padding: .28rem .55rem;
     cursor: pointer;
     text-decoration: none;
+    border-radius: 999px;
   }
   .chip:hover, .plan-toggle:hover { border-color: var(--frame-strong); background: #222; }
   .plan-toggle.open {
@@ -306,8 +346,9 @@
   .plan-steps {
     margin-top: .5rem;
     border: 1px solid var(--frame);
-    padding: .35rem;
+    padding: .4rem;
     background: #0f0f0f;
+    border-radius: var(--radius-sm);
   }
   .plan-step {
     appearance: none;
@@ -320,9 +361,15 @@
     border: 1px solid transparent;
     padding: .45rem .5rem;
     margin: 0 0 .28rem;
+    border-radius: var(--radius-xs);
   }
   .plan-step:last-child { margin-bottom: 0; }
-  .plan-step:hover, .plan-step.open { border-color: var(--accent); background: var(--accent-soft); }
+  .plan-step:hover { border-color: var(--frame-strong); background: var(--surface); }
+  .plan-step.open {
+    border: 2px solid var(--accent);
+    background: var(--accent-strong);
+    box-shadow: 0 0 0 2px rgba(240,160,32,.18);
+  }
   .plan-step-head {
     display: flex;
     justify-content: space-between;
@@ -359,8 +406,9 @@
     color: var(--on-fill);
     background: var(--fill);
     border: 0;
-    padding: .28rem .5rem;
+    padding: .28rem .55rem;
     cursor: pointer;
+    border-radius: 999px;
   }
 
   .toast {
@@ -373,7 +421,8 @@
     text-transform: uppercase;
     color: var(--on-fill);
     background: var(--fill);
-    padding: .45rem .65rem;
+    padding: .45rem .7rem;
+    border-radius: 999px;
     opacity: 0;
     pointer-events: none;
     transition: opacity .2s ease;
@@ -599,11 +648,13 @@
           className: "arch-card" + (node.kind === "system" ? " system" : ""),
           type: "button",
         });
-        card.appendChild(el("span", { className: "name", textContent: node.name }));
+        const name = el("span", { className: "name", textContent: node.name });
+        const focused = focus?.type === "module" && focus.id === node.id;
+        if (focused) name.appendChild(el("span", { className: "sel-pill", textContent: "Selected" }));
+        card.appendChild(name);
         card.appendChild(el("span", { className: "kind", textContent: node.kind }));
         if (tags[node.id]) card.appendChild(el("span", { className: "impact-tag", textContent: tags[node.id] }));
 
-        const focused = focus?.type === "module" && focus.id === node.id;
         if (focused) card.classList.add("selected", "hot");
         else if (focus && lit.has(node.id)) card.classList.add("hit");
         else if (focus && lit.size) card.classList.add("dim");
@@ -747,7 +798,9 @@
         const meta = el("div", { className: "card-meta" });
         meta.appendChild(el("span", { className: "badge progress", textContent: item.status }));
         card.appendChild(meta);
-        card.appendChild(el("div", { className: "active-title", textContent: item.title }));
+        const title = el("div", { className: "active-title", textContent: item.title });
+        if (selected) title.appendChild(el("span", { className: "sel-pill", textContent: "Selected" }));
+        card.appendChild(title);
         if (selected) {
           card.appendChild(el("p", { className: "body-copy", textContent: item.note }));
           card.appendChild(el("div", { className: "chips" }));
@@ -779,7 +832,9 @@
         meta.appendChild(el("span", { className: "meta", textContent: item.date }));
         meta.appendChild(el("span", { className: "badge merged", textContent: item.status }));
         card.appendChild(meta);
-        card.appendChild(el("h3", { textContent: item.title }));
+        const titleRow = el("h3", { textContent: item.title });
+        if (selected) titleRow.appendChild(el("span", { className: "sel-pill", textContent: "Selected" }));
+        card.appendChild(titleRow);
         if (selected) {
           card.appendChild(el("p", { className: "body-copy", textContent: item.body }));
           const chips = el("div", { className: "chips" });
