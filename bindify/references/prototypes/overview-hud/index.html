@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bindify Overview — HUD prototype</title>
 <style>
-  @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
+  @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
 
   :root {
-    --bg: #f4f5f7;
+    --bg: #ffffff;
     --panel: #ffffff;
     --surface: #ffffff;
     --surface-2: #f7f8fa;
@@ -18,22 +18,16 @@
     --text-bright: #12161f;
     --muted: #5c6675;
     --muted-2: #7a8494;
-    --lime: #c8f560;
-    --mint: #7dffb2;
+    --lime: #c0ee62;
+    --lime-border: #86b332;
     --orange: #ff5a36;
-    --cyan: #4de8d0;
-    --accent: #6f9a12;
-    --accent-2: var(--orange);
+    --orange-border: #e24a28;
     --accent-soft: #f3fadb;
-    --accent-strong: var(--lime);
     --fill: var(--lime);
     --on-fill: #0b0b0f;
-    --ok: #1f7a45;
-    --danger: var(--orange);
     --radius: 12px;
     --radius-sm: 8px;
     --radius-xs: 6px;
-    --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
     --font-ui: "IBM Plex Sans", "Segoe UI", sans-serif;
   }
 
@@ -42,10 +36,7 @@
   body {
     font-family: var(--font-ui);
     line-height: 1.45;
-    background-image:
-      linear-gradient(rgba(18,22,31,.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(18,22,31,.035) 1px, transparent 1px);
-    background-size: 24px 24px;
+    background-image: none;
   }
 
   .shell {
@@ -64,46 +55,46 @@
     border-bottom: 1px solid var(--frame);
   }
   .brand-kicker {
-    font-family: var(--font-mono);
-    font-size: .62rem;
-    letter-spacing: .14em;
-    text-transform: uppercase;
+    font-family: var(--font-ui);
+    font-size: .72rem;
+    letter-spacing: .02em;
+    text-transform: none;
     color: var(--muted);
     margin: 0 0 .25rem;
   }
   .brand-title {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: clamp(1.35rem, 3vw, 1.9rem);
+    font-family: var(--font-ui);
+    font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 700;
-    letter-spacing: .04em;
-    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    text-transform: none;
     color: var(--text-bright);
     line-height: 1.05;
   }
   .top-stats {
     display: grid;
     gap: .28rem;
-    font-family: var(--font-mono);
-    font-size: .72rem;
+    font-family: var(--font-ui);
+    font-size: .78rem;
     color: var(--muted);
     text-align: right;
   }
   .top-stats b { color: var(--text-bright); font-weight: 600; }
 
   .prototype-note {
-    font-family: var(--font-mono);
-    font-size: .68rem;
-    letter-spacing: .04em;
+    font-family: var(--font-ui);
+    font-size: .8rem;
+    letter-spacing: 0;
     color: var(--muted);
     margin: 0 0 .9rem;
     padding: .55rem .65rem;
-    border: 1px dashed var(--frame);
-    background: var(--surface);
+    border: 1px solid var(--frame);
+    background: var(--surface-2);
     border-radius: var(--radius-sm);
   }
   .prototype-note strong { color: var(--text-bright); }
-  .prototype-note code { color: var(--accent); }
+  .prototype-note code { color: var(--text-bright); background: #eef1f5; padding: .05rem .28rem; border-radius: 4px; }
 
   .board {
     display: grid;
@@ -113,27 +104,27 @@
     border-radius: calc(var(--radius) + 2px);
     overflow: hidden;
   }
-  .board.is-focus { border-color: #9ccc2e; box-shadow: 0 0 0 3px rgba(200,245,96,.28); }
+  .board.is-focus { border-color: var(--lime-border); box-shadow: 0 0 0 3px rgba(192,238,98,.35); }
 
   .pane { padding: .85rem .9rem 1rem; min-width: 0; }
   .pane-arch { border-right: 1px solid var(--frame); }
   .pane-title {
     margin: 0 0 .7rem;
-    font-family: var(--font-mono);
-    font-size: .72rem;
+    font-family: var(--font-ui);
+    font-size: .85rem;
     font-weight: 700;
-    letter-spacing: .14em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--text-bright);
   }
 
   .layer { margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--frame); }
   .layer:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
   .layer-label {
-    font-family: var(--font-mono);
-    font-size: .58rem;
-    letter-spacing: .12em;
-    text-transform: uppercase;
+    font-family: var(--font-ui);
+    font-size: .72rem;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--muted);
     margin: 0 0 .4rem;
   }
@@ -164,25 +155,25 @@
   .arch-card .kind {
     display: block;
     margin-top: .22rem;
-    font-family: var(--font-mono);
-    font-size: .58rem;
+    font-family: var(--font-ui);
+    font-size: .68rem;
     font-weight: 500;
-    letter-spacing: .1em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--muted-2);
   }
   .arch-card.system { min-width: 180px; border-color: var(--frame-strong); }
   .arch-card.hit,
   .arch-card.link {
-    border-color: #8fd9a8;
-    background: #e9fff2;
+    border-color: var(--lime-border);
+    background: var(--accent-soft);
   }
   .arch-card.selected,
   .arch-card.hot {
-    border: 2px solid #9ccc2e;
+    border: 2px solid var(--lime-border);
     background: var(--lime);
     color: var(--on-fill);
-    box-shadow: 0 0 0 3px rgba(200,245,96,.35);
+    box-shadow: 0 0 0 3px rgba(192,238,98,.35);
   }
   .arch-card.selected .name,
   .arch-card.hot .name { color: var(--on-fill); }
@@ -192,10 +183,10 @@
   .impact-tag {
     display: inline-block;
     margin-top: .28rem;
-    font-family: var(--font-mono);
-    font-size: .58rem;
-    letter-spacing: .06em;
-    text-transform: uppercase;
+    font-family: var(--font-ui);
+    font-size: .68rem;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--on-fill);
     background: rgba(11,11,15,.14);
     border: 0;
@@ -204,15 +195,15 @@
   }
   .arch-card.hit .impact-tag,
   .arch-card.link .impact-tag {
-    color: #1f7a45;
-    background: #d9fbe8;
+    color: var(--on-fill);
+    background: rgba(11,11,15,.1);
   }
 
   .hint {
     margin: .85rem 0 0;
-    font-family: var(--font-mono);
-    font-size: .62rem;
-    letter-spacing: .04em;
+    font-family: var(--font-ui);
+    font-size: .75rem;
+    letter-spacing: 0;
     color: var(--muted);
   }
 
@@ -227,11 +218,12 @@
   .rail.visible { display: block; }
   .rail-label {
     margin: 0 0 .55rem;
-    font-family: var(--font-mono);
-    font-size: .68rem;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: .8rem;
+    font-weight: 650;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-bright);
   }
   .rail-list { display: flex; flex-direction: column; gap: .4rem; }
   .rail-item {
@@ -251,8 +243,8 @@
     border-radius: var(--radius-sm);
   }
   .rail-item:hover {
-    border-color: #9ccc2e;
-    background: #f7fce8;
+    border-color: var(--lime-border);
+    background: var(--accent-soft);
   }
   .rail-title {
     font-size: .92rem;
@@ -264,21 +256,15 @@
     display: inline-block;
     font-family: var(--font-ui);
     font-size: .75rem;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0;
     text-transform: none;
-    color: var(--on-fill);
-    background: var(--lime);
-    border: 0;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--frame);
     border-radius: 999px;
     padding: .1rem .45rem;
   }
-  .rail-item.kind-history .rail-kind { background: var(--mint); }
-  .rail-item.kind-module .rail-kind,
-  .rail-item.kind-modified .rail-kind,
-  .rail-item.kind-created .rail-kind,
-  .rail-item.kind-touches .rail-kind { background: var(--orange); color: #fff; }
-  .rail-item.kind-open .rail-kind { background: var(--cyan); color: #0b0b0f; }
 
   .band { margin-top: .85rem; }
   .band:first-of-type { margin-top: 0; }
@@ -294,21 +280,21 @@
   }
   .history-card:hover, .active-card:hover { border-color: var(--frame-strong); background: var(--surface-2); }
   .history-card.linked {
-    border-color: #8fd9a8;
-    background: #e9fff2;
+    border-color: var(--lime-border);
+    background: var(--accent-soft);
   }
   .history-card.selected {
-    border: 2px solid #9ccc2e;
+    border: 2px solid var(--lime-border);
     background: var(--lime);
     color: var(--on-fill);
-    box-shadow: 0 0 0 3px rgba(200,245,96,.35);
+    box-shadow: 0 0 0 3px rgba(192,238,98,.35);
     padding: calc(.7rem - 1px) calc(.75rem - 1px) calc(.6rem - 1px);
   }
   .active-card.selected {
-    border: 2px solid #e24a28;
+    border: 2px solid var(--orange-border);
     background: var(--orange);
     color: #fff;
-    box-shadow: 0 0 0 3px rgba(255,90,54,.25);
+    box-shadow: 0 0 0 3px rgba(255,90,54,.22);
     padding: calc(.7rem - 1px) calc(.75rem - 1px) calc(.6rem - 1px);
   }
   .history-card.selected h3,
@@ -332,12 +318,16 @@
     border-color: transparent;
     color: inherit;
   }
-  .history-card.selected .plan-toggle.open,
-  .active-card.selected .plan-toggle.open {
+  .history-card.selected .plan-toggle.open {
     background: var(--on-fill);
-    color: #6f9a12;
+    color: var(--on-fill);
+    background: #fff;
+    color: #3d5c0a;
   }
-  .active-card.selected .plan-toggle.open { color: var(--orange); }
+  .active-card.selected .plan-toggle.open {
+    background: #fff;
+    color: var(--orange-border);
+  }
   .card-meta {
     display: flex;
     gap: .45rem;
@@ -346,23 +336,24 @@
     margin-bottom: .2rem;
   }
   .meta {
-    font-family: var(--font-mono);
-    font-size: .58rem;
-    letter-spacing: .1em;
-    text-transform: uppercase;
+    font-family: var(--font-ui);
+    font-size: .72rem;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--muted);
   }
   .badge {
-    font-family: var(--font-mono);
-    font-size: .55rem;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    font-family: var(--font-ui);
+    font-size: .68rem;
+    letter-spacing: 0;
+    text-transform: none;
     padding: .12rem .4rem;
     border: 1px solid var(--frame);
-    color: var(--text);
+    color: var(--muted);
+    background: var(--surface-2);
     border-radius: 999px;
   }
-  .badge.merged { color: #0b0b0f; border-color: transparent; background: var(--mint); }
+  .badge.merged { color: var(--muted); border-color: var(--frame); background: var(--surface-2); }
   .badge.progress { color: #fff; border-color: transparent; background: var(--orange); }
 
   .history-card h3, .active-title {
@@ -381,9 +372,9 @@
   .chips { margin-top: .4rem; display: flex; flex-wrap: wrap; gap: .3rem; }
   .chip, .plan-toggle {
     appearance: none;
-    font-family: var(--font-mono);
-    font-size: .68rem;
-    letter-spacing: .04em;
+    font-family: var(--font-ui);
+    font-size: .78rem;
+    letter-spacing: 0;
     color: var(--text);
     background: var(--surface-2);
     border: 1px solid var(--frame);
@@ -394,9 +385,9 @@
   }
   .chip:hover, .plan-toggle:hover { border-color: var(--frame-strong); background: #eef1f5; }
   .plan-toggle.open {
-    background: var(--fill);
+    background: var(--lime);
     color: var(--on-fill);
-    border-color: var(--fill);
+    border-color: var(--lime-border);
   }
 
   .plan-steps {
@@ -444,14 +435,14 @@
     color: var(--text-bright);
   }
   .plan-step-meta {
-    font-family: var(--font-mono);
-    font-size: .55rem;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    font-family: var(--font-ui);
+    font-size: .72rem;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--muted);
     white-space: nowrap;
   }
-  .plan-step-meta.done { color: var(--ok); }
+  .plan-step-meta.done { color: #3d5c0a; }
   .plan-step-detail {
     margin-top: .4rem;
     padding-top: .4rem;
@@ -461,10 +452,10 @@
   }
   .open-full {
     margin-top: .4rem;
-    font-family: var(--font-mono);
-    font-size: .62rem;
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    font-family: var(--font-ui);
+    font-size: .75rem;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--on-fill);
     background: #fff;
     border: 0;
@@ -477,12 +468,13 @@
     position: fixed;
     right: 1rem;
     bottom: 1rem;
-    font-family: var(--font-mono);
-    font-size: .68rem;
-    letter-spacing: .06em;
-    text-transform: uppercase;
+    font-family: var(--font-ui);
+    font-size: .8rem;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--on-fill);
     background: var(--lime);
+    border: 1px solid var(--lime-border);
     padding: .45rem .7rem;
     border-radius: 999px;
     opacity: 0;
@@ -514,7 +506,7 @@
     </header>
 
     <p class="prototype-note">
-      <strong>PROTOTYPE</strong> — sample data only. White board + neon accents (lime / mint / orange / cyan). Names stay large; type labels like <code>module</code> stay tiny.
+      <strong>PROTOTYPE</strong> — sample data only. White board; only two accents — lime for architecture/history selection, orange for active work.
       Tap architecture or history to focus. Tap Plan to expand steps.
     </p>
 
