@@ -21,368 +21,319 @@ def render_html(data: dict[str, Any]) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bindify Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root {{
-  --bg: #d8dde3;
-  --panel: #e8ecf0;
-  --card: #f3f5f7;
-  --card-lit: #fbfcfd;
-  --text: #1c242c;
-  --muted: #5a6570;
-  --border: #9aa7b4;
-  --border-soft: #b7c1cb;
-  --accent: #2f5f8a;
-  --accent-soft: #d7e4ef;
-  --arch: #2f5f8a;
-  --history: #2f6b4f;
-  --active: #8a4b1f;
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --frame: #e2e6ea;
+  --frame-strong: #cbd2d9;
+  --text: #1a1d23;
+  --muted: #5c6570;
+  --muted-2: #6b7280;
+  --select: #059669;
+  --select-soft: #ecfdf5;
+  --select-ring: rgba(5,150,105,.16);
+  --active: #c2410c;
+  --active-soft: #fff7ed;
+  --active-ring: rgba(194,65,12,.16);
+  --arch: #2563eb;
+  --arch-soft: #eff6ff;
+  --arch-ring: rgba(37,99,235,.14);
   --merged: #166534;
-  --proposed: #8a6a12;
-  --bezel: #6d7884;
-  --inset: #cfd6dd;
-  --font-ui: "IBM Plex Sans", "Source Sans 3", "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", "Source Code Pro", ui-monospace, Menlo, monospace;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --font-ui: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 }}
 * {{ box-sizing: border-box; }}
-body {{
-  margin: 0; font-family: var(--font-ui);
-  background:
-    linear-gradient(180deg, #cfd5dc 0%, var(--bg) 42%, #c4ccd4 100%);
-  color: var(--text); line-height: 1.55; min-height: 100vh;
+html, body {{ margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }}
+body {{ font-family: var(--font-ui); line-height: 1.45; }}
+a {{ color: var(--arch); }}
+
+/* Shell + top bar */
+.shell {{ max-width: 1280px; margin: 0 auto; padding: 1rem 1.1rem 2.5rem; }}
+.topbar {{
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem;
+  margin-bottom: .85rem; padding-bottom: .65rem; border-bottom: 1px solid var(--frame);
 }}
-header {{
-  position: sticky; top: 0; z-index: 10;
-  background: #eef1f4; border-bottom: 1px solid var(--border);
-  box-shadow: inset 0 -1px 0 rgba(255,255,255,.55);
-  padding: .85rem 1.25rem;
+.brand-kicker {{ font-size: .72rem; letter-spacing: .02em; color: var(--muted); margin: 0 0 .25rem; }}
+.brand-title {{
+  margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700;
+  letter-spacing: -0.02em; color: var(--text); line-height: 1.05;
 }}
-header h1 {{
-  margin: 0; font-size: 1.02rem; font-family: var(--font-mono);
-  letter-spacing: .04em; text-transform: uppercase; font-weight: 650;
-}}
-.breadcrumb {{ margin: .2rem 0 0; font-size: .82rem; color: var(--muted); font-family: var(--font-mono); }}
-.breadcrumb a {{ color: var(--accent); text-decoration: none; }}
+.breadcrumb {{ margin: .35rem 0 0; font-size: .8rem; color: var(--muted); }}
+.breadcrumb a {{ color: var(--arch); text-decoration: none; }}
 .breadcrumb a:hover {{ text-decoration: underline; }}
-main {{ max-width: 1280px; margin: 0 auto; padding: 1.15rem 1.25rem 3rem; }}
+.top-stats {{ display: grid; gap: .28rem; font-size: .78rem; color: var(--muted); text-align: right; }}
+.top-stats b {{ color: var(--text); font-weight: 600; }}
 .intent {{ margin: 0 0 .9rem; color: var(--muted); font-size: .9rem; }}
-section {{
-  background: var(--panel); border: 1px solid var(--border);
-  border-radius: 6px; padding: 1rem 1rem .9rem; margin-bottom: 1rem;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 1px 0 rgba(40,50,60,.08);
-}}
-section h2 {{ margin: 0; font-size: 1.12rem; font-weight: 650; border: none; padding: 0; }}
-.page-head {{
-  margin-bottom: .9rem; padding-bottom: .75rem; border-bottom: 1px solid var(--border-soft);
-}}
-.kind-line, .board-card .kind, .history-card .kind {{
-  display: block; margin-top: .15rem; font-size: .68rem; font-weight: 700;
-  letter-spacing: .08em; text-transform: uppercase; color: #64748b;
-  font-family: var(--font-mono);
-}}
-.kind-line {{ margin: .28rem 0 0; }}
-section h3 {{
-  margin: 1rem 0 .55rem; padding-top: .75rem; border-top: 1px solid var(--border-soft);
-  font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #64748b;
-  font-family: var(--font-mono);
-}}
-.home-band {{ margin-top: .85rem; padding-top: .85rem; border-top: 1px solid var(--border-soft); }}
-.home-band:first-child {{ margin-top: 0; padding-top: 0; border-top: none; }}
-.home-band > .layer-label {{ padding-top: 0; margin-bottom: .55rem; }}
-.stack {{ display: flex; flex-direction: column; gap: .5rem; }}
 .muted {{ color: var(--muted); font-size: .85rem; }}
-.badge {{
-  display: inline-block; padding: .12rem .45rem; border-radius: 3px;
-  font-size: .68rem; font-weight: 700; text-transform: uppercase;
-  letter-spacing: .05em; font-family: var(--font-mono);
-  border: 1px solid transparent;
-}}
-.badge-merged {{ background: #d9f0e1; color: var(--merged); border-color: #9dccad; }}
-.badge-in-progress {{ background: #f7e4d4; color: #9a4b16; border-color: #dfb48f; }}
-.badge-pr-open {{ background: #dce8f4; color: #1d4e7a; border-color: #9eb8d2; }}
-.badge-abandoned {{ background: #e8eaed; color: #606870; border-color: #c5ccd3; }}
-.badge-proposed {{ background: #f4ecd2; color: var(--proposed); border-color: #d7c789; }}
-.badge-done {{ background: #d9f0e1; color: var(--merged); border-color: #9dccad; }}
-.badge-default {{ background: #e8eaed; color: #606870; border-color: #c5ccd3; }}
-.board-card, .history-card, .active-card, .change-step {{
-  background: var(--card); border: 1px solid var(--border-soft); border-radius: 4px;
-  padding: .65rem .75rem .55rem; box-shadow: inset 0 1px 0 rgba(255,255,255,.7); text-align: left;
-}}
-.history-card, button.board-card {{ font: inherit; color: inherit; width: 100%; cursor: pointer; }}
-button.board-card:hover {{ border-color: var(--accent); background: var(--card-lit); }}
-.history-card:hover {{ border-color: var(--history); background: var(--card-lit); }}
-.history-card.selected {{
-  border-color: var(--history); background: #edf7f1;
-  box-shadow: inset 3px 0 0 var(--history), inset 0 1px 0 rgba(255,255,255,.7);
-}}
-.board-card.is-missing {{ opacity: .62; cursor: default; }}
-.history-card h3, .board-card .name, .active-title {{
-  display: block; margin: .15rem 0 .3rem; font-size: .92rem; font-weight: 650;
-  line-height: 1.35; letter-spacing: 0; text-transform: none; color: var(--text); border: none; padding: 0;
-}}
-.card-meta {{ display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }}
-ul.compact {{ margin: .35rem 0; padding-left: 1.15rem; }}
-ul.compact li {{ margin: .2rem 0; font-size: .9rem; }}
-.ref-chip, .plan-toggle {{
-  display: inline-block; padding: .28rem .6rem; margin: .15rem .3rem .15rem 0;
-  border-radius: 3px; font-size: .78rem; font-weight: 600; text-decoration: none;
-  background: var(--card-lit); color: #1e293b; border: 1px solid var(--border-soft);
-  font-family: var(--font-ui); cursor: pointer;
-}}
-.ref-chip:hover, .plan-toggle:hover {{
-  text-decoration: none; border-color: var(--bezel); background: #fff;
-}}
-.plan-toggle.open {{
-  border-color: var(--history); background: #edf7f1; color: #1f5138;
-}}
-.ref-arch:hover {{ border-color: var(--arch); }}
-.ref-history:hover {{ border-color: var(--history); }}
-.chip-row {{ margin: .35rem 0; }}
-.arch-impact {{ margin: .4rem 0; font-size: .85rem; }}
-.arch-impact .note {{ color: var(--muted); }}
-.active-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }}
-.active-note {{ margin: .35rem 0 .15rem; }}
-.detail-header {{ display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }}
-.open-editor {{ font-size: .78rem; color: var(--muted); }}
-details {{ margin: .85rem 0 0; padding-top: .7rem; border-top: 1px solid var(--border-soft); }}
-details summary {{
-  cursor: pointer; font-size: .68rem; font-weight: 700; letter-spacing: .08em;
-  text-transform: uppercase; color: #64748b; font-family: var(--font-mono);
-}}
-details ul.compact {{ list-style: none; padding-left: 0; }}
-details ul.compact li {{
-  background: var(--card); border: 1px solid var(--border-soft); border-radius: 4px;
-  padding: .4rem .6rem; margin: .35rem 0;
-}}
-#graph {{ width: 100%; height: 280px; border: 1px solid var(--border); border-radius: 4px; background: #fafbfc; }}
-.file-changes {{ font-size: .82rem; color: var(--muted); }}
-code, .path-chip {{
-  font-family: var(--font-mono);
-  font-size: .78em; background: #e7ebef; padding: .05rem .28rem; border-radius: 3px;
-}}
-.path-chip {{
-  font: inherit; font-family: var(--font-mono);
-  font-size: .78em; border: 1px solid transparent; cursor: pointer; color: inherit;
-}}
-.path-chip:hover {{ border-color: #93b0c8; background: #e7eef5; }}
-.path-chip.copied {{ background: #d9f0e1; border-color: #9dccad; }}
-.prose p {{ margin: .45rem 0; }}
-.prose ul.compact {{ margin: .2rem 0 .7rem; }}
-.prose strong {{ font-weight: 650; }}
-.arch-diagram, .arch-nested {{ position: relative; }}
-.arch-diagram {{
-  background: var(--panel); border: 1px solid var(--border);
-  border-radius: 6px; padding: 1rem 1rem .85rem;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
-}}
-.arch-system {{ display: flex; justify-content: center; position: relative; z-index: 1; }}
-.layer-band {{
-  display: grid; grid-template-columns: 108px 1fr; gap: .65rem; align-items: start;
-  margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--border-soft);
-  position: relative; z-index: 1;
-}}
-.layer-label {{
-  font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: #64748b; padding-top: .65rem; font-family: var(--font-mono);
-}}
-.layer-nodes, .standards-nodes {{ display: flex; flex-wrap: wrap; gap: .5rem; }}
-.arch-card {{
-  font: inherit; color: inherit; appearance: none;
-  background: var(--card); border: 1px solid var(--border-soft); border-radius: 4px;
-  padding: .5rem .7rem .45rem; min-width: 132px; max-width: 210px; cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.7); text-align: left;
-}}
-.arch-card:hover, .arch-card.hot, .arch-card.link,
-.arch-card.modified, .arch-card.created, .arch-card.touches {{
-  border-color: var(--arch); background: var(--accent-soft);
-  box-shadow: inset 3px 0 0 var(--arch), inset 0 1px 0 rgba(255,255,255,.7);
-}}
-.arch-card.hot {{
-  background: #e5eef6;
-}}
-.arch-card.dim, .history-card.dim, .active-card.dim {{ opacity: .34; filter: grayscale(.15); }}
-.impact-tag {{
-  display: inline-block; margin-top: .28rem; font-size: .62rem; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--arch);
-  font-family: var(--font-mono);
-}}
+
+/* Board */
 .split-board {{
-  position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .78fr);
-  background: var(--panel); border: 2px solid var(--bezel); border-radius: 8px;
-  box-shadow:
-    inset 0 0 0 1px rgba(255,255,255,.45),
-    inset 0 2px 6px rgba(60,70,80,.08),
-    0 1px 0 rgba(255,255,255,.35);
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .85fr);
+  border: 1px solid var(--frame); background: var(--panel);
+  border-radius: calc(var(--radius) + 2px); overflow: hidden;
 }}
-.split-board.is-focus {{ background: #e3e8ed; }}
-.split-arch, .split-history {{ position: relative; z-index: 1; padding: 1rem; }}
-.split-arch {{ border-right: 1px solid var(--border); background: linear-gradient(180deg, #e9eef2 0%, var(--panel) 100%); }}
-.split-label {{ padding-top: 0; margin: 0 0 .55rem; }}
-.tone-arch {{ color: var(--arch); }}
-.tone-history {{ color: var(--history); }}
-.tone-active {{ color: var(--active); }}
-.layer-label.tone-arch::before, .layer-label.tone-history::before, .layer-label.tone-active::before {{
-  content: ""; display: inline-block; width: .45rem; height: .45rem; margin-right: .4rem;
-  border: 2px solid currentColor; border-radius: 1px; vertical-align: 1px;
+.split-board.is-focus {{ border-color: var(--arch); box-shadow: 0 0 0 3px var(--arch-ring); }}
+.split-arch, .split-history {{ padding: .85rem .9rem 1rem; min-width: 0; }}
+.split-arch {{ border-right: 1px solid var(--frame); }}
+.pane-title {{ margin: 0 0 .7rem; font-size: .85rem; font-weight: 700; color: var(--text); }}
+.home-band {{ margin-top: .85rem; }}
+.related-rail + .home-band {{ margin-top: 0; }}
+.stack {{ display: flex; flex-direction: column; gap: .45rem; }}
+
+/* Architecture */
+.arch-system {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
+.layer-band {{ margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--frame); }}
+.arch-nested > .layer-band:first-child {{ margin-top: 0; padding-top: 0; border-top: none; }}
+.layer-label {{ font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }}
+.layer-nodes, .standards-nodes {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
+.arch-card {{
+  appearance: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  min-width: 132px; max-width: 200px; padding: .55rem .6rem .5rem;
+  background: var(--surface); border: 1px solid var(--frame); border-radius: var(--radius-sm);
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
 }}
-.active-card {{ cursor: pointer; width: 100%; }}
-.active-card:hover {{ border-color: var(--active); background: var(--card-lit); }}
-.active-card.selected {{
-  border-color: var(--active); background: #f7eee6;
-  box-shadow: inset 3px 0 0 var(--active), inset 0 1px 0 rgba(255,255,255,.7);
+.arch-card:hover {{ border-color: var(--frame-strong); background: var(--surface-2); }}
+.arch-card .name {{ display: block; font-size: .95rem; font-weight: 650; color: var(--text); line-height: 1.25; }}
+.arch-card .kind {{ display: block; margin-top: .22rem; font-size: .68rem; font-weight: 500; color: var(--muted-2); }}
+.arch-card.system {{ min-width: 180px; border-color: var(--frame-strong); }}
+.arch-card.link, .arch-card.modified, .arch-card.created, .arch-card.touches {{
+  border-color: var(--arch); background: var(--arch-soft); box-shadow: 0 0 0 3px var(--arch-ring);
 }}
-.history-card.linked {{
-  border-color: var(--history); background: #edf7f1;
-  box-shadow: inset 3px 0 0 var(--history), inset 0 1px 0 rgba(255,255,255,.7);
+.arch-card.selected, .arch-card.hot {{
+  border: 2px solid var(--arch); background: var(--arch-soft);
+  box-shadow: 0 0 0 3px var(--arch-ring); padding: calc(.55rem - 1px) calc(.6rem - 1px) calc(.5rem - 1px);
 }}
+.arch-card.dim, .history-card.dim, .active-card.dim {{ opacity: .42; }}
+.impact-tag {{
+  display: inline-block; margin-top: .28rem; font-size: .68rem; color: var(--arch);
+  background: #fff; border: 1px solid #bfdbfe; border-radius: 999px; padding: .12rem .4rem;
+}}
+.arch-hint {{ margin: .85rem 0 0; font-size: .75rem; color: var(--muted); }}
+
+/* Related rail */
 .related-rail {{
-  display: none; margin: 0 0 .85rem; padding: .55rem .65rem .5rem;
-  background: var(--inset); border: 1px solid var(--border); border-radius: 4px;
-  box-shadow: inset 0 1px 2px rgba(40,50,60,.08);
+  display: none; margin: 0 0 .85rem; padding: .65rem .7rem .7rem;
+  border: 1px solid var(--frame); background: #fbfcfd; border-radius: var(--radius);
 }}
 .related-rail.visible {{ display: block; }}
-.related-rail .rail-label {{
-  font-family: var(--font-mono); font-size: .64rem; font-weight: 700;
-  letter-spacing: .1em; text-transform: uppercase; color: #566270; margin: 0 0 .4rem;
-}}
-.related-rail .rail-list {{ display: flex; flex-direction: column; gap: .28rem; }}
-.related-rail .rail-empty {{ margin: 0; font-size: .8rem; color: var(--muted); }}
+.rail-label {{ margin: 0 0 .55rem; font-size: .8rem; font-weight: 650; color: var(--text); }}
+.rail-list {{ display: flex; flex-direction: column; gap: .4rem; }}
+.rail-empty {{ margin: 0; font-size: .8rem; color: var(--muted); }}
 .rail-item {{
-  font: inherit; text-align: left; cursor: pointer;
-  display: grid; grid-template-columns: auto 1fr; gap: .45rem; align-items: baseline;
-  width: 100%; padding: .28rem .4rem; border-radius: 3px;
-  background: var(--card-lit); border: 1px solid var(--border-soft); color: var(--text);
+  appearance: none; width: 100%; display: flex; flex-direction: column; align-items: flex-start;
+  gap: .28rem; text-align: left; cursor: pointer; padding: .55rem .65rem;
+  border: 1px solid var(--frame); background: #fff; color: var(--text); font: inherit;
+  border-radius: var(--radius-sm);
 }}
-.rail-item:hover {{ border-color: var(--accent); background: #fff; }}
+.rail-item:hover {{ border-color: var(--select); background: var(--select-soft); }}
+.rail-title {{ font-size: .92rem; font-weight: 650; color: var(--text); line-height: 1.3; }}
 .rail-kind {{
-  font-family: var(--font-mono); font-size: .62rem; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  display: inline-block; font-size: .75rem; font-weight: 500; color: var(--muted);
+  background: var(--surface-2); border: 1px solid var(--frame); border-radius: 999px; padding: .1rem .45rem;
 }}
-.rail-item.arch .rail-kind {{ color: var(--arch); }}
-.rail-item.history .rail-kind {{ color: var(--history); }}
-.rail-item.open-full .rail-kind {{ color: var(--accent); }}
-.rail-title {{ font-size: .8rem; line-height: 1.3; }}
-.arch-hint {{
-  margin: .75rem 0 0; font-family: var(--font-mono); font-size: .72rem;
-  letter-spacing: .02em; color: var(--muted);
+
+/* History + active cards */
+.history-card, .active-card {{
+  border: 1px solid var(--frame); padding: .7rem .75rem .6rem; background: var(--surface);
+  cursor: pointer; border-radius: var(--radius); text-align: left; width: 100%;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
 }}
+.history-card:hover, .active-card:hover {{ border-color: var(--frame-strong); background: var(--surface-2); }}
+.history-card.linked {{ border-color: var(--select); background: var(--select-soft); box-shadow: 0 0 0 3px var(--select-ring); }}
+.history-card.selected, .active-card.selected {{ border-width: 2px; padding: calc(.7rem - 1px) calc(.75rem - 1px) calc(.6rem - 1px); }}
+.history-card.selected {{ border-color: var(--select); background: var(--select-soft); box-shadow: 0 0 0 3px var(--select-ring); }}
+.active-card.selected {{ border-color: var(--active); background: var(--active-soft); box-shadow: 0 0 0 3px var(--active-ring); }}
+.history-card.selected .badge, .active-card.selected .badge {{ border-color: var(--frame); background: #fff; color: var(--muted); }}
+.history-card.selected .ref-chip, .history-card.selected .plan-toggle,
+.active-card.selected .ref-chip, .active-card.selected .plan-toggle {{ background: #fff; border-color: var(--frame); color: var(--text); }}
+.history-card.selected .plan-toggle.open {{ background: var(--select); color: #fff; border-color: var(--select); }}
+.active-card.selected .plan-toggle.open {{ background: var(--active); color: #fff; border-color: var(--active); }}
+.card-meta {{ display: flex; gap: .45rem; align-items: center; flex-wrap: wrap; margin-bottom: .2rem; }}
+.history-card .kind {{ font-size: .72rem; color: var(--muted); }}
+.history-card h3, .active-title {{ margin: 0; font-size: 1.02rem; font-weight: 650; color: var(--text); line-height: 1.3; }}
+.history-card p, .active-note {{ margin: .45rem 0 .2rem; font-size: .88rem; color: var(--muted); }}
+.active-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }}
+.badge {{
+  display: inline-block; font-size: .68rem; padding: .12rem .4rem; border: 1px solid var(--frame);
+  color: var(--muted); background: var(--surface-2); border-radius: 999px; white-space: nowrap;
+}}
+.badge-merged, .badge-done {{ color: var(--merged); border-color: #86efac; background: #dcfce7; }}
+.badge-in-progress {{ color: #c2410c; border-color: #fdba74; background: #ffedd5; }}
+.badge-pr-open {{ color: #1d4ed8; border-color: #93c5fd; background: #dbeafe; }}
+.badge-proposed {{ color: #a16207; border-color: #fde68a; background: #fef9c3; }}
+
+/* Chips */
+.chip-row {{ margin-top: .4rem; display: flex; flex-wrap: wrap; gap: .3rem; }}
+.ref-chip, .plan-toggle {{
+  appearance: none; display: inline-block; font-family: var(--font-ui); font-size: .78rem;
+  color: var(--text); background: var(--surface-2); border: 1px solid var(--frame);
+  padding: .28rem .55rem; cursor: pointer; text-decoration: none; border-radius: 999px;
+}}
+.ref-chip:hover, .plan-toggle:hover {{ border-color: var(--frame-strong); background: #eef1f5; }}
+.plan-toggle.open {{ background: var(--arch-soft); color: var(--arch); border-color: #93c5fd; }}
+.inline-ref {{ display: inline-flex; vertical-align: middle; margin: .1rem .15rem; }}
+
+/* Inline plan steps */
 .plan-steps {{
-  margin: .45rem 0 .15rem; padding: .45rem;
-  background: var(--inset); border: 1px solid var(--border-soft); border-radius: 4px;
+  margin-top: .5rem; border: 1px solid rgba(11,11,15,.12); padding: .4rem;
+  background: rgba(11,11,15,.06); border-radius: var(--radius-sm);
 }}
 .plan-step {{
-  width: 100%; font: inherit; text-align: left; cursor: pointer;
-  background: var(--card-lit); border: 1px solid var(--border-soft); border-radius: 3px;
-  padding: .4rem .5rem; margin: 0 0 .35rem; color: inherit;
+  appearance: none; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: transparent; border: 1px solid transparent; padding: .45rem .5rem; margin: 0 0 .28rem;
+  border-radius: var(--radius-xs);
 }}
 .plan-step:last-child {{ margin-bottom: 0; }}
-.plan-step:hover {{ border-color: var(--accent); }}
-.plan-step.open {{
-  border-color: var(--accent); background: #eef4f9;
-  box-shadow: inset 3px 0 0 var(--accent);
-}}
-.plan-step.is-planned {{ opacity: .78; }}
-.plan-step-head {{
-  display: flex; gap: .5rem; align-items: baseline; justify-content: space-between;
-}}
-.plan-step-meta {{
-  font-family: var(--font-mono); font-size: .62rem; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
-}}
-.plan-step-title {{ font-size: .84rem; font-weight: 650; line-height: 1.35; }}
-.plan-step-detail {{
-  margin-top: .45rem; padding-top: .45rem; border-top: 1px solid var(--border-soft);
-  font-size: .84rem;
-}}
-.plan-step-detail .chip-row {{ margin: .25rem 0; }}
+.plan-step:hover {{ border-color: var(--frame-strong); background: var(--surface); }}
+.plan-step.open {{ border-color: transparent; background: rgba(11,11,15,.16); box-shadow: inset 0 0 0 2px rgba(11,11,15,.2); }}
+.plan-step.is-planned .plan-step-title {{ color: var(--muted); }}
+.plan-step-head {{ display: flex; justify-content: space-between; gap: .75rem; align-items: baseline; }}
+.plan-step-title {{ font-size: .9rem; font-weight: 650; color: var(--text); }}
+.plan-step-meta {{ font-size: .72rem; color: var(--muted); white-space: nowrap; }}
+.plan-step-detail {{ margin-top: .4rem; padding-top: .4rem; border-top: 1px solid var(--frame); font-size: .82rem; color: var(--muted); }}
+.plan-step-detail p {{ margin: 0 0 .3rem; }}
 .plan-step-actions {{ margin-top: .4rem; }}
 .open-full-link {{
-  font-family: var(--font-mono); font-size: .68rem; font-weight: 700;
-  letter-spacing: .05em; text-transform: uppercase; color: var(--accent);
-  background: transparent; border: 1px solid var(--border-soft); border-radius: 3px;
-  padding: .2rem .45rem; cursor: pointer;
+  font-family: var(--font-ui); font-size: .75rem; color: var(--arch); background: #fff;
+  border: 1px solid #93c5fd; padding: .28rem .55rem; cursor: pointer; border-radius: 999px;
 }}
-.open-full-link:hover {{ border-color: var(--accent); background: #fff; }}
-@media (max-width: 900px) {{
-  .split-board {{ grid-template-columns: 1fr; }}
-  .split-arch {{ border-right: none; border-bottom: 1px solid var(--border); }}
+.open-full-link:hover {{ background: var(--arch-soft); }}
+
+/* Detail pages */
+section {{
+  background: var(--panel); border: 1px solid var(--frame); border-radius: calc(var(--radius) + 2px);
+  padding: 1rem 1.1rem 1.1rem; margin-bottom: 1rem;
 }}
-.arch-card .name {{ display: block; font-weight: 650; font-size: .86rem; line-height: 1.3; }}
-.arch-card .kind {{
-  display: block; margin-top: .15rem; font-size: .68rem; color: var(--muted);
-  text-transform: uppercase; letter-spacing: .04em; font-family: var(--font-mono);
+section h2 {{ margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }}
+section h2.tone-arch {{ color: var(--arch); }}
+.page-head {{ margin-bottom: .9rem; padding-bottom: .75rem; border-bottom: 1px solid var(--frame); }}
+.page-head.card-meta {{ gap: .6rem; }}
+.detail-header {{ display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }}
+.kind-line {{ margin: .3rem 0 0; font-size: .75rem; color: var(--muted); }}
+section h3 {{
+  margin: 1.1rem 0 .55rem; padding-top: .8rem; border-top: 1px solid var(--frame);
+  font-size: .85rem; font-weight: 700; color: var(--text);
 }}
-.arch-card.system {{ min-width: 220px; border-color: #8fa6bc; background: #e7eef5; }}
-.arch-card.selected {{
-  border-color: var(--arch); background: #dfeaf3;
-  box-shadow: inset 3px 0 0 var(--arch), inset 0 1px 0 rgba(255,255,255,.7);
+section > p, .prose p {{ margin: .45rem 0; }}
+.prose strong {{ font-weight: 650; }}
+ul.compact {{ margin: .35rem 0; padding-left: 1.15rem; }}
+ul.compact li {{ margin: .2rem 0; font-size: .9rem; }}
+.board-card {{
+  display: block; font: inherit; color: inherit; width: 100%; text-align: left;
+  background: var(--surface-2); border: 1px solid var(--frame); border-radius: var(--radius-sm);
+  padding: .6rem .7rem .55rem;
 }}
-.standards-row {{ margin-top: .85rem; position: relative; z-index: 1; }}
-.inline-ref {{ display: inline-flex; vertical-align: middle; margin: .1rem .15rem; }}
+button.board-card {{ cursor: pointer; }}
+button.board-card:hover {{ border-color: var(--arch); background: var(--arch-soft); }}
+.board-card .kind {{ display: block; font-size: .72rem; color: var(--muted); }}
+.board-card .name {{ display: block; margin-top: .15rem; font-size: .95rem; font-weight: 650; }}
+.board-card p {{ margin: .3rem 0 0; }}
+.board-card.is-missing {{ opacity: .6; }}
+.open-editor {{
+  display: inline-block; font-size: .75rem; color: var(--arch); text-decoration: none;
+  background: #fff; border: 1px solid #93c5fd; padding: .28rem .55rem; border-radius: 999px;
+}}
+.open-editor:hover {{ background: var(--arch-soft); }}
+section > .open-editor {{ margin-top: .9rem; }}
+details {{ margin: .9rem 0 0; padding-top: .75rem; border-top: 1px solid var(--frame); }}
+details summary {{ cursor: pointer; font-size: .82rem; font-weight: 650; color: var(--muted); }}
+details ul.compact {{ list-style: none; padding-left: 0; }}
+details ul.compact li {{
+  background: var(--surface-2); border: 1px solid var(--frame); border-radius: var(--radius-xs);
+  padding: .4rem .6rem; margin: .35rem 0;
+}}
+code, .path-chip {{
+  font-family: var(--font-mono); font-size: .8em; background: #eef1f5;
+  padding: .05rem .3rem; border-radius: 4px;
+}}
+.path-chip {{ font-family: var(--font-mono); border: 1px solid transparent; cursor: pointer; color: inherit; }}
+.path-chip:hover {{ border-color: #93c5fd; background: var(--arch-soft); }}
+.path-chip.copied {{ background: #dcfce7; border-color: #86efac; }}
+
+/* Change log on module pages */
 .change-group {{ margin: .35rem 0 .8rem; }}
 .change-steps {{ display: flex; flex-direction: column; gap: .45rem; margin-top: .45rem; }}
 .change-step {{
   display: grid; grid-template-columns: auto 1fr; gap: .6rem; align-items: start;
+  background: var(--surface-2); border: 1px solid var(--frame); border-radius: var(--radius-sm);
+  padding: .55rem .65rem;
 }}
 .change-step.note {{ grid-template-columns: 1fr; }}
 .step-pill {{
-  font: inherit; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-  color: #1e3a5f; background: var(--card-lit); border: 1px solid var(--border-soft);
-  border-radius: 3px; padding: .28rem .55rem; white-space: nowrap;
-  box-shadow: inset 3px 0 0 var(--accent); font-family: var(--font-mono);
+  font: inherit; font-size: .72rem; font-weight: 600; color: var(--arch); background: #fff;
+  border: 1px solid #93c5fd; border-radius: 999px; padding: .2rem .5rem; white-space: nowrap;
 }}
 button.step-pill {{ cursor: pointer; }}
-button.step-pill:hover {{ border-color: var(--accent); }}
-.step-copy {{ font-size: .9rem; line-height: 1.45; padding-top: .12rem; }}
+button.step-pill:hover {{ background: var(--arch-soft); }}
+.step-copy {{ font-size: .9rem; line-height: 1.45; padding-top: .08rem; }}
+
+/* Step impact diagram */
 .uml {{
-  background: var(--card); border: 1px solid var(--border-soft); border-radius: 4px;
+  background: var(--surface-2); border: 1px solid var(--frame); border-radius: var(--radius-sm);
   padding: .85rem 1rem .7rem; overflow-x: auto;
 }}
-.uml-caption {{
-  font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: #64748b; margin: .35rem 0 .25rem; font-family: var(--font-mono);
-}}
+.uml-caption {{ font-size: .75rem; font-weight: 650; color: var(--muted); margin: .35rem 0 .25rem; }}
 .uml-row {{ display: flex; align-items: center; gap: .35rem; margin: .4rem 0; flex-wrap: nowrap; }}
 .uml-box {{
-  background: var(--card-lit); border: 1.5px solid #1e293b; border-radius: 2px;
+  background: #fff; border: 1px solid var(--frame-strong); border-radius: var(--radius-xs);
   min-width: 128px; max-width: 240px;
 }}
 button.uml-box {{ font: inherit; color: inherit; cursor: pointer; text-align: left; padding: 0; }}
-button.uml-box:hover {{ border-color: var(--accent); }}
-.uml-box .stereo {{
-  font-size: .65rem; font-style: italic; color: #64748b; text-align: center;
-  padding: .22rem .45rem 0;
-}}
-.uml-box .uname {{
-  font-size: .8rem; font-weight: 650; text-align: center;
-  padding: .28rem .55rem .4rem;
-}}
-.uml-box .stereo + .uname {{ border-top: 1px solid #e2e8f0; margin: .18rem .35rem 0; }}
-.uml-edge {{ display: flex; align-items: center; gap: .15rem; min-width: 84px; color: #1e293b; }}
-.uml-line {{ flex: 1; border-top: 1.5px solid #1e293b; min-width: 22px; }}
-.uml-label {{ font-size: .65rem; font-style: italic; color: #475569; white-space: nowrap; }}
+button.uml-box:hover {{ border-color: var(--arch); background: var(--arch-soft); }}
+.uml-box .stereo {{ font-size: .65rem; font-style: italic; color: var(--muted-2); text-align: center; padding: .22rem .45rem 0; }}
+.uml-box .uname {{ font-size: .82rem; font-weight: 650; text-align: center; padding: .3rem .55rem .4rem; }}
+.uml-box .stereo + .uname {{ border-top: 1px solid var(--frame); margin: .18rem .35rem 0; }}
+.uml-edge {{ display: flex; align-items: center; gap: .15rem; min-width: 84px; color: var(--muted); }}
+.uml-line {{ flex: 1; border-top: 1.5px solid var(--frame-strong); min-width: 22px; }}
+.uml-label {{ font-size: .65rem; font-style: italic; color: var(--muted); white-space: nowrap; }}
 .uml-head {{
   width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent;
-  border-left: 8px solid #1e293b;
+  border-left: 8px solid var(--frame-strong);
 }}
 .uml-link {{
   display: grid; grid-template-columns: 92px 40px minmax(180px, 320px);
   align-items: start; gap: .15rem .4rem; margin: .55rem 0;
 }}
-.uml-action {{
-  padding-top: .55rem; text-align: right; font-size: .68rem; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase; color: #64748b; font-family: var(--font-mono);
-}}
+.uml-action {{ padding-top: .5rem; text-align: right; font-size: .72rem; font-weight: 600; color: var(--arch); }}
 .uml-pointer {{ min-width: 0; width: 40px; padding-top: .85rem; }}
 .uml-pointer .uml-line {{ min-width: 0; }}
 .uml-note {{ display: block; font-size: .72rem; color: var(--muted); font-weight: 450; margin-top: .15rem; }}
+
+.arch-diagram {{ background: var(--panel); border: 1px solid var(--frame); border-radius: calc(var(--radius) + 2px); padding: .9rem 1rem; }}
+
+@media (max-width: 900px) {{
+  .split-board {{ grid-template-columns: 1fr; }}
+  .split-arch {{ border-right: none; border-bottom: 1px solid var(--frame); }}
+  .topbar {{ flex-direction: column; align-items: flex-start; }}
+  .top-stats {{ text-align: left; }}
+}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Bindify Overview</h1>
-  <nav class="breadcrumb" id="breadcrumb"></nav>
+<div class="shell">
+<header class="topbar">
+  <div>
+    <p class="brand-kicker">00_bindify_monitor</p>
+    <h1 class="brand-title">Overview</h1>
+    <nav class="breadcrumb" id="breadcrumb"></nav>
+  </div>
+  <div class="top-stats">
+    <div>[ modules: <b id="statModules">0</b> ]</div>
+    <div>[ history: <b id="statHistory">0</b> ]</div>
+    <div>[ focus: <b id="focusStat">idle</b> ]</div>
+  </div>
 </header>
 <main id="app"></main>
+</div>
 <script>
 const DATA = {payload};
 
@@ -617,11 +568,9 @@ function renderActiveWork(item, selected) {{
   return card;
 }}
 
-function homeBand(label, content, tone) {{
+function homeBand(label, content) {{
   const band = el("div", {{ className: "home-band" }});
-  band.appendChild(el("div", {{
-    className: "layer-label" + (tone ? " " + tone : ""), textContent: label,
-  }}));
+  band.appendChild(el("h2", {{ className: "pane-title", textContent: label }}));
   band.appendChild(content);
   return band;
 }}
@@ -844,7 +793,7 @@ function renderBoard(root, slug, activeName, moduleId) {{
   if (moduleId) board.dataset.module = moduleId;
 
   const left = el("div", {{ className: "split-arch" }});
-  left.appendChild(el("div", {{ className: "layer-label split-label tone-arch", textContent: "Architecture" }}));
+  left.appendChild(el("h2", {{ className: "pane-title", textContent: "Architecture" }}));
   left.appendChild(renderArchitecture({{ nested: true }}));
   board.appendChild(left);
 
@@ -856,14 +805,14 @@ function renderBoard(root, slug, activeName, moduleId) {{
   if (DATA.active_work.length) {{
     const stack = el("div", {{ className: "stack" }});
     for (const item of DATA.active_work) stack.appendChild(renderActiveWork(item, item.name === activeName));
-    right.appendChild(homeBand("Active work", stack, "tone-active"));
+    right.appendChild(homeBand("Active work", stack));
   }}
   const history = el("div", {{ className: "stack" }});
   if (!DATA.timeline.length) {{
     history.appendChild(el("p", {{ className: "muted", textContent: "No history entries yet." }}));
   }}
   for (const item of DATA.timeline) history.appendChild(historyCard(item, item.slug === slug));
-  right.appendChild(homeBand("History", history, "tone-history"));
+  right.appendChild(homeBand("History", history));
   board.appendChild(right);
   root.appendChild(board);
 
@@ -938,6 +887,9 @@ function renderArchitecture(options) {{
     standards.forEach(n => nodes.appendChild(archCard(n)));
     band.appendChild(nodes);
     panel.appendChild(band);
+  }}
+  if (!(arch.nodes || []).length) {{
+    panel.appendChild(el("p", {{ className: "muted", textContent: "No architecture modules recorded yet." }}));
   }}
   panel.appendChild(el("p", {{
     className: "muted arch-hint",
@@ -1086,8 +1038,8 @@ function fillRelatedRail(board, items) {{
     const btn = el("button", {{
       className: "rail-item " + item.kind, type: "button",
     }});
-    btn.appendChild(el("span", {{ className: "rail-kind", textContent: item.kindLabel || item.kind }}));
     btn.appendChild(el("span", {{ className: "rail-title", textContent: item.title }}));
+    btn.appendChild(el("span", {{ className: "rail-kind", textContent: item.kindLabel || item.kind }}));
     btn.onclick = event => {{
       event.preventDefault();
       event.stopPropagation();
@@ -1095,6 +1047,23 @@ function fillRelatedRail(board, items) {{
     }};
     list.appendChild(btn);
   }}
+}}
+
+function capitalize(text) {{
+  text = String(text || "");
+  return text ? text[0].toUpperCase() + text.slice(1) : text;
+}}
+
+function setFocusStat(label) {{
+  const node = document.getElementById("focusStat");
+  if (node) node.textContent = label;
+}}
+
+function fillTopStats() {{
+  const modules = document.getElementById("statModules");
+  const history = document.getElementById("statHistory");
+  if (modules) modules.textContent = String(((DATA.architecture || {{}}).nodes || []).length);
+  if (history) history.textContent = String((DATA.timeline || []).length);
 }}
 
 function paintFocus(board) {{
@@ -1133,16 +1102,17 @@ function paintFocus(board) {{
     }});
     const railItems = impacts.map(impact => ({{
       kind: "arch",
-      kindLabel: impact.action,
+      kindLabel: capitalize(impact.action),
       title: archTitle(impact.id),
       href: "#/module/" + impact.id,
     }})).concat(related.map(relatedSlug => ({{
       kind: "history",
-      kindLabel: "history",
+      kindLabel: "History",
       title: timelineTitle(relatedSlug),
       href: "#/history/" + relatedSlug,
     }})));
     fillRelatedRail(board, railItems);
+    setFocusStat("active");
     if (hint) {{
       hint.textContent = "Focus: " + impacts.length + " modules · " + related.length + " related updates";
     }}
@@ -1170,10 +1140,11 @@ function paintFocus(board) {{
     }});
     fillRelatedRail(board, impacts.map(impact => ({{
       kind: "arch",
-      kindLabel: impact.action,
+      kindLabel: capitalize(impact.action),
       title: archTitle(impact.id),
       href: "#/arch/" + impact.id,
     }})));
+    setFocusStat("history");
     if (hint) {{
       hint.textContent = "Focus: " + impacts.length + " modules changed by this update";
     }}
@@ -1198,22 +1169,23 @@ function paintFocus(board) {{
     const railItems = [
       {{
         kind: "open-full",
-        kindLabel: "open",
+        kindLabel: "Open detail",
         title: "Open " + archTitle(moduleId),
         href: "#/arch/" + moduleId,
       }},
     ].concat(neighbors.map(id => ({{
       kind: "arch",
-      kindLabel: "linked",
+      kindLabel: "Linked",
       title: archTitle(id),
       href: "#/module/" + id,
     }}))).concat(related.map(relatedSlug => ({{
       kind: "history",
-      kindLabel: "history",
+      kindLabel: "History",
       title: timelineTitle(relatedSlug),
       href: "#/history/" + relatedSlug,
     }})));
     fillRelatedRail(board, railItems);
+    setFocusStat("module");
     if (hint) {{
       hint.textContent = "Focus: " + neighbors.length + " linked modules · " + related.length + " history hits";
     }}
@@ -1221,6 +1193,7 @@ function paintFocus(board) {{
   }}
 
   fillRelatedRail(board, []);
+  setFocusStat("idle");
   if (hint) hint.textContent = "Tap a module or update to focus related items.";
 }}
 
@@ -1569,6 +1542,7 @@ function renderNotFound(root) {{
 function route() {{
   const app = document.getElementById("app");
   app.innerHTML = "";
+  setFocusStat("idle");
   const {{ parts }} = parseRoute();
   if (!parts.length) {{ renderBoard(app, ""); return; }}
   if (parts[0] === "history" && parts[1]) {{ renderBoard(app, decodeURIComponent(parts[1])); return; }}
@@ -1588,6 +1562,7 @@ function route() {{
 }}
 
 window.addEventListener("hashchange", route);
+fillTopStats();
 route();
 </script>
 </body>
