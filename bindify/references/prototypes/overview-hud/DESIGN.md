@@ -3,9 +3,10 @@
 Review artifact only. Do not wire into `overview.py` until this look is approved.
 
 ## Locked direction
-- **Theme:** neon dashboard on near-black — lime / mint / orange / cyan filled cards, white text on dark surfaces.
+- **Theme:** white/light board for readability; neon lime / mint / orange / cyan only as accents and selected fills.
 - **Selection:** selected history fills lime (dark text); active fills orange; related uses mint tint. No Selected badge.
-- **Related rail:** title-first with colored type chips (lime/mint/orange/cyan).
+- **Related rail:** title-first with colored type chips.
+- **Fonts:** keep IBM Plex Sans (UI) + IBM Plex Mono (labels); do not swap typefaces.
 - **Shape:** rounded cards/panels (`12px` / `8px`), not sharp HUD rectangles.
 - **Selection:** selected item gets 2px amber border + stronger fill + `Selected` pill; related items use a quieter amber tint.
 - **Keep behavior:** focus spotlight + RELATED rail (no arrows); Plan → inline steps → step detail → Open full.
