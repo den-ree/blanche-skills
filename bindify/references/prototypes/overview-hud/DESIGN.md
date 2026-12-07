@@ -3,9 +3,9 @@
 Review artifact only. Do not wire into `overview.py` until this look is approved.
 
 ## Locked direction
-- **Theme:** light board — white/off-white surfaces, dark text, gray labels; warm amber only for selection/accents.
-- **Readability rule:** dark text on light ground; Related rail is title-first with a readable type chip under it.
-- **No Selected badge** — selection is border/fill only.
+- **Theme:** neon dashboard on near-black — lime / mint / orange / cyan filled cards, white text on dark surfaces.
+- **Selection:** selected history fills lime (dark text); active fills orange; related uses mint tint. No Selected badge.
+- **Related rail:** title-first with colored type chips (lime/mint/orange/cyan).
 - **Shape:** rounded cards/panels (`12px` / `8px`), not sharp HUD rectangles.
 - **Selection:** selected item gets 2px amber border + stronger fill + `Selected` pill; related items use a quieter amber tint.
 - **Keep behavior:** focus spotlight + RELATED rail (no arrows); Plan → inline steps → step detail → Open full.
