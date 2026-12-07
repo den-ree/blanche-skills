@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import webbrowser
 from pathlib import Path
 from typing import Any
@@ -384,6 +385,17 @@ button.uml-box:hover {{ border-color: var(--accent); }}
 <main id="app"></main>
 <script>
 const DATA = {payload};
+
+// DATA paths are relative to the tracking root; DATA.root_from_page is that
+// root relative to this page. Resolve against location.href at view time so
+// the committed file carries no machine-specific paths.
+function editorHref(relPath) {{
+  if (!relPath) return "#";
+  let root = DATA.root_from_page || ".";
+  if (!root.endsWith("/")) root += "/";
+  const rel = relPath.split("/").map(encodeURIComponent).join("/");
+  return new URL(rel, new URL(root, location.href)).href;
+}}
 
 function el(tag, attrs, children) {{
   attrs = attrs || {{}};
@@ -1235,7 +1247,7 @@ function renderHistoryEntry(root, slug) {{
   left.appendChild(links);
   hdr.appendChild(left);
   hdr.appendChild(el("a", {{
-    className: "open-editor", href: "file://" + entry.path, textContent: "Open in editor",
+    className: "open-editor", href: editorHref(entry.path), textContent: "Open in editor",
   }}));
   sec.appendChild(hdr);
 
@@ -1527,7 +1539,7 @@ function renderFile(root, fileKey) {{
       setBreadcrumb([{{ label: "Timeline", href: "#/" }}, {{ label: refObj.label }}]);
       root.appendChild(el("section", {{}}, [
         el("p", {{ textContent: refObj.label }}),
-        el("a", {{ href: "file://" + refObj.path, textContent: "Open in editor" }}),
+        el("a", {{ href: editorHref(refObj.path), textContent: "Open in editor" }}),
       ]));
       return;
     }}
@@ -1542,7 +1554,7 @@ function renderFile(root, fileKey) {{
     sec.appendChild(el("h3", {{ textContent: s.heading }}));
     sec.appendChild(bullets(s.bullets));
   }}
-  sec.appendChild(el("a", {{ href: "file://" + view.path, textContent: "Open in editor", className: "open-editor" }}));
+  sec.appendChild(el("a", {{ href: editorHref(view.path), textContent: "Open in editor", className: "open-editor" }}));
   root.appendChild(sec);
 }}
 
@@ -1604,6 +1616,11 @@ def main() -> None:
     output = args.output or bindify_root / "overview.html"
 
     data = scan_bindify(bindify_root)
+    # The page resolves DATA paths against its own URL; tell it where the
+    # tracking root sits relative to it ("." for the default output path).
+    data["root_from_page"] = os.path.relpath(
+        bindify_root, output.resolve().parent
+    ).replace(os.sep, "/")
     output.write_text(render_html(data), encoding="utf-8")
     print(f"Wrote {output}")
     print(f"  History entries: {len(data['timeline'])}")

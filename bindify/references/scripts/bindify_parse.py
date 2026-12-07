@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -190,6 +191,17 @@ def normalize_arch_id(path: Path, bindify_root: Path) -> str:
 
 def rel_to_bindify(path: Path, bindify_root: Path) -> str:
     return path.relative_to(bindify_root).as_posix()
+
+
+def portable_path(raw: str, bindify_root: Path) -> str:
+    """Absolute path -> POSIX path relative to the tracking root.
+
+    Parsing keeps absolute paths internally; the scan result only carries
+    relative ones so the generated page is the same from any checkout.
+    """
+    if not raw or not Path(raw).is_absolute():
+        return raw
+    return os.path.relpath(raw, bindify_root).replace(os.sep, "/")
 
 
 def resolve_path(bindify_root: Path, raw: str, source: Path | None = None) -> Path | None:
@@ -1067,13 +1079,24 @@ def scan_bindify(bindify_root: Path) -> dict[str, Any]:
             key = rel_to_bindify(Path(ref_obj.path), bindify_root).replace("/", "--")
             file_views[key] = file_view(Path(ref_obj.path), bindify_root, index)
 
+    # Everything below goes into the committed overview.html: no absolute paths.
+    refs_out = {}
+    for rid, r in index.refs.items():
+        data = asdict(r)
+        if not r.external:
+            data["path"] = portable_path(r.path, bindify_root)
+        refs_out[rid] = data
+    for entry in history_entries.values():
+        entry["path"] = portable_path(entry.get("path", ""), bindify_root)
+    for view in file_views.values():
+        view["path"] = portable_path(view.get("path", ""), bindify_root)
+
     return {
-        "bindify_root": str(bindify_root),
         "intent": intent,
         "timeline": timeline,
         "history_entries": history_entries,
         "active_work": active_work,
-        "refs": {rid: asdict(r) for rid, r in index.refs.items()},
+        "refs": refs_out,
         "views": {
             "plans": plan_views,
             "steps": step_views,
