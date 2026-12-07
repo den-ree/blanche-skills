@@ -41,6 +41,8 @@ Build the history dashboard from the tracking vault. Architecture stays on the l
 
 - `<tracking-root>/overview.html` — static dashboard. Markdown under `history/`, `architecture/`, and plan docs stays the source of truth.
 
+The page embeds no absolute paths. Paths in its data are relative to the tracking root, and "Open in editor" links resolve at view time against the page's own location. Regenerating from another checkout, worktree or machine gives the same bytes, so a diff in `overview.html` always means the tracking content changed. If you pass `--output`, the page stores where the tracking root sits relative to it. Moving the file afterwards breaks its links, so regenerate it instead.
+
 The page reads a history card's `touches` / `modified` / `created` properties as focus targets on architecture. Active work focus comes from the current plan's step Architecture sections. Those sections must use `` `created` `` / `` `modified` `` / `` `touches` `` plus a wikilink, or focus mode has nothing to highlight. Expanded history/active cards open Plan steps inline; each step can expand for a short detail with an optional full step page.
 
 ---
