@@ -43,7 +43,14 @@ Build the history dashboard from the tracking vault. Architecture stays on the l
 
 The page embeds no absolute paths. Paths in its data are relative to the tracking root, and "Open in editor" links resolve at view time against the page's own location. Regenerating from another checkout, worktree or machine gives the same bytes, so a diff in `overview.html` always means the tracking content changed. If you pass `--output`, the page stores where the tracking root sits relative to it. Moving the file afterwards breaks its links, so regenerate it instead.
 
-The page reads a history card's `touches` / `modified` / `created` properties as focus targets on architecture. Active work focus comes from the current plan's step Architecture sections. Those sections must use `` `created` `` / `` `modified` `` / `` `touches` `` plus a wikilink, or focus mode has nothing to highlight. Expanded history/active cards open Plan steps inline; each step can expand for a short detail with an optional full step page.
+The page reads a history card's `touches` / `modified` / `created` properties as focus targets on architecture. When all three are empty (cards written before the architecture graph existed), it uses the links from its plan's step Architecture sections instead. Active work focus comes from the current plan's step Architecture sections. Those sections must use `` `created` `` / `` `modified` `` / `` `touches` `` plus a wikilink, or focus mode has nothing to highlight.
+
+What the script reads:
+
+- Plans: every coordinator table under `development/*/*/coordinator.md`, plus plan folders no coordinator lists (for example `development/fixes/<area>/plans/<plan>/`). A coordinator row whose folder sits elsewhere under `development/` is found by name.
+- Plan steps: `### Step-001: Title` or `### Task 1: Title` in `plan.md`. Steps logged in `updates.md` but missing from `plan.md` still appear.
+- Step updates: `## [timestamp] Step-001: Title` with `### Summary` style subsections, or `## Step-001 — Title (date)` / `## Task 1 — Title (date)` with inline `**Summary:**` style fields. Later entries for the same step add to the first one.
+- Intent line: `project/profile.md` `## Intent`, else its `## Overview`, else the Intent of the only feature coordinator. Expanded history/active cards open Plan steps inline; each step can expand for a short detail with an optional full step page.
 
 ---
 

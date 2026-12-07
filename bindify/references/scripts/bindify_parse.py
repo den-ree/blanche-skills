@@ -11,9 +11,15 @@ from typing import Any
 WIKI_LINK_RE = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 MD_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 FRONTMATTER_RE = re.compile(r"^\*\*([^:]+):\*\*\s*(.+)$", re.MULTILINE)
-STEP_HEADING_RE = re.compile(r"^### Step-(\d+):\s*(.+)$", re.MULTILINE)
+# Plan step headings: "### Step-001: Title" or "### Task 1: Title".
+STEP_HEADING_RE = re.compile(r"^### (?:Step-|Task )(\d+):\s*(.+)$", re.MULTILINE)
 UPDATE_ENTRY_RE = re.compile(
     r"^## \[([^\]]+)\] Step-(\d+):\s*(.+)$", re.MULTILINE
+)
+# Update headings written without a timestamp prefix:
+# "## Step-001 — Title (2026-12-04)" or "## Task 2 — Title (2026-12-04)".
+UPDATE_ENTRY_ALT_RE = re.compile(
+    r"^## (?:Step-|Task )(\d+)\s*[—–-]\s*(.+?)(?:\s*\((\d{4}-\d{2}-\d{2})\))?\s*$", re.MULTILINE
 )
 UPDATE_MERGE_RE = re.compile(
     r"^## \[([^\]]+)\] (.+)$", re.MULTILINE
@@ -85,6 +91,25 @@ def extract_subsection(text: str, heading: str) -> str:
     pattern = rf"^### {re.escape(heading)}\s*\n(.*?)(?=^### |\Z)"
     match = re.search(pattern, text, re.MULTILINE | re.DOTALL)
     return match.group(1).strip() if match else ""
+
+
+def extract_field(text: str, *names: str) -> str:
+    """A `### Name` subsection, or an inline `**Name:** value` field."""
+    for name in names:
+        found = extract_subsection(text, name)
+        if found:
+            return found
+    for name in names:
+        pattern = rf"^\*\*{re.escape(name)}:\*\*[ \t]*(.*?)(?=^\*\*[^*\n]+:\*\*|^## |\Z)"
+        match = re.search(pattern, text, re.MULTILINE | re.DOTALL | re.IGNORECASE)
+        if match:
+            return match.group(1).strip()
+    return ""
+
+
+def step_id(raw: str) -> str:
+    """Normalise a step number to the three-digit form plans use ("2" -> "002")."""
+    return raw.zfill(3) if raw.isdigit() else raw
 
 
 def wiki_links(text: str) -> list[tuple[str, str]]:
@@ -431,45 +456,73 @@ def parse_impact_flows(impact: str) -> list[dict[str, str]]:
     return flows
 
 
+def update_blocks(text: str) -> list[tuple[str, str, str, str]]:
+    """(step id, title, timestamp, block) for each step entry in an updates log."""
+    heads: list[tuple[int, int, str, str, str]] = []
+    for m in UPDATE_ENTRY_RE.finditer(text):
+        heads.append((m.start(), m.end(), step_id(m.group(2)), m.group(3).strip(), m.group(1)))
+    for m in UPDATE_ENTRY_ALT_RE.finditer(text):
+        heads.append((m.start(), m.end(), step_id(m.group(1)), m.group(2).strip(), m.group(3) or ""))
+    heads.sort()
+    # Any level-2 heading ends a block, so "## Related" or "## Review fixes"
+    # do not leak into the step above them.
+    bounds = [m.start() for m in re.finditer(r"^## ", text, re.MULTILINE)] + [len(text)]
+    blocks = []
+    for start, _, sid, title, stamp in heads:
+        end = next(b for b in bounds if b > start)
+        blocks.append((sid, title, stamp, text[start:end]))
+    return blocks
+
+
 def parse_updates_full(updates_path: Path, plan_name: str, index: RefIndex) -> list[StepUpdate]:
     if not updates_path.exists():
         return []
     text = read_text(updates_path)
     entries: list[StepUpdate] = []
-    for match in UPDATE_ENTRY_RE.finditer(text):
-        start = match.start()
-        next_match = UPDATE_ENTRY_RE.search(text, match.end())
-        end = next_match.start() if next_match else len(text)
-        block = text[start:end]
-        step_id = match.group(2)
-        title = match.group(3).strip()
-        summary = extract_subsection(block, "Summary")
+    by_id: dict[str, StepUpdate] = {}
+    for sid, title, stamp, block in update_blocks(text):
+        summary = extract_field(block, "Summary")
         summary_items = [
             rich_segments(line.strip()[2:].strip() if line.strip().startswith(("- ", "* ")) else line.strip(), updates_path, index)
             for line in (summary or "").splitlines()
             if line.strip()
         ]
-        file_changes = bullet_lines(extract_subsection(block, "File Changes"))
-        impact = extract_subsection(block, "Impact & Connections")
+        file_changes = bullet_lines(extract_field(block, "File Changes", "Files changed"))
+        if not file_changes:
+            inline = extract_field(block, "File Changes", "Files changed")
+            file_changes = [inline] if inline else []
+        impact = extract_field(block, "Impact & Connections")
         impact_line = " ".join(line.strip("- ").strip() for line in impact.splitlines() if line.strip())
-        arch_section = extract_subsection(block, "Architecture")
+        arch_section = extract_field(block, "Architecture")
         arch_links = parse_architecture_links(arch_section, updates_path, index)
-        index.get_step(plan_name, step_id, title)
-        entries.append(
-            StepUpdate(
-                step_id=step_id,
-                title=title,
-                timestamp=match.group(1),
-                summary=summary_items,
-                impact=rich_segments(impact_line[:700], updates_path, index),
-                file_changes=[rich_segments(line, updates_path, index) for line in file_changes],
-                architecture_ref_ids=[link["ref_id"] for link in arch_links],
-                architecture_links=arch_links,
-                impact_flows=parse_impact_flows(impact),
-                has_impact=bool(impact.strip()),
-                has_architecture=bool(arch_section.strip()),
-            )
+        file_segments = [rich_segments(line, updates_path, index) for line in file_changes]
+        if sid in by_id:
+            # A later entry for the same step (a follow-up or publish note)
+            # extends the first one instead of replacing it.
+            first = by_id[sid]
+            first.summary.extend(summary_items)
+            first.file_changes.extend(file_segments)
+            for link in arch_links:
+                if link not in first.architecture_links:
+                    first.architecture_links.append(link)
+                    first.architecture_ref_ids.append(link["ref_id"])
+            continue
+        index.get_step(plan_name, sid, title)
+        entry = StepUpdate(
+            step_id=sid,
+            title=title,
+            timestamp=stamp,
+            summary=summary_items,
+            impact=rich_segments(impact_line[:700], updates_path, index),
+            file_changes=file_segments,
+            architecture_ref_ids=[link["ref_id"] for link in arch_links],
+            architecture_links=arch_links,
+            impact_flows=parse_impact_flows(impact),
+            has_impact=bool(impact.strip()),
+            has_architecture=bool(arch_section.strip()),
         )
+        by_id[sid] = entry
+        entries.append(entry)
     return entries
 
 
@@ -478,7 +531,7 @@ def parse_plan_steps(plan_path: Path) -> list[dict[str, str]]:
         return []
     text = read_text(plan_path)
     return [
-        {"id": m.group(1), "title": m.group(2).strip()}
+        {"id": step_id(m.group(1)), "title": m.group(2).strip()}
         for m in STEP_HEADING_RE.finditer(text)
     ]
 
@@ -986,6 +1039,98 @@ def file_view(path: Path, bindify_root: Path, index: RefIndex) -> dict[str, Any]
     return {"title": title, "path": str(path), "sections": sections}
 
 
+def collect_plan_rows(bindify_root: Path) -> tuple[list[tuple[PlanRow, Path]], list[str]]:
+    """Every plan under development/, with the file its row came from.
+
+    Coordinator tables come first (any category, not only features/). A row
+    whose folder is not next to its coordinator is looked up elsewhere under
+    development/ (a fix listed in its feature's coordinator). Plan folders no
+    coordinator lists, such as development/fixes/*/plans/*, are added too.
+    """
+    development = bindify_root / "development"
+    rows: list[tuple[PlanRow, Path]] = []
+    intents: list[str] = []
+    seen: set[Path] = set()
+    if not development.exists():
+        return rows, intents
+    plan_dirs = sorted(p for p in development.glob("*/*/plans/*") if p.is_dir())
+    for coordinator in sorted(development.glob("*/*/coordinator.md")):
+        intent, plans = parse_coordinator_plans(coordinator)
+        if intent:
+            intents.append(intent)
+        for row in plans:
+            plan_dir = Path(row.path)
+            if not plan_dir.is_dir():
+                plan_dir = next((p for p in plan_dirs if p.name == row.name), plan_dir)
+            row.path = str(plan_dir)
+            if plan_dir in seen:
+                continue
+            seen.add(plan_dir)
+            rows.append((row, coordinator))
+    for plan_dir in plan_dirs:
+        if plan_dir in seen:
+            continue
+        seen.add(plan_dir)
+        _, status = detect_phase(plan_dir)
+        rows.append((PlanRow(name=plan_dir.name, status=status, notes="", path=str(plan_dir)), plan_dir))
+    return rows, intents
+
+
+def project_intent(bindify_root: Path, coordinator_intents: list[str]) -> str:
+    """The project's one-line intent for the page header.
+
+    project/profile.md's Intent, else its Overview, else the Intent of the
+    only feature coordinator. Several features' intents are not merged.
+    """
+    profile = bindify_root / "project" / "profile.md"
+    if profile.exists():
+        text = read_text(profile)
+        for heading in ("Intent", "Overview"):
+            for line in extract_section(text, heading).splitlines():
+                line = line.strip()
+                if line and not line.startswith(("#", "-", "|", "---")):
+                    return plain_text(line)
+    return plain_text(coordinator_intents[0]) if len(coordinator_intents) == 1 else ""
+
+
+def plain_text(line: str) -> str:
+    """Drop inline markdown (code ticks, bold, wiki links) for a plain-text line."""
+    line = WIKI_LINK_RE.sub(lambda m: m.group(2) or Path(m.group(1)).name, line)
+    return line.replace("`", "").replace("**", "")
+
+
+def fill_history_impacts_from_steps(
+    history_entries: dict[str, dict], step_views: dict[str, dict], index: "RefIndex"
+) -> None:
+    """History entries with no touches/modified/created take their plan's step links.
+
+    Entries written before the architecture graph existed list no impacts, while
+    their plan's updates log does. Use the strongest action per module.
+    """
+    rank = {"modified": 3, "created": 2, "touches": 1}
+    for entry in history_entries.values():
+        if entry.get("arch_impacts"):
+            continue
+        plan_ref = index.refs.get(entry.get("plan_ref_id", ""))
+        if not plan_ref or not plan_ref.path:
+            continue
+        prefix = plan_name_from_path(Path(plan_ref.path)) + "/"
+        best: dict[str, dict[str, str]] = {}
+        for key in sorted(step_views):
+            if not key.startswith(prefix):
+                continue
+            for link in step_views[key].get("architecture_links") or []:
+                action = link.get("action", "")
+                if action not in rank:
+                    continue
+                prev = best.get(link["ref_id"])
+                if not prev or rank[action] > rank[prev["action"]]:
+                    best[link["ref_id"]] = {"action": action, "ref_id": link["ref_id"], "note": ""}
+        entry["arch_impacts"] = list(best.values())
+        if best:
+            entry["arch_impacts_source"] = "plan steps"
+
+
 def scan_bindify(bindify_root: Path) -> dict[str, Any]:
     bindify_root = bindify_root.resolve()
     index = RefIndex(bindify_root)
@@ -1007,56 +1152,60 @@ def scan_bindify(bindify_root: Path) -> dict[str, Any]:
             if plan_ref and plan_ref.path:
                 covered_plans.add(plan_name_from_path(Path(plan_ref.path)))
 
-    coordinator_path = bindify_root / "development" / "features" / "learning-core" / "coordinator.md"
-    intent, all_plans = parse_coordinator_plans(coordinator_path) if coordinator_path.exists() else ("", [])
-
     active_work: list[dict[str, Any]] = []
     plan_views: dict[str, dict] = {}
     step_views: dict[str, dict] = {}
 
-    features_dir = bindify_root / "development" / "features"
-    if features_dir.exists():
-        for coordinator in sorted(features_dir.glob("*/coordinator.md")):
-            _, plans = parse_coordinator_plans(coordinator)
-            for plan_row in plans:
-                plan_dir = Path(plan_row.path)
-                plan_name = plan_row.name
-                phase, phase_status = detect_phase(plan_dir)
-                planned = parse_plan_steps(plan_dir / "plan.md")
-                logged = parse_updates_full(plan_dir / "updates.md", plan_name, index)
-                logged_ids = {s.step_id for s in logged}
+    plan_rows, coordinator_intents = collect_plan_rows(bindify_root)
+    intent = project_intent(bindify_root, coordinator_intents)
 
-                if plan_name not in covered_plans:
-                    plan_ref = index.get_by_path(
-                        f"development/features/{coordinator.parent.name}/plans/{plan_name}/brief.md"
-                    ) or index.refs.get(f"plan-artifact/{plan_name}/brief")
-                    active_work.append({
-                        "name": plan_name,
-                        "status": plan_row.status,
-                        "phase": phase,
-                        "notes": rich_segments(plan_row.notes[:240], coordinator, index),
-                        "plan_ref_id": plan_ref.id if plan_ref else f"plan-artifact/{plan_name}/brief",
-                    })
+    for plan_row, source in plan_rows:
+        plan_dir = Path(plan_row.path)
+        plan_name = plan_row.name
+        phase, phase_status = detect_phase(plan_dir)
+        planned = parse_plan_steps(plan_dir / "plan.md")
+        logged = parse_updates_full(plan_dir / "updates.md", plan_name, index)
+        logged_ids = {s.step_id for s in logged}
+        # Steps logged in updates but missing from plan.md still get a row.
+        planned_ids = {s["id"] for s in planned}
+        planned += [
+            {"id": s.step_id, "title": s.title} for s in logged if s.step_id not in planned_ids
+        ]
+        planned.sort(key=lambda s: (len(s["id"]), s["id"]))
 
-                plan_views[plan_name] = {
-                    "name": plan_name,
-                    "phase": phase,
-                    "status": phase_status or plan_row.status,
-                    "verify_status": parse_frontmatter(read_text(plan_dir / "verify.md")).get("Status", "")
-                    if (plan_dir / "verify.md").exists() else "",
-                    "steps": [
-                        {
-                            "id": s["id"],
-                            "title": s["title"],
-                            "logged": s["id"] in logged_ids,
-                            "step_ref_id": f"step/{plan_name}/{s['id']}",
-                        }
-                        for s in planned
-                    ],
+        if plan_name not in covered_plans:
+            plan_ref = index.get_by_path(
+                rel_to_bindify(plan_dir / "brief.md", bindify_root)
+            ) or index.refs.get(f"plan-artifact/{plan_name}/brief")
+            active_work.append({
+                "name": plan_name,
+                "status": plan_row.status or phase_status,
+                "phase": phase,
+                "notes": rich_segments(plan_row.notes[:240], source, index),
+                "plan_ref_id": plan_ref.id if plan_ref else f"plan-artifact/{plan_name}/brief",
+            })
+
+        plan_views[plan_name] = {
+            "name": plan_name,
+            "phase": phase,
+            "status": phase_status or plan_row.status,
+            "verify_status": parse_frontmatter(read_text(plan_dir / "verify.md")).get("Status", "")
+            if (plan_dir / "verify.md").exists() else "",
+            "steps": [
+                {
+                    "id": s["id"],
+                    "title": s["title"],
+                    "logged": s["id"] in logged_ids,
+                    "step_ref_id": f"step/{plan_name}/{s['id']}",
                 }
-                for step in logged:
-                    key = f"{plan_name}/{step.step_id}"
-                    step_views[key] = asdict(step)
+                for s in planned
+            ],
+        }
+        for step in logged:
+            key = f"{plan_name}/{step.step_id}"
+            step_views[key] = asdict(step)
+
+    fill_history_impacts_from_steps(history_entries, step_views, index)
 
     arch_nodes, arch_edges, arch_layers = parse_architecture(bindify_root, index)
 
