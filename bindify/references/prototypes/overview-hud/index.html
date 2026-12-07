@@ -8,24 +8,24 @@
   @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap");
 
   :root {
-    --bg: #000000;
-    --panel: #0b0b0b;
-    --surface: #141414;
-    --surface-2: #1a1a1a;
-    --frame: #3a3a3a;
-    --frame-strong: #5a5a5a;
-    --text: #f2f2f2;
-    --text-bright: #ffffff;
-    --muted: #9a9a9a;
-    --muted-2: #6e6e6e;
-    --accent: #f0a020;
-    --accent-2: #e4572e;
-    --accent-soft: rgba(240,160,32,.22);
-    --accent-strong: rgba(240,160,32,.38);
-    --fill: #f0a020;
-    --on-fill: #0a0a0a;
-    --ok: #3ddc84;
-    --danger: #e4572e;
+    --bg: #f4f5f7;
+    --panel: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f7f8fa;
+    --frame: #d8dee6;
+    --frame-strong: #b7c0cc;
+    --text: #2a3140;
+    --text-bright: #12161f;
+    --muted: #5c6675;
+    --muted-2: #7a8494;
+    --accent: #c97812;
+    --accent-2: #d94820;
+    --accent-soft: #fff4e4;
+    --accent-strong: #ffe7c2;
+    --fill: #c97812;
+    --on-fill: #ffffff;
+    --ok: #1f7a45;
+    --danger: #c2410c;
     --radius: 12px;
     --radius-sm: 8px;
     --radius-xs: 6px;
@@ -39,8 +39,8 @@
     font-family: var(--font-ui);
     line-height: 1.45;
     background-image:
-      linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      linear-gradient(rgba(18,22,31,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(18,22,31,.035) 1px, transparent 1px);
     background-size: 24px 24px;
   }
 
@@ -109,7 +109,7 @@
     border-radius: calc(var(--radius) + 2px);
     overflow: hidden;
   }
-  .board.is-focus { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(240,160,32,.35); }
+  .board.is-focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201,120,18,.18); }
 
   .pane { padding: .85rem .9rem 1rem; min-width: 0; }
   .pane-arch { border-right: 1px solid var(--frame); }
@@ -123,7 +123,7 @@
     color: var(--text-bright);
   }
 
-  .layer { margin-top: .75rem; padding-top: .65rem; border-top: 1px solid #222; }
+  .layer { margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--frame); }
   .layer:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
   .layer-label {
     font-family: var(--font-mono);
@@ -170,41 +170,28 @@
   .arch-card.system { min-width: 180px; border-color: var(--frame-strong); }
   .arch-card.hit,
   .arch-card.link {
-    border-color: rgba(240,160,32,.55);
-    background: rgba(240,160,32,.12);
+    border-color: #e2b36a;
+    background: var(--accent-soft);
   }
   .arch-card.selected,
   .arch-card.hot {
-    border-color: var(--accent);
-    border-width: 2px;
+    border: 2px solid var(--accent);
     background: var(--accent-strong);
-    box-shadow: 0 0 0 3px rgba(240,160,32,.22);
+    box-shadow: 0 0 0 3px rgba(201,120,18,.2);
   }
-  .arch-card.dim, .history-card.dim, .active-card.dim { opacity: .28; filter: saturate(.7); }
+  .arch-card.dim, .history-card.dim, .active-card.dim { opacity: .4; }
   .impact-tag {
     display: inline-block;
     margin-top: .28rem;
     font-family: var(--font-mono);
-    font-size: .55rem;
-    letter-spacing: .08em;
+    font-size: .58rem;
+    letter-spacing: .06em;
     text-transform: uppercase;
-    color: var(--on-fill);
-    background: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid #e8c48a;
     border-radius: 999px;
     padding: .12rem .4rem;
-  }
-  .sel-pill {
-    display: inline-block;
-    margin-left: .35rem;
-    font-family: var(--font-mono);
-    font-size: .55rem;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--on-fill);
-    background: var(--accent);
-    border-radius: 999px;
-    padding: .12rem .4rem;
-    vertical-align: middle;
   }
 
   .hint {
@@ -217,47 +204,67 @@
 
   .rail {
     display: none;
-    margin: 0 0 .75rem;
-    padding: .5rem .55rem;
+    margin: 0 0 .85rem;
+    padding: .65rem .7rem .7rem;
     border: 1px solid var(--frame);
-    background: var(--surface);
-    border-radius: var(--radius-sm);
+    background: #fbfcfd;
+    border-radius: var(--radius);
   }
   .rail.visible { display: block; }
   .rail-label {
-    margin: 0 0 .4rem;
+    margin: 0 0 .55rem;
     font-family: var(--font-mono);
-    font-size: .58rem;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--muted-2);
-  }
-  .rail-list { display: flex; flex-direction: column; gap: .28rem; }
-  .rail-item {
-    appearance: none;
-    width: 100%;
-    display: grid;
-    grid-template-columns: 72px 1fr;
-    gap: .45rem;
-    align-items: baseline;
-    text-align: left;
-    cursor: pointer;
-    padding: .32rem .4rem;
-    border: 1px solid var(--frame);
-    background: var(--surface-2);
-    color: var(--text);
-    font: inherit;
-    border-radius: var(--radius-xs);
-  }
-  .rail-item:hover { border-color: var(--accent); background: var(--accent-soft); }
-  .rail-kind {
-    font-family: var(--font-mono);
-    font-size: .55rem;
-    letter-spacing: .08em;
+    font-size: .68rem;
+    letter-spacing: .1em;
     text-transform: uppercase;
     color: var(--muted);
   }
-  .rail-title { font-size: .82rem; color: var(--text-bright); }
+  .rail-list { display: flex; flex-direction: column; gap: .4rem; }
+  .rail-item {
+    appearance: none;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .28rem;
+    text-align: left;
+    cursor: pointer;
+    padding: .55rem .65rem;
+    border: 1px solid var(--frame);
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    border-radius: var(--radius-sm);
+  }
+  .rail-item:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .rail-title {
+    font-size: .92rem;
+    font-weight: 650;
+    color: var(--text-bright);
+    line-height: 1.3;
+  }
+  .rail-kind {
+    display: inline-block;
+    font-family: var(--font-ui);
+    font-size: .75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--frame);
+    border-radius: 999px;
+    padding: .1rem .45rem;
+  }
+  .rail-item.kind-history .rail-kind { color: #1f7a45; border-color: #b7dfc6; background: #eefaf2; }
+  .rail-item.kind-module .rail-kind,
+  .rail-item.kind-modified .rail-kind,
+  .rail-item.kind-created .rail-kind,
+  .rail-item.kind-touches .rail-kind { color: #9a5b0c; border-color: #e8c48a; background: #fff6e8; }
+  .rail-item.kind-open .rail-kind { color: #1d4e7a; border-color: #b7cce0; background: #eef4fa; }
 
   .band { margin-top: .85rem; }
   .band:first-of-type { margin-top: 0; }
@@ -273,13 +280,13 @@
   }
   .history-card:hover, .active-card:hover { border-color: var(--frame-strong); background: var(--surface-2); }
   .history-card.linked {
-    border-color: rgba(240,160,32,.5);
-    background: rgba(240,160,32,.1);
+    border-color: #e2b36a;
+    background: var(--accent-soft);
   }
   .history-card.selected, .active-card.selected {
     border: 2px solid var(--accent);
     background: var(--accent-strong);
-    box-shadow: 0 0 0 3px rgba(240,160,32,.22);
+    box-shadow: 0 0 0 3px rgba(201,120,18,.18);
     padding: calc(.7rem - 1px) calc(.75rem - 1px) calc(.6rem - 1px);
   }
   .card-meta {
@@ -306,8 +313,8 @@
     color: var(--text);
     border-radius: 999px;
   }
-  .badge.merged { color: var(--ok); border-color: rgba(61,220,132,.45); }
-  .badge.progress { color: var(--danger); border-color: rgba(255,90,54,.45); }
+  .badge.merged { color: var(--ok); border-color: #b7dfc6; background: #eefaf2; }
+  .badge.progress { color: var(--danger); border-color: #f0c2a8; background: #fff1ea; }
 
   .history-card h3, .active-title {
     margin: 0;
@@ -336,7 +343,7 @@
     text-decoration: none;
     border-radius: 999px;
   }
-  .chip:hover, .plan-toggle:hover { border-color: var(--frame-strong); background: #222; }
+  .chip:hover, .plan-toggle:hover { border-color: var(--frame-strong); background: #eef1f5; }
   .plan-toggle.open {
     background: var(--fill);
     color: var(--on-fill);
@@ -347,7 +354,7 @@
     margin-top: .5rem;
     border: 1px solid var(--frame);
     padding: .4rem;
-    background: #0f0f0f;
+    background: #f7f8fa;
     border-radius: var(--radius-sm);
   }
   .plan-step {
@@ -368,7 +375,7 @@
   .plan-step.open {
     border: 2px solid var(--accent);
     background: var(--accent-strong);
-    box-shadow: 0 0 0 2px rgba(240,160,32,.18);
+    box-shadow: 0 0 0 2px rgba(201,120,18,.16);
   }
   .plan-step-head {
     display: flex;
@@ -452,7 +459,7 @@
     </header>
 
     <p class="prototype-note">
-      <strong>PROTOTYPE</strong> — sample data only. Hierarchy check: names are large; type labels like <code>module</code> stay tiny.
+      <strong>PROTOTYPE</strong> — sample data only. Light theme for readability. Names stay large; type labels like <code>module</code> stay tiny.
       Tap architecture or history to focus. Tap Plan to expand steps.
     </p>
 
@@ -648,10 +655,8 @@
           className: "arch-card" + (node.kind === "system" ? " system" : ""),
           type: "button",
         });
-        const name = el("span", { className: "name", textContent: node.name });
         const focused = focus?.type === "module" && focus.id === node.id;
-        if (focused) name.appendChild(el("span", { className: "sel-pill", textContent: "Selected" }));
-        card.appendChild(name);
+        card.appendChild(el("span", { className: "name", textContent: node.name }));
         card.appendChild(el("span", { className: "kind", textContent: node.kind }));
         if (tags[node.id]) card.appendChild(el("span", { className: "impact-tag", textContent: tags[node.id] }));
 
@@ -687,6 +692,7 @@
           const arch = archById(impact.id);
           items.push({
             kind: impact.action,
+            kindLabel: impact.action[0].toUpperCase() + impact.action.slice(1),
             title: arch ? arch.name : impact.id,
             onClick: () => setFocus({ type: "module", id: impact.id }),
           });
@@ -695,6 +701,7 @@
           relatedHistory(item.impacts).forEach(h => {
             items.push({
               kind: "history",
+              kindLabel: "History",
               title: h.title,
               onClick: () => setFocus({ type: "history", id: h.id }),
             });
@@ -703,12 +710,14 @@
       } else if (focus.type === "module") {
         items.push({
           kind: "open",
-          title: "Open " + (archById(focus.id)?.name || focus.id),
+          kindLabel: "Open detail",
+          title: archById(focus.id)?.name || focus.id,
           onClick: () => toast("Would open module detail"),
         });
         DATA.history.filter(h => h.impacts.some(i => i.id === focus.id)).forEach(h => {
           items.push({
             kind: "history",
+            kindLabel: "History",
             title: h.title,
             onClick: () => setFocus({ type: "history", id: h.id }),
           });
@@ -716,13 +725,18 @@
       }
 
       if (!items.length) {
-        list.appendChild(el("div", { className: "meta", textContent: "No related items" }));
+        list.appendChild(el("div", { className: "body-copy", textContent: "Nothing related yet." }));
         return;
       }
       items.forEach(item => {
-        const btn = el("button", { className: "rail-item", type: "button", onclick: item.onClick });
-        btn.appendChild(el("span", { className: "rail-kind", textContent: item.kind }));
+        const kindClass = "kind-" + String(item.kind || "item").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        const btn = el("button", {
+          className: "rail-item " + kindClass,
+          type: "button",
+          onclick: item.onClick,
+        });
         btn.appendChild(el("span", { className: "rail-title", textContent: item.title }));
+        btn.appendChild(el("span", { className: "rail-kind", textContent: item.kindLabel || item.kind }));
         list.appendChild(btn);
       });
     }
@@ -798,9 +812,7 @@
         const meta = el("div", { className: "card-meta" });
         meta.appendChild(el("span", { className: "badge progress", textContent: item.status }));
         card.appendChild(meta);
-        const title = el("div", { className: "active-title", textContent: item.title });
-        if (selected) title.appendChild(el("span", { className: "sel-pill", textContent: "Selected" }));
-        card.appendChild(title);
+        card.appendChild(el("div", { className: "active-title", textContent: item.title }));
         if (selected) {
           card.appendChild(el("p", { className: "body-copy", textContent: item.note }));
           card.appendChild(el("div", { className: "chips" }));
@@ -832,9 +844,7 @@
         meta.appendChild(el("span", { className: "meta", textContent: item.date }));
         meta.appendChild(el("span", { className: "badge merged", textContent: item.status }));
         card.appendChild(meta);
-        const titleRow = el("h3", { textContent: item.title });
-        if (selected) titleRow.appendChild(el("span", { className: "sel-pill", textContent: "Selected" }));
-        card.appendChild(titleRow);
+        card.appendChild(el("h3", { textContent: item.title }));
         if (selected) {
           card.appendChild(el("p", { className: "body-copy", textContent: item.body }));
           const chips = el("div", { className: "chips" });
