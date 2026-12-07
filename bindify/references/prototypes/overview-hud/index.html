@@ -18,11 +18,11 @@
     --text-bright: #12161f;
     --muted: #5c6675;
     --muted-2: #7a8494;
-    --lime: #c0ee62;
-    --lime-border: #86b332;
+    --lime: #ffe566;
+    --lime-border: #d4b20a;
     --orange: #ff5a36;
     --orange-border: #e24a28;
-    --accent-soft: #f3fadb;
+    --accent-soft: #fff8d6;
     --fill: var(--lime);
     --on-fill: #0b0b0f;
     --radius: 12px;
@@ -104,7 +104,7 @@
     border-radius: calc(var(--radius) + 2px);
     overflow: hidden;
   }
-  .board.is-focus { border-color: var(--lime-border); box-shadow: 0 0 0 3px rgba(192,238,98,.35); }
+  .board.is-focus { border-color: var(--lime-border); box-shadow: 0 0 0 3px rgba(255,229,102,.4); }
 
   .pane { padding: .85rem .9rem 1rem; min-width: 0; }
   .pane-arch { border-right: 1px solid var(--frame); }
@@ -173,7 +173,7 @@
     border: 2px solid var(--lime-border);
     background: var(--lime);
     color: var(--on-fill);
-    box-shadow: 0 0 0 3px rgba(192,238,98,.35);
+    box-shadow: 0 0 0 3px rgba(255,229,102,.4);
   }
   .arch-card.selected .name,
   .arch-card.hot .name { color: var(--on-fill); }
@@ -287,7 +287,7 @@
     border: 2px solid var(--lime-border);
     background: var(--lime);
     color: var(--on-fill);
-    box-shadow: 0 0 0 3px rgba(192,238,98,.35);
+    box-shadow: 0 0 0 3px rgba(255,229,102,.4);
     padding: calc(.7rem - 1px) calc(.75rem - 1px) calc(.6rem - 1px);
   }
   .active-card.selected {
@@ -322,7 +322,7 @@
     background: var(--on-fill);
     color: var(--on-fill);
     background: #fff;
-    color: #3d5c0a;
+    color: #7a6500;
   }
   .active-card.selected .plan-toggle.open {
     background: #fff;
@@ -442,7 +442,7 @@
     color: var(--muted);
     white-space: nowrap;
   }
-  .plan-step-meta.done { color: #3d5c0a; }
+  .plan-step-meta.done { color: #7a6500; }
   .plan-step-detail {
     margin-top: .4rem;
     padding-top: .4rem;
@@ -506,7 +506,7 @@
     </header>
 
     <p class="prototype-note">
-      <strong>PROTOTYPE</strong> — sample data only. White board; only two accents — lime for architecture/history selection, orange for active work.
+      <strong>PROTOTYPE</strong> — sample data only. White board; only two accents — yellow for architecture/history selection, orange for active work.
       Tap architecture or history to focus. Tap Plan to expand steps.
     </p>
 

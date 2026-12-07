@@ -5,7 +5,7 @@ Review artifact only. Do not wire into `overview.py` until this look is approved
 ## Locked direction
 - **Theme:** white board for readability.
 - **Exactly two accents:**
-  - Lime `#c0ee62` / border `#86b332` — selected architecture + history + related tint
+  - Yellow `#ffe566` / border `#d4b20a` — selected architecture + history + related tint
   - Orange `#ff5a36` — selected active work only
 - Everything else stays neutral gray/white. No mint/cyan/extra neons.
 - **Selection:** filled color only (no Selected badge).
