@@ -435,6 +435,16 @@ function appendFormatted(parent, text) {{
   if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
 }}
 
+// A paragraph from plain markdown text: `code` spans and **bold**.
+function markdownParagraph(text) {{
+  const p = el("p");
+  String(text || "").split(/`([^`]+)`/).forEach((part, i) => {{
+    if (i % 2) p.appendChild(el("code", {{ textContent: part }}));
+    else if (part) appendFormatted(p, part);
+  }});
+  return p;
+}}
+
 function pathChip(text) {{
   const chip = el("button", {{
     className: "path-chip", type: "button", textContent: text, title: "Copy " + text,
@@ -586,7 +596,7 @@ function historyCard(item, selected) {{
   if (selected) {{
     const entry = DATA.history_entries[item.slug];
     const paragraphs = entry && entry.body && entry.body.length ? entry.body : [];
-    if (paragraphs.length) paragraphs.forEach(text => card.appendChild(el("p", {{ textContent: text }})));
+    if (paragraphs.length) paragraphs.forEach(text => card.appendChild(markdownParagraph(text)));
     else card.appendChild(bullets(item.summaries));
     const chips = el("div", {{ className: "chip-row" }});
     if (entry && entry.plan_ref_id) chips.appendChild(planToggle(entry.plan_ref_id));
@@ -1225,7 +1235,7 @@ function renderHistoryEntry(root, slug) {{
   sec.appendChild(hdr);
 
   if (entry.body && entry.body.length) {{
-    entry.body.forEach(p => sec.appendChild(el("p", {{ textContent: p }})));
+    entry.body.forEach(p => sec.appendChild(markdownParagraph(p)));
   }} else {{
     sec.appendChild(el("h3", {{ textContent: "What changed" }}));
     sec.appendChild(bullets(entry.what_changed));
