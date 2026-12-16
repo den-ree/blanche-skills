@@ -1,0 +1,21 @@
+---
+type: history
+status: in-progress
+date: 2026-03-01
+tags:
+  - history
+  - overview
+pr: ""
+merge: ""
+plan: "[[development/features/demo/plans/modern-plan/brief.md]]"
+updates: "[[development/features/demo/plans/modern-plan/updates.md]]"
+touches:
+  - "[[architecture/modules/auth-service]]"
+modified:
+  - "[[architecture/modules/app-shell]]"
+created: []
+---
+
+# Shell focus connections
+
+Matched dots and recorded relationship notes under the architecture grid.
