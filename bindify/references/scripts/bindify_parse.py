@@ -66,6 +66,7 @@ class StepUpdate:
     architecture_ref_ids: list[str] = field(default_factory=list)
     architecture_links: list = field(default_factory=list)
     impact_flows: list = field(default_factory=list)
+    evidence: list = field(default_factory=list)
     has_impact: bool = False
     has_architecture: bool = False
 
@@ -415,6 +416,14 @@ class RefIndex:
 FLOW_RE = re.compile(r"`([^`]+)`\s*(?:→|->)\s*`([^`]+)`")
 
 
+def split_note(text: str) -> tuple[str, str]:
+    """Split `[[target]] — why` into the link side and an optional note."""
+    if " — " in text:
+        head, note = text.split(" — ", 1)
+        return head.strip(), note.strip()
+    return text.strip(), ""
+
+
 def parse_architecture_links(section_text: str, source: Path, index: RefIndex) -> list[dict[str, str]]:
     links: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
@@ -426,12 +435,7 @@ def parse_architecture_links(section_text: str, source: Path, index: RefIndex) -
         if not action_match:
             continue
         action = action_match.group(1)
-        rest = action_match.group(2)
-        note = ""
-        if " — " in rest:
-            wiki_part, note = rest.split(" — ", 1)
-        else:
-            wiki_part = rest
+        wiki_part, note = split_note(action_match.group(2))
         for target, _ in wiki_links(wiki_part):
             ref = index.get_arch(target, source)
             if not ref:
@@ -440,8 +444,73 @@ def parse_architecture_links(section_text: str, source: Path, index: RefIndex) -
             if key in seen:
                 continue
             seen.add(key)
-            links.append({"action": action, "ref_id": ref.id, "note": note.strip()})
+            links.append({"action": action, "ref_id": ref.id, "note": note})
     return links
+
+
+def parse_step_evidence(section: str, source: Path, index: RefIndex) -> list[dict[str, str]]:
+    """Recorded outcomes from an updates Evidence block (not plan Done Criteria)."""
+    items: list[dict[str, str]] = []
+    for line in bullet_lines(section):
+        step_m = re.match(
+            r"Step updates:\s*`([^`#]+)(?:#([^`]+))?`\s*—\s*(.+)", line
+        )
+        if step_m:
+            items.append({
+                "kind": "step-updates",
+                "path": step_m.group(1).strip(),
+                "anchor": (step_m.group(2) or "").strip(),
+                "note": step_m.group(3).strip(),
+                "ref_id": "",
+                "status": "recorded",
+            })
+            continue
+        plain_m = re.match(r"(\w+):\s*`([^`]+)`\s*(?:—\s*(.+))?$", line)
+        if plain_m:
+            kind = plain_m.group(1).strip().lower()
+            path = plain_m.group(2).strip()
+            note = (plain_m.group(3) or "").strip()
+            ref = index.get_by_path(path, source)
+            items.append({
+                "kind": kind,
+                "path": path,
+                "note": note,
+                "ref_id": ref.id if ref else "",
+                "status": "recorded",
+            })
+            continue
+        if line.strip():
+            items.append({
+                "kind": "note",
+                "path": "",
+                "note": line.strip(),
+                "ref_id": "",
+                "status": "recorded",
+            })
+    return items
+
+
+def parse_done_criteria(section: str) -> list[dict[str, str]]:
+    """Planned checks from plan.md Done Criteria (not recorded outcomes)."""
+    items: list[dict[str, str]] = []
+    for line in bullet_lines(section):
+        kind = "check"
+        text = line
+        m = re.match(r"`([^:`]+)(?::\s*([^`]+))?`\s*(.*)$", line)
+        if m:
+            kind = m.group(1).strip().lower()
+            detail = (m.group(2) or "").strip()
+            rest = (m.group(3) or "").strip()
+            text = detail or rest or kind
+            if detail and rest:
+                text = f"{detail} {rest}".strip()
+        elif ":" in line:
+            maybe_kind, rest = line.split(":", 1)
+            if maybe_kind.strip().isalnum():
+                kind = maybe_kind.strip().lower()
+                text = rest.strip()
+        items.append({"kind": kind, "text": text, "status": "planned"})
+    return items
 
 
 def parse_impact_flows(impact: str) -> list[dict[str, str]]:
@@ -495,6 +564,7 @@ def parse_updates_full(updates_path: Path, plan_name: str, index: RefIndex) -> l
         impact_line = " ".join(line.strip("- ").strip() for line in impact.splitlines() if line.strip())
         arch_section = extract_field(block, "Architecture")
         arch_links = parse_architecture_links(arch_section, updates_path, index)
+        evidence = parse_step_evidence(extract_field(block, "Evidence"), updates_path, index)
         file_segments = [rich_segments(line, updates_path, index) for line in file_changes]
         if sid in by_id:
             # A later entry for the same step (a follow-up or publish note)
@@ -502,6 +572,7 @@ def parse_updates_full(updates_path: Path, plan_name: str, index: RefIndex) -> l
             first = by_id[sid]
             first.summary.extend(summary_items)
             first.file_changes.extend(file_segments)
+            first.evidence.extend(evidence)
             for link in arch_links:
                 if link not in first.architecture_links:
                     first.architecture_links.append(link)
@@ -518,6 +589,7 @@ def parse_updates_full(updates_path: Path, plan_name: str, index: RefIndex) -> l
             architecture_ref_ids=[link["ref_id"] for link in arch_links],
             architecture_links=arch_links,
             impact_flows=parse_impact_flows(impact),
+            evidence=evidence,
             has_impact=bool(impact.strip()),
             has_architecture=bool(arch_section.strip()),
         )
@@ -526,14 +598,29 @@ def parse_updates_full(updates_path: Path, plan_name: str, index: RefIndex) -> l
     return entries
 
 
-def parse_plan_steps(plan_path: Path) -> list[dict[str, str]]:
+def parse_plan_steps(plan_path: Path) -> list[dict[str, Any]]:
     if not plan_path.exists():
         return []
     text = read_text(plan_path)
-    return [
-        {"id": step_id(m.group(1)), "title": m.group(2).strip()}
-        for m in STEP_HEADING_RE.finditer(text)
-    ]
+    matches = list(STEP_HEADING_RE.finditer(text))
+    steps: list[dict[str, Any]] = []
+    for i, match in enumerate(matches):
+        start = match.end()
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        # Stop at ## Related / other top-level sections that follow Execution Steps.
+        section_end = re.search(r"^## ", text[start:end], re.MULTILINE)
+        if section_end:
+            end = start + section_end.start()
+        block = text[start:end]
+        goal = extract_field(block, "Goal").strip()
+        criteria = parse_done_criteria(extract_field(block, "Done Criteria"))
+        steps.append({
+            "id": step_id(match.group(1)),
+            "title": match.group(2).strip(),
+            "goal": goal,
+            "done_criteria": criteria,
+        })
+    return steps
 
 
 def detect_phase(plan_dir: Path) -> tuple[str, str]:
@@ -1003,11 +1090,27 @@ def parse_architecture(bindify_root: Path, index: RefIndex) -> tuple[list[dict],
         })
 
         for section, relation in relation_sections.items():
-            for target, _ in wiki_links(extract_section(text, section)):
-                resolved = resolve_path(bindify_root, target, path)
-                if resolved:
-                    target_id = normalize_arch_id(resolved, bindify_root)
-                    edges.append({"source": node_id, "target": target_id, "relation": relation})
+            for line in bullet_lines(extract_section(text, section)):
+                wiki_part, note = split_note(line)
+                for target, _ in wiki_links(wiki_part):
+                    resolved = resolve_path(bindify_root, target, path)
+                    if resolved:
+                        target_id = normalize_arch_id(resolved, bindify_root)
+                        edges.append({
+                            "source": node_id,
+                            "target": target_id,
+                            "relation": relation,
+                            "note": note,
+                        })
+
+    # When _map.md omits layer membership, fall back to each object's own layer field
+    # so the overview still draws module cards.
+    if not layers:
+        for node in nodes:
+            layer_name = (node.get("layer") or "").strip()
+            if not layer_name or node.get("type") in ("standard", "pattern", "system"):
+                continue
+            layers.append({"layer": layer_name, "ref_id": node["ref_id"]})
 
     return nodes, edges, layers
 
@@ -1099,35 +1202,58 @@ def plain_text(line: str) -> str:
     return line.replace("`", "").replace("**", "")
 
 
+def plan_step_notes(
+    entry: dict[str, Any], step_views: dict[str, dict], index: "RefIndex"
+) -> dict[str, dict[str, str]]:
+    """Strongest step architecture note per module for a history entry's plan."""
+    rank = {"modified": 3, "created": 2, "touches": 1}
+    plan_ref = index.refs.get(entry.get("plan_ref_id", ""))
+    if not plan_ref or not plan_ref.path:
+        return {}
+    prefix = plan_name_from_path(Path(plan_ref.path)) + "/"
+    best: dict[str, dict[str, str]] = {}
+    for key in sorted(step_views):
+        if not key.startswith(prefix):
+            continue
+        for link in step_views[key].get("architecture_links") or []:
+            action = link.get("action", "")
+            if action not in rank:
+                continue
+            prev = best.get(link["ref_id"])
+            note = (link.get("note") or "").strip()
+            if not prev or rank[action] > rank[prev["action"]]:
+                best[link["ref_id"]] = {
+                    "action": action,
+                    "ref_id": link["ref_id"],
+                    "note": note,
+                }
+            elif rank[action] == rank[prev["action"]] and note and not prev.get("note"):
+                prev["note"] = note
+    return best
+
+
 def fill_history_impacts_from_steps(
     history_entries: dict[str, dict], step_views: dict[str, dict], index: "RefIndex"
 ) -> None:
     """History entries with no touches/modified/created take their plan's step links.
 
     Entries written before the architecture graph existed list no impacts, while
-    their plan's updates log does. Use the strongest action per module.
+    their plan's updates log does. Use the strongest action per module. Prefer an
+    explicit history note; otherwise reuse the matching step Architecture note.
     """
-    rank = {"modified": 3, "created": 2, "touches": 1}
     for entry in history_entries.values():
+        step_best = plan_step_notes(entry, step_views, index)
         if entry.get("arch_impacts"):
-            continue
-        plan_ref = index.refs.get(entry.get("plan_ref_id", ""))
-        if not plan_ref or not plan_ref.path:
-            continue
-        prefix = plan_name_from_path(Path(plan_ref.path)) + "/"
-        best: dict[str, dict[str, str]] = {}
-        for key in sorted(step_views):
-            if not key.startswith(prefix):
-                continue
-            for link in step_views[key].get("architecture_links") or []:
-                action = link.get("action", "")
-                if action not in rank:
+            for impact in entry["arch_impacts"]:
+                if impact.get("note"):
                     continue
-                prev = best.get(link["ref_id"])
-                if not prev or rank[action] > rank[prev["action"]]:
-                    best[link["ref_id"]] = {"action": action, "ref_id": link["ref_id"], "note": ""}
-        entry["arch_impacts"] = list(best.values())
-        if best:
+                match = step_best.get(impact.get("ref_id", ""))
+                if match and match.get("note"):
+                    impact["note"] = match["note"]
+                    impact["note_source"] = "plan steps"
+            continue
+        entry["arch_impacts"] = list(step_best.values())
+        if step_best:
             entry["arch_impacts_source"] = "plan steps"
 
 
@@ -1166,10 +1292,17 @@ def scan_bindify(bindify_root: Path) -> dict[str, Any]:
         planned = parse_plan_steps(plan_dir / "plan.md")
         logged = parse_updates_full(plan_dir / "updates.md", plan_name, index)
         logged_ids = {s.step_id for s in logged}
+        logged_by_id = {s.step_id: s for s in logged}
         # Steps logged in updates but missing from plan.md still get a row.
         planned_ids = {s["id"] for s in planned}
         planned += [
-            {"id": s.step_id, "title": s.title} for s in logged if s.step_id not in planned_ids
+            {
+                "id": s.step_id,
+                "title": s.title,
+                "goal": "",
+                "done_criteria": [],
+            }
+            for s in logged if s.step_id not in planned_ids
         ]
         planned.sort(key=lambda s: (len(s["id"]), s["id"]))
 
@@ -1196,6 +1329,8 @@ def scan_bindify(bindify_root: Path) -> dict[str, Any]:
                     "id": s["id"],
                     "title": s["title"],
                     "logged": s["id"] in logged_ids,
+                    "goal": s.get("goal", ""),
+                    "done_criteria": s.get("done_criteria", []),
                     "step_ref_id": f"step/{plan_name}/{s['id']}",
                 }
                 for s in planned
@@ -1203,7 +1338,33 @@ def scan_bindify(bindify_root: Path) -> dict[str, Any]:
         }
         for step in logged:
             key = f"{plan_name}/{step.step_id}"
-            step_views[key] = asdict(step)
+            data = asdict(step)
+            planned_meta = next((s for s in planned if s["id"] == step.step_id), None)
+            data["goal"] = (planned_meta or {}).get("goal", "")
+            data["done_criteria"] = (planned_meta or {}).get("done_criteria", [])
+            step_views[key] = data
+        # Planned-only steps still get a sparse view so inline/full panels share layout.
+        for s in planned:
+            if s["id"] in logged_by_id:
+                continue
+            key = f"{plan_name}/{s['id']}"
+            step_views[key] = {
+                "step_id": s["id"],
+                "title": s["title"],
+                "timestamp": "",
+                "summary": [],
+                "impact": [],
+                "file_changes": [],
+                "architecture_ref_ids": [],
+                "architecture_links": [],
+                "impact_flows": [],
+                "evidence": [],
+                "goal": s.get("goal", ""),
+                "done_criteria": s.get("done_criteria", []),
+                "has_impact": False,
+                "has_architecture": False,
+                "logged": False,
+            }
 
     fill_history_impacts_from_steps(history_entries, step_views, index)
 
