@@ -98,19 +98,53 @@ a {{ color: var(--arch); }}
   margin: 0; padding: .75rem 1rem .15rem; font-size: .78rem; color: var(--muted);
 }}
 .board-stage {{
-  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .9fr);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, .9fr);
+  grid-template-rows: auto auto;
   gap: 0; min-height: 560px;
 }}
 .zone {{
   position: relative; min-width: 0; padding: .75rem .9rem 1rem;
   display: flex; flex-direction: column; gap: .55rem;
 }}
-.zone-arch {{ border-right: 1px solid var(--frame); }}
+.zone-arch {{
+  grid-column: 1; grid-row: 1; border-right: 1px solid var(--frame);
+}}
+.zone-work {{ grid-column: 2; grid-row: 1; }}
+.zone-graph {{
+  grid-column: 1 / -1; grid-row: 2;
+  border-top: 1px solid var(--frame);
+  background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 48px);
+}}
 .zone-label {{
   margin: 0; font-size: .8rem; font-weight: 700; color: var(--text);
 }}
 .zone-surface {{
   position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .65rem;
+}}
+.graph-surface {{ gap: .85rem; }}
+.graph-group {{ display: flex; flex-direction: column; gap: .4rem; }}
+.graph-group-label {{
+  margin: 0; font-size: .72rem; color: var(--muted); font-weight: 650;
+}}
+.graph-rows {{ display: flex; flex-direction: column; gap: .45rem; }}
+.graph-row {{
+  display: grid; grid-template-columns: minmax(120px, 180px) minmax(88px, 120px) minmax(120px, 180px) minmax(0, 1fr);
+  gap: .45rem .55rem; align-items: center;
+  padding: .45rem .55rem; background: #fff; border: 1px solid var(--frame);
+  border-radius: var(--radius-xs);
+}}
+.graph-row .uml-box {{ width: 100%; }}
+.graph-row .uml-edge {{ min-width: 0; width: 100%; }}
+.graph-note {{
+  margin: 0; font-size: .78rem; color: var(--muted); line-height: 1.35;
+}}
+.graph-note.is-missing {{ font-style: italic; color: var(--muted-2); }}
+@media (max-width: 900px) {{
+  .graph-row {{
+    grid-template-columns: 1fr; gap: .3rem;
+  }}
+  .graph-row .uml-edge {{ justify-content: flex-start; }}
 }}
 .layer-band {{
   display: flex; flex-direction: column; gap: .4rem;
@@ -174,6 +208,7 @@ a {{ color: var(--arch); }}
   display: flex; grid-column: 1; grid-row: 3; padding: .7rem .75rem .8rem;
 }}
 .zone-hero, .zone-prs {{ display: none; }}
+.float-board.is-focus .zone-graph {{ display: none; }}
 .float-board.is-focus .zone-surface {{
   position: static; min-height: 0 !important; height: auto; display: flex; flex-direction: column; gap: .45rem;
 }}
@@ -489,9 +524,14 @@ button.uml-box:hover {{ border-color: var(--arch); background: var(--arch-soft);
 @media (max-width: 900px) {{
   .topbar {{ flex-direction: column; align-items: flex-start; }}
   .top-stats, .top-actions {{ text-align: left; align-items: flex-start; }}
-  .board-stage {{ grid-template-columns: 1fr; min-height: 0; }}
-  .zone-arch {{ border-right: none; border-bottom: 1px solid var(--frame); }}
+  .board-stage {{ grid-template-columns: 1fr; grid-template-rows: auto; min-height: 0; }}
+  .zone-arch {{
+    grid-column: 1; grid-row: auto; border-right: none; border-bottom: 1px solid var(--frame);
+  }}
+  .zone-work {{ grid-column: 1; grid-row: auto; }}
+  .zone-graph {{ grid-column: 1; grid-row: auto; border-top: 1px solid var(--frame); }}
   .zone-surface {{ min-height: 280px; }}
+  .zone-graph .zone-surface {{ min-height: 0; }}
   .float-board.is-focus .board-stage {{
     grid-template-columns: 1fr; grid-template-rows: none; gap: .65rem;
   }}
@@ -1485,6 +1525,13 @@ function buildBoardShell(root) {{
   workZone.appendChild(el("div", {{ className: "dash-extras", "data-extras": "changes" }}));
   stage.appendChild(workZone);
 
+  const graphZone = el("div", {{ className: "zone zone-graph is-idle-only" }});
+  graphZone.appendChild(el("div", {{ className: "zone-label", textContent: "Dependencies & connections" }}));
+  const graphSurface = el("div", {{ className: "zone-surface graph-surface" }});
+  graphSurface.appendChild(renderDependencyGraph());
+  graphZone.appendChild(graphSurface);
+  stage.appendChild(graphZone);
+
   const prs = el("div", {{ className: "zone zone-prs", "data-slot": "prs" }});
   prs.appendChild(el("div", {{ className: "zone-label is-focus-only", textContent: "Pull requests" }}));
   prs.appendChild(el("div", {{ className: "dash-slot-body" }}));
@@ -2448,6 +2495,104 @@ function umlArrow(label) {{
   edge.appendChild(el("span", {{ className: "uml-line" }}));
   edge.appendChild(el("span", {{ className: "uml-head" }}));
   return edge;
+}}
+
+function moduleStereo(nodeId) {{
+  const node = (DATA.architecture.nodes || []).find(n => n.id === nodeId);
+  if (!node) return "";
+  if (node.type === "standard" || node.type === "pattern") return node.type;
+  if (node.layer) return node.layer;
+  return node.type || "";
+}}
+
+function graphModuleBox(nodeId) {{
+  const box = el("button", {{ className: "uml-box", type: "button" }});
+  const stereo = moduleStereo(nodeId);
+  if (stereo) box.appendChild(el("div", {{ className: "stereo", textContent: "«" + stereo + "»" }}));
+  box.appendChild(el("div", {{ className: "uname", textContent: archTitle(nodeId) }}));
+  box.onclick = event => {{
+    event.preventDefault();
+    event.stopPropagation();
+    navigate("#/module/" + nodeId);
+  }};
+  return box;
+}}
+
+function dependencyGraphRows() {{
+  const edges = (DATA.architecture && DATA.architecture.edges) || [];
+  const nodes = (DATA.architecture && DATA.architecture.nodes) || [];
+  const nodeOrder = nodes.map(node => node.id);
+  const dependsPairs = new Set();
+  edges.forEach(edge => {{
+    if (edge.relation === "depends-on") dependsPairs.add(edge.source + "→" + edge.target);
+  }});
+  const groups = {{
+    "Depends on": [],
+    Follows: [],
+    "Used by": [],
+  }};
+  edges.forEach(edge => {{
+    if (edge.relation === "depends-on") {{
+      groups["Depends on"].push(edge);
+      return;
+    }}
+    if (edge.relation === "follows") {{
+      groups.Follows.push(edge);
+      return;
+    }}
+    if (edge.relation === "used-by") {{
+      // Skip mirror of an existing depends-on edge.
+      if (dependsPairs.has(edge.target + "→" + edge.source)) return;
+      groups["Used by"].push(edge);
+    }}
+  }});
+  const orderKey = id => {{
+    const index = nodeOrder.indexOf(id);
+    return index < 0 ? 999 : index;
+  }};
+  Object.keys(groups).forEach(label => {{
+    groups[label].sort((a, b) => {{
+      const src = orderKey(a.source) - orderKey(b.source);
+      if (src) return src;
+      return orderKey(a.target) - orderKey(b.target);
+    }});
+  }});
+  return groups;
+}}
+
+function renderDependencyGraph() {{
+  const panel = el("div", {{ className: "dependency-graph" }});
+  const groups = dependencyGraphRows();
+  let rows = 0;
+  Object.keys(groups).forEach(label => {{
+    const edges = groups[label];
+    if (!edges.length) return;
+    const group = el("div", {{ className: "graph-group" }});
+    group.appendChild(el("div", {{ className: "graph-group-label", textContent: label }}));
+    const list = el("div", {{ className: "graph-rows" }});
+    edges.forEach(edge => {{
+      rows += 1;
+      const row = el("div", {{ className: "graph-row" }});
+      row.appendChild(graphModuleBox(edge.source));
+      row.appendChild(umlArrow(edge.relation));
+      row.appendChild(graphModuleBox(edge.target));
+      const note = connectionNoteText(edge.note);
+      row.appendChild(el("p", {{
+        className: "graph-note" + (note.missing ? " is-missing" : ""),
+        textContent: note.missing ? "" : note.text,
+      }}));
+      list.appendChild(row);
+    }});
+    group.appendChild(list);
+    panel.appendChild(group);
+  }});
+  if (!rows) {{
+    panel.appendChild(el("p", {{
+      className: "muted",
+      textContent: "No dependency or connection edges recorded yet.",
+    }}));
+  }}
+  return panel;
 }}
 
 function renderImpactDiagram(step, stepId) {{
