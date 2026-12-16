@@ -26,6 +26,10 @@ Tracking root is `.bindify/` or `bindify/` inside the product repo (folder or su
 | `DEV_URL` | no | Local URL or port (e.g. `http://localhost:3000`) |
 | `VERIFY_COMMANDS` | no | Test / lint / build commands if already known |
 | `GENERATE_START_DEV` | no | If true, also write `project/commands/start-dev.md` |
+| `EXECUTOR_MODE` | no | `remote` \| `local` \| `off`; ask when adapting a new project |
+| `REVIEWER_MODE` | no | `orchestrator` \| `agent` \| `human_only`; ask when adapting a new project |
+| `GITHUB_APP_SLUG` | no | Bot slug for agent PRs (login is `<slug>[bot]`) |
+| `COMMIT_AUTHOR` | no | Optional `Name <email>` override for agent commits; blank = existing git identity |
 
 Anything missing or ambiguous must be asked before writing.
 
@@ -60,11 +64,13 @@ project/local.md             ← machine-local only; never commit secrets here e
    - Confirm or ask: test / lint / build commands.
    - Ask whether verify needs a running server.
    - Ask whether to generate a project command such as `start-dev`.
+   - Confirm or ask **Agents** defaults: executor mode (`remote` / `local` / `off`), reviewer mode (`orchestrator` / `agent` / `human_only`), optional trigger notes, GitHub App slug, optional commit author override.
    - Stop and ask when required answers are missing; do not invent.
 
 4. Write `profile.md`
    - Create tracking `project/` if missing.
    - Initialize from skill `references/templates/project-profile.md` when the file does not exist.
+   - Fill or merge the **Agents** table from the interview.
    - On re-run: update only fields that changed; preserve human-authored notes and constraints.
 
 5. Write `environment.md`
@@ -97,6 +103,7 @@ project/local.md             ← machine-local only; never commit secrets here e
 ## Acceptance criteria
 
 - Tracking `project/profile.md` and `environment.md` exist and reflect detected + confirmed facts
+- `profile.md` includes an **Agents** table with executor mode, reviewer mode, and GitHub App slug when known
 - Re-running merges without losing prior sections
 - No secrets in committed project files
 - Optional `project/commands/*.md` files follow the command-file format when generated

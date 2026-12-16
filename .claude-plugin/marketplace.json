@@ -11,8 +11,8 @@
   "plugins": [
     {
       "name": "bindify",
-      "description": "Filesystem-based protocol for coordinating AI agents on software work. Active plans live in wip-docs/; durable history migrates into Bindify tracking repos. Defines the plan pipeline, templates, and commands for orchestrator and executor agents.",
-      "repository": "https://github.com/den-ree/bindify-skill",
+      "description": "Filesystem-based protocol for coordinating AI agents on software work. Active plans live in wip-docs/; durable history migrates into Bindify tracking repos. Defines the plan pipeline, templates, and commands for an orchestrator with optional executor and reviewer agents.",
+      "repository": "https://github.com/den-ree/blanche-skills",
       "version": "1.0.0",
       "author": {
         "name": "Den Ree"

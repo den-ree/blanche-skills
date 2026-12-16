@@ -48,7 +48,7 @@ Resolve a folder:
 
 A later plan reads the other plan folders under the same feature. Those docs are the map of what the earlier work intends to change. `plan.md` records them under `## Nearby work`. Implementation reads them again and stops if a step would change an area a sibling doc says it owns.
 
-Packaging copies one plan folder to `development/<category>/<feature>/plans/<plan>/`, merges the feature coordinator, and deletes that plan folder. The feature folder, including `coordinator.md`, goes away only when no plan folders remain.
+Packaging (`publish-bindify-pr`) copies one plan folder to `development/<category>/<feature>/plans/<plan>/`, merges the feature coordinator, opens the tracking PR with logs/history, then deletes that plan folder on the **existing** product PR (and bumps the submodule gitlink when applicable). The feature folder, including `coordinator.md`, goes away only when no plan folders remain. Sibling plan folders stay.
 
 ## Tracking tree
 
@@ -79,6 +79,7 @@ Canonical command specs and templates always come from the **skill**, not from t
 
 Host projects adapt via tracking `project/` (`configure-project`):
 
-- Committed: `profile.md`, `environment.md`, optional `project/commands/`
+- Committed: `profile.md` (includes **Agents** defaults), `environment.md`, optional `project/commands/`
 - Machine-local: `local.md` (gitignored); never secrets in committed docs
 - Resolution for run/test: `project/environment.md` is source of truth — agents must not guess
+- Role/trigger contract: skill `references/docs/roles-triggers-and-handoffs.md`

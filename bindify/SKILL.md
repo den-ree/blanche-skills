@@ -7,7 +7,7 @@ description: Use when the user references wip-docs/, .bindify/, bindify commands
 
 Filesystem protocol for AI agents on software work. Active plan docs live in `wip-docs/<feature>/<plan>/` at the project root. The tracking repo (`.bindify/` or `bindify/`) holds architecture, migrated plans, and `history/`.
 
-Load command and template files from this skill's `references/` on demand. Layout detail: `references/docs/layout.md`. Pipeline diagrams: `references/docs/workflow.md`.
+Load command and template files from this skill's `references/` on demand. Layout detail: `references/docs/layout.md`. Pipeline diagrams: `references/docs/workflow.md`. Roles and triggers: `references/docs/roles-triggers-and-handoffs.md`.
 
 ## Three path layers
 
@@ -21,12 +21,14 @@ Never open tracking looking for skill commands or templates.
 
 ## Read by role
 
-| Role | Read |
-|---|---|
-| **Planner** | `working-style.md`, `draft-brief`, `generate-proposal`, `save-agent-plan`, `publish-plan` (branch stack), wait for ready |
-| **Executor** | `working-style.md`, `iterate-planning-mode`, `summarize-work-for-updates`, `next_step.py`, `generate-verify` on finish |
-| **Reviewer** | `review-plan` (build/CI gate + one fixes round) |
-| **Packager** | `log-pr`, `publish-bindify-pr`, `generate-history-summary` |
+| Role | Who | Read |
+|---|---|---|
+| **Orchestrator** (planner + packager; may review or locally execute when asked) | Human + desktop Claude by default | `working-style.md`, `roles-triggers-and-handoffs.md`, planning commands through `publish-plan`, then `publish-bindify-pr` after sign-off (runs `log-pr` inside packaging) |
+| **Executor** | Optional remote agent, or orchestrator when human explicitly asks | `working-style.md`, `iterate-planning-mode`, `summarize-work-for-updates`, `next_step.py`, `generate-verify` on finish |
+| **Reviewer** | Orchestrator in a separate task, or another agent | `review-plan` (build/CI gate + one fixes round) |
+| **Packager** | Usually the orchestrator | `publish-bindify-pr` (includes `log-pr` + history refresh), `generate-history-summary` when refreshing alone |
+
+Project defaults for executor/reviewer live in tracking `project/profile.md` (**Agents**). See `configure-project`.
 
 ## When to invoke each command
 
@@ -64,24 +66,25 @@ Never open tracking looking for skill commands or templates.
 - Never modify existing plan steps during apply. Execution state → `updates.md`. `review-plan` may append steps on `plan-fixes/` only.
 - Every update entry needs Impact & Connections + Architecture. Append-only for `updates.md` and `hotfixes.md`.
 - Architecture `Responsibility` is human-owned. `scan-architecture fill` appends change-log lines and edges only — and runs at packaging, not per step.
-- Package **per plan** on the plan head after sign-off, **before** the plan PR merges into its base. Feature → main is human, outside bindify. History `merged` = plan PR into its base.
+- Package **per plan** with `publish-bindify-pr` on the plan head after sign-off, **before** the plan PR merges into its base: open the tracking PR first (migrated docs + logs + history), then update the existing product PR (WIP cleanup + gitlink). Do not wait for tracking merge. Feature → main is human, outside bindify. History `pr-open` at package; `merged` = plan PR into its base.
 - Brief ≤ 150 words. Proposal: Primer ≤ 300 words (+ table); Risks ≤ 3 bullets. Primer teaches the technology; project choices are facts in `In this project`.
 - Prototype-first for user-facing features; Prototype steps carry a human checkpoint.
 - Repo-relative paths only. No code dumps in context files.
 - Investigate tracking names/fixes before product code. Clarify before `brief.md`.
 - Chat is caveman; artifacts stay normal prose. Plan/build with ponytail (`references/docs/working-style.md`).
-- Blanche owns agent PRs: commits `--author="blanche <blanche@bindify.app>"`; `gh pr create` via `blanche_gh_token.py` so author is `blanche[bot]`. Missing credentials → stop. See `references/docs/blanche-github-app.md`.
+- Agent PRs use a project-configured GitHub App so the human can approve: `gh pr create` via `github_app_token.py` (legacy alias `blanche_gh_token.py`). Commit `--author` uses the project override when set, otherwise the existing git identity. Missing App credentials → stop; never open agent PRs as the human approver. See `references/docs/github-app.md`.
+- After `publish-plan`, the orchestrator returns the handoff and stops. It does not poll and does not implement unless the human explicitly asks for local execute (`iterate-planning-mode`).
 - `update-links` runs at `generate-verify` and at migration (plus history/hotfix/architecture writes) — not after every WIP write.
 
 ## Two responsibilities
 
 | Phase | Document | Who |
 |---|---|---|
-| plan / propose / review | brief → proposal | human + AI |
-| apply | plan + updates | executor via iterate |
+| plan / propose | brief → proposal | human + orchestrator |
+| apply | plan + updates | executor via iterate (remote or local when asked) |
 | verify | verify.md | human checklist |
 | review | ready plan PR | reviewer via review-plan |
-| package | migrate + history | packager |
+| package | tracking PR (migrate + log + history) then product WIP cleanup | packager via `publish-bindify-pr` |
 | abandon | history abandoned | human-triggered abandon-plan |
 
 ## What to read next
@@ -89,8 +92,9 @@ Never open tracking looking for skill commands or templates.
 - `references/AGENTS.md` — drop-in entry for host repos
 - `references/docs/working-style.md` — clarify, caveman, ponytail
 - `references/docs/workflow.md` — branch stack visuals, roles
+- `references/docs/roles-triggers-and-handoffs.md` — orchestrator / executor / reviewer contract
 - `references/docs/layout.md` — folder trees
-- `references/docs/blanche-github-app.md` — App token setup
+- `references/docs/github-app.md` — App token setup (Blanche aliases still work)
 - `references/commands/<name>.md` — load before invoking
 - `references/templates/<name>.md` — when creating artifacts
 

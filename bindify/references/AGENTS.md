@@ -1,6 +1,6 @@
 # Bindify — Agent Entry Point
 
-Quick entry for bindify-managed repos. Full protocol: this skill's `SKILL.md`.
+Quick entry for bindify-managed repos. Full protocol: this skill's `SKILL.md`. Roles: `references/docs/roles-triggers-and-handoffs.md`.
 
 ## Three path layers
 
@@ -11,6 +11,16 @@ Quick entry for bindify-managed repos. Full protocol: this skill's `SKILL.md`.
 | Tracking | `.bindify/` or `bindify/` | `project/`, `architecture/`, `history/`; migrate `development/` at packaging |
 
 Never open the tracking folder looking for skill command specs or templates.
+
+## Roles (pick one hat per turn)
+
+| Role | Do | Stop if |
+|---|---|---|
+| **Orchestrator** | Plan, publish, package; optionally review or locally execute when the human asks | You start implementing after `publish-plan` without an explicit execute ask |
+| **Executor** | `iterate-planning-mode` on the draft PR head only | You create branches or edit existing plan steps |
+| **Reviewer** | `review-plan` on a ready `plan/` or `plan-iteration-N/` PR | Head is `plan-fixes/*` or the PR is still draft |
+
+Defaults live in tracking `project/profile.md` → **Agents**.
 
 ## Read order
 

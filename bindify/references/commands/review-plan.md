@@ -2,9 +2,13 @@
 
 Review a plan PR that `iterate-planning-mode` just marked ready. Schedule another implementation round only for misses against the approved plan.
 
-This command is for the **reviewer** agent (usually a ready-for-review trigger on `plan/<leaf>` or `plan-iteration-N/<leaf>`). It does not implement code. The planner stays out of implementation. The executor picks up fix steps only after this command opens a draft.
+This command is for the **reviewer** role. Usual starts: ready-for-review trigger, authorized PR comment, or the orchestrator running a separate review task. It does not implement code. The planner stays out of implementation. The executor picks up fix steps only after this command opens a draft.
 
-One automatic round. `ready_for_review` on `plan-fixes/*` does not run this command again.
+Who should run it: tracking `project/profile.md` **Agents → Reviewer** (`orchestrator` | `agent` | `human_only`). When `human_only`, skip automation and leave the ready PR for the human.
+
+One automatic round. Ready `plan-fixes/*` does **not** run this command again — hand that PR to the human.
+
+Before acting: confirm you are the single runner for this handoff, re-read PR state, and stop if it no longer matches.
 
 ---
 
@@ -28,7 +32,7 @@ In-scope misses on an open plan PR are **not** `log-hotfix`. Hotfix logs are for
 
 | Input | Required | Description |
 |---|---|---|
-| `REVIEW_PR` | no | Plan PR number or URL. Defaults to the PR that triggered this agent |
+| `REVIEW_PR` | no | Plan PR number or URL. Defaults to the PR that triggered this agent / handoff |
 | `PATH_TO_PLAN_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/plan.md` on the plan branch |
 | `PATH_TO_BRIEF_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/brief.md` |
 | `PATH_TO_UPDATES_MD` | no | Defaults to `wip-docs/<feature-slug>/<plan-slug>/updates.md` |
@@ -73,7 +77,7 @@ These do **not** become steps. Put them in the plan PR comment under `Noted, not
 Read `references/docs/working-style.md` first. Chat is caveman. `plan.md`, the commit message, and the PR body stay normal prose.
 
 1. Resolve the plan PR
-   - Read `REVIEW_PR`, or the PR that triggered this agent:
+   - Read `REVIEW_PR`, or the PR that triggered this agent / handoff:
      ```bash
      gh pr view <number> --json number,isDraft,state,url,headRefName,baseRefName
      ```
@@ -140,9 +144,9 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md`, the c
 
 7. Commit and push the fixes branch
    - Stage the `plan.md` append only (plus link updates inside `wip-docs/` if `update-links` changed them)
-   - Author is blanche. Never change git config:
+   - Use profile commit-author override when set. Never change git config:
      ```bash
-     git commit --author="blanche <blanche@bindify.app>" -m "$(cat <<'EOF'
+     git commit --author="<Name> <email>" -m "$(cat <<'EOF'
      docs(plan): append review fixes for <leaf>
 
      EOF
@@ -153,11 +157,12 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md`, the c
 8. Open one draft into the reviewed head
    - Base is the reviewed head (`plan/<leaf>` or `plan-iteration-N/<leaf>`). Head is the fixes branch from step 2.
    - If that draft already exists, report its URL and stop.
-   - **PR author must be `blanche[bot]`.** Mint a GitHub App installation token; do not use the human's `gh` login:
+   - Resolve App slug from `project/profile.md`. **PR author must be `<slug>[bot]`.** Mint a GitHub App installation token; do not use the human's `gh` login:
      ```bash
-     # SCRIPT = bindify skill references/scripts/blanche_gh_token.py
-     BLANCHE_TOKEN="$(python3 "$SCRIPT")"
-     GH_TOKEN="$BLANCHE_TOKEN" gh pr create --draft --base "<reviewed-head>" --head "<fixes-head>" \
+     # SCRIPT = bindify skill references/scripts/github_app_token.py
+     # Legacy alias: references/scripts/blanche_gh_token.py
+     AGENT_TOKEN="$(python3 "$SCRIPT")"
+     GH_TOKEN="$AGENT_TOKEN" gh pr create --draft --base "<reviewed-head>" --head "<fixes-head>" \
        --title "Plan fixes: <leaf>" \
        --body "$(cat <<'EOF'
      ## Plan fixes
@@ -179,8 +184,9 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md`, the c
      EOF
      )"
      ```
-   - Verify author: `GH_TOKEN="$BLANCHE_TOKEN" gh pr view <number> --json author --jq .author.login` must be `blanche[bot]` (or your app slug + `[bot]`).
+   - Verify author: `GH_TOKEN="$AGENT_TOKEN" gh pr view <number> --json author --jq .author.login` must be `<slug>[bot]`.
    - Also comment on the **plan** PR: link the fixes draft, list the scheduled steps, and list `Noted, not scheduled`.
+   - Report an executor handoff for the fixes draft (`command`, `pr`, `expected_head`, `plan_path`).
 
 9. Refresh the same in-progress history card
    - Reuse the existing history entry for this plan/outcome slug. Do **not** create a second card.
@@ -238,6 +244,7 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md`, the c
 - Existing `Step-###` sections are unchanged
 - No second `plan-fixes/` PR was opened when one already existed for that leaf
 - When a fixes draft was opened and tracking is present, the existing history card stayed one file, `status: in-progress`, with `pr` updated to the fixes draft URL
+- Ready `plan-fixes/*` was left for a human (never re-reviewed by this command)
 
 ---
 
@@ -248,3 +255,4 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md`, the c
 - `[[references/commands/generate-history-summary.md]]`
 - `[[references/commands/generate-verify.md]]`
 - `[[references/commands/log-hotfix.md]]`
+- `[[references/docs/roles-triggers-and-handoffs.md]]`

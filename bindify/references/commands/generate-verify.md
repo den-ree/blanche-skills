@@ -17,7 +17,7 @@ Usual order:
 2. run `generate-verify` → `wip-docs/<feature-slug>/<plan-slug>/verify.md` (also from `iterate-planning-mode` finish path)
 3. mark the product draft PR ready (`gh pr ready`) — finish path
 4. on a `plan/<leaf>` or `plan-iteration-N/<leaf>` head, run `review-plan`
-5. package per plan via `log-pr` / `publish-bindify-pr` after sign-off, before the plan PR merges
+5. package per plan via `publish-bindify-pr` after sign-off, before the plan PR merges (tracking PR then product WIP cleanup)
 6. run `generate-history-summary` (`pr-open`, then `merged` when the plan PR merges into its base)
 
 ---
