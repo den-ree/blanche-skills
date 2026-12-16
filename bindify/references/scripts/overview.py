@@ -72,39 +72,92 @@ a {{ color: var(--arch); }}
 .breadcrumb a:hover {{ text-decoration: underline; }}
 .top-stats {{ display: grid; gap: .28rem; font-size: .78rem; color: var(--muted); text-align: right; }}
 .top-stats b {{ color: var(--text); font-weight: 600; }}
+.top-actions {{ display: flex; flex-direction: column; align-items: flex-end; gap: .45rem; }}
+.clear-focus {{
+  display: none; appearance: none; font: inherit; font-size: .78rem; font-weight: 600;
+  color: var(--arch); background: #fff; border: 1px solid #93c5fd; border-radius: 999px;
+  padding: .28rem .7rem; cursor: pointer;
+}}
+.clear-focus.visible {{ display: inline-block; }}
+.clear-focus:hover {{ background: var(--arch-soft); }}
 .intent {{ margin: 0 0 .9rem; color: var(--muted); font-size: .9rem; }}
 .muted {{ color: var(--muted); font-size: .85rem; }}
-
-/* Board */
-.split-board {{
-  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .85fr);
-  border: 1px solid var(--frame); background: var(--panel);
-  border-radius: calc(var(--radius) + 2px); overflow: hidden;
-}}
-.split-board.is-focus {{ border-color: var(--arch); box-shadow: 0 0 0 3px var(--arch-ring); }}
-.split-arch, .split-history {{ padding: .85rem .9rem 1rem; min-width: 0; }}
-.split-arch {{ border-right: 1px solid var(--frame); }}
 .pane-title {{ margin: 0 0 .7rem; font-size: .85rem; font-weight: 700; color: var(--text); }}
-.home-band {{ margin-top: .85rem; }}
-.related-rail + .home-band {{ margin-top: 0; }}
 .stack {{ display: flex; flex-direction: column; gap: .45rem; }}
 
-/* Architecture */
-.arch-system {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
-.layer-band {{ margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--frame); }}
-.arch-nested > .layer-band:first-child {{ margin-top: 0; padding-top: 0; border-top: none; }}
-.layer-label {{ font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }}
-.layer-nodes, .standards-nodes {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
+/* Floating canvas board */
+.float-board {{
+  position: relative; border: 1px solid var(--frame); background:
+    radial-gradient(ellipse at 20% 10%, rgba(37,99,235,.05), transparent 42%),
+    radial-gradient(ellipse at 80% 80%, rgba(5,150,105,.05), transparent 40%),
+    var(--panel);
+  border-radius: calc(var(--radius) + 2px); overflow: hidden; min-height: 620px;
+}}
+.float-board.is-focus {{ border-color: var(--arch); box-shadow: 0 0 0 3px var(--arch-ring); }}
+.float-hint {{
+  margin: 0; padding: .75rem 1rem 0; font-size: .78rem; color: var(--muted);
+}}
+.float-canvas {{
+  position: relative; width: 100%; min-height: 560px; padding: 1rem;
+}}
+.float-card {{
+  position: absolute; z-index: 1; width: min(220px, calc(100% - 1.5rem));
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s ease, box-shadow .2s ease, border-color .15s ease, background .15s ease;
+  will-change: transform, opacity;
+}}
+.float-card.is-hidden {{
+  opacity: 0; pointer-events: none; visibility: hidden; transform: scale(.92) !important;
+}}
+.float-card.is-selected {{ z-index: 4; }}
+.float-card.is-related {{ z-index: 3; }}
+.float-board.is-focus .float-canvas {{ display: none; }}
+.float-board.is-focus .float-card {{
+  position: relative; left: auto !important; top: auto !important; width: auto; max-width: none;
+  transform: none !important;
+}}
+.dash-grid {{
+  display: none; grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr);
+  grid-template-rows: auto auto auto; gap: .85rem 1rem; padding: 1rem; align-content: start;
+}}
+.float-board.is-focus .dash-grid {{ display: grid; }}
+.dash-slot {{
+  min-width: 0; border: 1px solid var(--frame); background: rgba(255,255,255,.72);
+  border-radius: var(--radius); padding: .7rem .75rem .8rem;
+}}
+.dash-slot.hero {{ grid-column: 1 / -1; }}
+.dash-slot.connections {{ grid-column: 1; grid-row: 2; }}
+.dash-slot.changes {{ grid-column: 2; grid-row: 2 / span 2; }}
+.dash-slot.prs {{ grid-column: 1; grid-row: 3; }}
+.dash-slot-title {{
+  margin: 0 0 .55rem; font-size: .78rem; font-weight: 700; color: var(--text);
+}}
+.dash-slot-body {{ display: flex; flex-direction: column; gap: .45rem; min-height: 1.5rem; }}
+.dash-slot-body > .float-card {{ width: 100%; }}
+.dash-empty {{ margin: 0; font-size: .8rem; color: var(--muted); font-style: italic; }}
+.connection-note-row {{
+  margin: 0; padding: .45rem .55rem; background: #fff; border: 1px solid var(--frame);
+  border-radius: var(--radius-xs); font-size: .8rem; color: var(--muted);
+}}
+.connection-note-row strong {{ color: var(--text); font-weight: 650; }}
+.connection-note-row.is-missing {{ font-style: italic; }}
+.pr-list {{ display: flex; flex-direction: column; gap: .35rem; }}
+.pr-item {{
+  display: flex; flex-wrap: wrap; gap: .35rem .55rem; align-items: center;
+  padding: .45rem .55rem; background: #fff; border: 1px solid var(--frame);
+  border-radius: var(--radius-xs);
+}}
+
+/* Cards on canvas */
 .arch-card {{
   appearance: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
-  min-width: 132px; max-width: 200px; padding: .55rem .6rem .5rem;
+  display: block; width: 100%; padding: .55rem .6rem .5rem;
   background: var(--surface); border: 1px solid var(--frame); border-radius: var(--radius-sm);
-  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+  box-shadow: 0 8px 20px rgba(26,29,35,.04);
 }}
 .arch-card:hover {{ border-color: var(--frame-strong); background: var(--surface-2); }}
 .arch-card .name {{ display: block; font-size: .95rem; font-weight: 650; color: var(--text); line-height: 1.25; }}
 .arch-card .kind {{ display: block; margin-top: .22rem; font-size: .68rem; font-weight: 500; color: var(--muted-2); }}
-.arch-card.system {{ min-width: 180px; border-color: var(--frame-strong); }}
+.arch-card.system {{ border-color: var(--frame-strong); }}
 .arch-card.link, .arch-card.modified, .arch-card.created, .arch-card.touches {{
   border-color: var(--arch); background: var(--arch-soft); box-shadow: 0 0 0 3px var(--arch-ring);
 }}
@@ -112,7 +165,7 @@ a {{ color: var(--arch); }}
   border: 2px solid var(--arch); background: var(--arch-soft);
   box-shadow: 0 0 0 3px var(--arch-ring); padding: calc(.55rem - 1px) calc(.6rem - 1px) calc(.5rem - 1px);
 }}
-.arch-card.dim, .history-card.dim, .active-card.dim {{ opacity: .42; }}
+.float-card.is-hidden {{ /* keep rule above */ }}
 .arch-card, .history-card, .active-card {{ position: relative; }}
 .focus-dot {{
   position: absolute; top: .45rem; right: .45rem; width: .55rem; height: .55rem;
@@ -134,57 +187,12 @@ a {{ color: var(--arch); }}
   display: inline-block; margin-top: .28rem; font-size: .68rem; color: var(--arch);
   background: #fff; border: 1px solid #bfdbfe; border-radius: 999px; padding: .12rem .4rem;
 }}
-.arch-hint {{ margin: .85rem 0 0; font-size: .75rem; color: var(--muted); }}
-
-/* Connection explanations */
-.connection-panel {{
-  display: none; margin: .85rem 0 0; padding: .7rem .75rem .75rem;
-  border: 1px solid var(--frame); background: #fbfcfd; border-radius: var(--radius);
-}}
-.connection-panel.visible {{ display: block; }}
-.connection-title {{ margin: 0 0 .55rem; font-size: .8rem; font-weight: 650; color: var(--text); }}
-.connection-list {{ display: flex; flex-direction: column; gap: .45rem; }}
-.connection-item {{
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .75rem;
-  align-items: start; padding: .5rem .55rem; background: #fff;
-  border: 1px solid var(--frame); border-radius: var(--radius-xs);
-}}
-.connection-name {{ font-size: .9rem; font-weight: 650; color: var(--text); line-height: 1.3; }}
-.connection-role {{
-  font-size: .72rem; font-weight: 500; color: var(--muted); white-space: nowrap;
-  background: var(--surface-2); border: 1px solid var(--frame); border-radius: 999px; padding: .1rem .45rem;
-}}
-.connection-note {{ grid-column: 1 / -1; margin: .15rem 0 0; font-size: .8rem; color: var(--muted); }}
-.connection-note.is-missing {{ font-style: italic; }}
-.connection-empty {{ margin: 0; font-size: .8rem; color: var(--muted); }}
-
-/* Related rail */
-.related-rail {{
-  display: none; margin: 0 0 .85rem; padding: .65rem .7rem .7rem;
-  border: 1px solid var(--frame); background: #fbfcfd; border-radius: var(--radius);
-}}
-.related-rail.visible {{ display: block; }}
-.rail-label {{ margin: 0 0 .55rem; font-size: .8rem; font-weight: 650; color: var(--text); }}
-.rail-list {{ display: flex; flex-direction: column; gap: .4rem; }}
-.rail-empty {{ margin: 0; font-size: .8rem; color: var(--muted); }}
-.rail-item {{
-  appearance: none; width: 100%; display: flex; flex-direction: column; align-items: flex-start;
-  gap: .28rem; text-align: left; cursor: pointer; padding: .55rem .65rem;
-  border: 1px solid var(--frame); background: #fff; color: var(--text); font: inherit;
-  border-radius: var(--radius-sm);
-}}
-.rail-item:hover {{ border-color: var(--select); background: var(--select-soft); }}
-.rail-title {{ font-size: .92rem; font-weight: 650; color: var(--text); line-height: 1.3; }}
-.rail-kind {{
-  display: inline-block; font-size: .75rem; font-weight: 500; color: var(--muted);
-  background: var(--surface-2); border: 1px solid var(--frame); border-radius: 999px; padding: .1rem .45rem;
-}}
 
 /* History + active cards */
 .history-card, .active-card {{
   border: 1px solid var(--frame); padding: .7rem .75rem .6rem; background: var(--surface);
   cursor: pointer; border-radius: var(--radius); text-align: left; width: 100%;
-  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+  box-shadow: 0 10px 24px rgba(26,29,35,.05);
 }}
 .history-card:hover, .active-card:hover {{ border-color: var(--frame-strong); background: var(--surface-2); }}
 .history-card.linked {{ border-color: var(--select); background: var(--select-soft); box-shadow: 0 0 0 3px var(--select-ring); }}
@@ -209,6 +217,10 @@ a {{ color: var(--arch); }}
 .badge-in-progress {{ color: #c2410c; border-color: #fdba74; background: #ffedd5; }}
 .badge-pr-open {{ color: #1d4ed8; border-color: #93c5fd; background: #dbeafe; }}
 .badge-proposed {{ color: #a16207; border-color: #fde68a; background: #fef9c3; }}
+
+@media (prefers-reduced-motion: reduce) {{
+  .float-card {{ transition: none !important; }}
+}}
 
 /* Chips */
 .chip-row {{ margin-top: .4rem; display: flex; flex-wrap: wrap; gap: .3rem; }}
@@ -399,12 +411,22 @@ button.uml-box:hover {{ border-color: var(--arch); background: var(--arch-soft);
 .uml-note {{ display: block; font-size: .72rem; color: var(--muted); font-weight: 450; margin-top: .15rem; }}
 
 .arch-diagram {{ background: var(--panel); border: 1px solid var(--frame); border-radius: calc(var(--radius) + 2px); padding: .9rem 1rem; }}
+.arch-system {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
+.layer-band {{ margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--frame); }}
+.layer-label {{ font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }}
+.layer-nodes, .standards-nodes {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
 
 @media (max-width: 900px) {{
-  .split-board {{ grid-template-columns: 1fr; }}
-  .split-arch {{ border-right: none; border-bottom: 1px solid var(--frame); }}
   .topbar {{ flex-direction: column; align-items: flex-start; }}
-  .top-stats {{ text-align: left; }}
+  .top-stats, .top-actions {{ text-align: left; align-items: flex-start; }}
+  .float-board {{ min-height: 0; }}
+  .float-canvas {{ min-height: 480px; }}
+  .float-board.is-focus .dash-grid {{ grid-template-columns: 1fr; grid-template-rows: none; }}
+  .float-board.is-focus .dash-slot.hero,
+  .float-board.is-focus .dash-slot.connections,
+  .float-board.is-focus .dash-slot.changes,
+  .float-board.is-focus .dash-slot.prs {{ grid-column: 1; grid-row: auto; }}
+  .float-card {{ width: min(200px, calc(100% - 1.2rem)); }}
 }}
 </style>
 </head>
@@ -416,16 +438,22 @@ button.uml-box:hover {{ border-color: var(--arch); background: var(--arch-soft);
     <h1 class="brand-title">Overview</h1>
     <nav class="breadcrumb" id="breadcrumb"></nav>
   </div>
-  <div class="top-stats">
-    <div>[ modules: <b id="statModules">0</b> ]</div>
-    <div>[ history: <b id="statHistory">0</b> ]</div>
-    <div>[ focus: <b id="focusStat">idle</b> ]</div>
+  <div class="top-actions">
+    <button class="clear-focus" id="clearFocus" type="button">Clear focus</button>
+    <div class="top-stats">
+      <div>[ modules: <b id="statModules">0</b> ]</div>
+      <div>[ history: <b id="statHistory">0</b> ]</div>
+      <div>[ focus: <b id="focusStat">idle</b> ]</div>
+    </div>
   </div>
 </header>
 <main id="app"></main>
 </div>
 <script>
 const DATA = {payload};
+let BOARD = null;
+const prefersReducedMotion = () =>
+  window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // DATA paths are relative to the tracking root; DATA.root_from_page is that
 // root relative to this page. Resolve against location.href at view time so
@@ -1057,76 +1085,261 @@ function renderStepPanel(planName, step, key, options) {{
   return panel;
 }}
 
+function wrapFloatCard(inner, key, kind) {{
+  const wrap = el("div", {{ className: "float-card", "data-key": key, "data-kind": kind }});
+  wrap.appendChild(inner);
+  // Module cards are already <button>s; history/active need a keyboard target on the wrapper.
+  if (kind !== "arch") {{
+    wrap.tabIndex = 0;
+    wrap.addEventListener("keydown", event => {{
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      const target = wrap.querySelector(".history-card, .active-card");
+      if (target) target.click();
+    }});
+  }}
+  return wrap;
+}}
+
+function resetCardChrome(board) {{
+  board.querySelectorAll(".impact-tag").forEach(node => node.remove());
+  clearFocusDots(board);
+  board.querySelectorAll(".arch-card").forEach(card => {{
+    card.classList.remove("hot", "link", "dim", "modified", "touches", "created", "selected");
+  }});
+  board.querySelectorAll(".history-card").forEach(card => {{
+    card.classList.remove("dim", "linked", "selected");
+    collapseHistoryCard(card);
+  }});
+  board.querySelectorAll(".active-card").forEach(card => card.classList.remove("dim", "selected"));
+}}
+
+function collapseHistoryCard(card) {{
+  if (!card || card.dataset.enriched !== "1") return;
+  card.querySelectorAll(":scope > p, :scope > ul, :scope > .chip-row").forEach(node => node.remove());
+  delete card.dataset.enriched;
+}}
+
+function layoutCanvas(board) {{
+  if (!board || board.classList.contains("is-focus")) return;
+  const canvas = board.querySelector(".float-canvas");
+  if (!canvas) return;
+  resetCardChrome(board);
+  const order = board.__cardOrder || [];
+  const cards = Array.from(canvas.querySelectorAll(":scope > .float-card"));
+  cards.sort((a, b) => {{
+    const ai = order.indexOf(a.dataset.key);
+    const bi = order.indexOf(b.dataset.key);
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+  }});
+  cards.forEach(card => canvas.appendChild(card));
+  const width = canvas.clientWidth || board.clientWidth || 960;
+  const cols = width < 700 ? 2 : (width < 1100 ? 3 : 4);
+  const gapX = width < 700 ? 12 : 18;
+  const gapY = 24;
+  const cardW = Math.min(220, Math.floor((width - 32 - gapX * (cols - 1)) / cols));
+  const colBottoms = Array.from({{ length: cols }}, () => 16);
+  let maxBottom = 120;
+  cards.forEach((card, index) => {{
+    const col = index % cols;
+    const x = 16 + col * (cardW + gapX) + (col * 7) % 13;
+    const y = colBottoms[col] + (col % 2 === 1 ? 10 : 0);
+    card.style.left = x + "px";
+    card.style.top = y + "px";
+    card.style.width = cardW + "px";
+    card.style.transform = prefersReducedMotion()
+      ? "none"
+      : "translateY(" + ((index % 5) - 2) * 2 + "px)";
+    card.classList.remove("is-hidden", "is-selected", "is-related");
+    card.removeAttribute("aria-hidden");
+    card.tabIndex = 0;
+    const height = Math.max(card.offsetHeight || 120, 120);
+    colBottoms[col] = y + height + gapY;
+    maxBottom = Math.max(maxBottom, colBottoms[col]);
+  }});
+  canvas.style.minHeight = Math.max(360, maxBottom + 24) + "px";
+}}
+
+function dashSlot(board, name) {{
+  return board.querySelector('.dash-slot[data-slot="' + name + '"] .dash-slot-body');
+}}
+
+function clearDashSlots(board) {{
+  board.querySelectorAll(".dash-slot-body").forEach(body => {{
+    body.innerHTML = "";
+  }});
+}}
+
+function moveCardToSlot(board, key, slotName) {{
+  const card = board.querySelector('.float-card[data-key="' + CSS.escape(key) + '"]');
+  const slot = dashSlot(board, slotName);
+  if (!card || !slot) return null;
+  card.classList.remove("is-hidden");
+  card.removeAttribute("aria-hidden");
+  card.style.left = "";
+  card.style.top = "";
+  card.style.width = "";
+  card.style.transform = "";
+  slot.appendChild(card);
+  return card;
+}}
+
+function hideUnrelatedCards(board, keepKeys) {{
+  const keep = new Set(keepKeys || []);
+  board.querySelectorAll(".float-card").forEach(card => {{
+    if (keep.has(card.dataset.key)) return;
+    card.classList.add("is-hidden");
+    card.setAttribute("aria-hidden", "true");
+    card.classList.remove("is-selected", "is-related");
+  }});
+}}
+
+function returnCardsToCanvas(board) {{
+  const canvas = board.querySelector(".float-canvas");
+  if (!canvas) return;
+  board.querySelectorAll(".float-card").forEach(card => {{
+    canvas.appendChild(card);
+    card.classList.remove("is-hidden", "is-selected", "is-related");
+    card.removeAttribute("aria-hidden");
+  }});
+  clearDashSlots(board);
+}}
+
+function buildBoardShell(root) {{
+  if (DATA.intent) {{
+    const existingIntent = root.querySelector(":scope > .intent");
+    if (existingIntent) existingIntent.remove();
+    root.appendChild(el("p", {{ className: "intent", textContent: DATA.intent }}));
+  }}
+  const board = el("div", {{ className: "float-board", id: "float-board" }});
+  board.appendChild(el("p", {{
+    className: "float-hint",
+    id: "floatHint",
+    textContent: "Tap a floating card to arrange its connections into a dashboard.",
+  }}));
+  const canvas = el("div", {{ className: "float-canvas" }});
+
+  const archNodes = (DATA.architecture && DATA.architecture.nodes) || [];
+  const layerOrder = [];
+  const layerOf = {{}};
+  for (const layer of (DATA.architecture.layers || [])) {{
+    const id = String(layer.ref_id || "").replace(/^arch\\//, "");
+    layerOf[id] = layer.layer;
+    if (!layerOrder.includes(layer.layer)) layerOrder.push(layer.layer);
+  }}
+  archNodes.forEach(node => {{
+    if (!layerOf[node.id] && node.layer) {{
+      layerOf[node.id] = node.layer;
+      if (!layerOrder.includes(node.layer)) layerOrder.push(node.layer);
+    }}
+  }});
+  const orderedArch = [];
+  layerOrder.forEach(layer => {{
+    archNodes.filter(n => layerOf[n.id] === layer).forEach(n => orderedArch.push(n));
+  }});
+  archNodes.forEach(n => {{
+    if (!orderedArch.includes(n)) orderedArch.push(n);
+  }});
+  orderedArch.forEach(node => {{
+    canvas.appendChild(wrapFloatCard(archCard(node), "arch:" + node.id, "arch"));
+  }});
+  (DATA.active_work || []).forEach(item => {{
+    canvas.appendChild(wrapFloatCard(renderActiveWork(item, false), "active:" + item.name, "active"));
+  }});
+  (DATA.timeline || []).forEach(item => {{
+    canvas.appendChild(wrapFloatCard(historyCard(item, false), "history:" + item.slug, "history"));
+  }});
+  if (!orderedArch.length && !(DATA.active_work || []).length && !(DATA.timeline || []).length) {{
+    canvas.appendChild(el("p", {{ className: "muted", textContent: "No modules or updates recorded yet." }}));
+  }}
+  board.appendChild(canvas);
+
+  const dash = el("div", {{ className: "dash-grid" }});
+  ["hero", "connections", "changes", "prs"].forEach(name => {{
+    const titles = {{
+      hero: "Selection",
+      connections: "Connections",
+      changes: "Changes & plans",
+      prs: "Pull requests",
+    }};
+    const slot = el("div", {{ className: "dash-slot " + name, "data-slot": name }});
+    slot.appendChild(el("div", {{ className: "dash-slot-title", textContent: titles[name] }}));
+    slot.appendChild(el("div", {{ className: "dash-slot-body" }}));
+    dash.appendChild(slot);
+  }});
+  board.appendChild(dash);
+  board.__cardOrder = Array.from(canvas.querySelectorAll(".float-card")).map(card => card.dataset.key);
+  root.appendChild(board);
+  return board;
+}}
+
+function setBoardBreadcrumb(slug, activeName, moduleId) {{
+  const entry = slug ? DATA.history_entries[slug] : null;
+  const activeItem = activeName
+    ? (DATA.active_work || []).find(item => item.name === activeName)
+    : null;
+  if (entry) setBreadcrumb([{{ label: "Canvas", href: "#/" }}, {{ label: entry.title }}]);
+  else if (activeItem) setBreadcrumb([{{ label: "Canvas", href: "#/" }}, {{ label: activeTitle(activeItem) }}]);
+  else if (moduleId) {{
+    setBreadcrumb([{{ label: "Canvas", href: "#/" }}, {{ label: archTitle(moduleId) }}]);
+  }} else {{
+    setBreadcrumb([{{ label: "Canvas", href: "#/" }}]);
+  }}
+}}
+
 function renderBoard(root, slug, activeName, moduleId) {{
   slug = slug || "";
   activeName = activeName || "";
   moduleId = moduleId || "";
-  const entry = slug ? DATA.history_entries[slug] : null;
-  if (slug && !entry) {{ renderNotFound(root); return; }}
-  const activeItem = activeName
-    ? (DATA.active_work || []).find(item => item.name === activeName)
-    : null;
-  if (activeName && !activeItem) {{ renderNotFound(root); return; }}
-  if (moduleId) {{
-    const arch = DATA.views.arch[moduleId];
-    if (!arch) {{ renderNotFound(root); return; }}
+  if (slug && !DATA.history_entries[slug]) {{ BOARD = null; renderNotFound(root); return; }}
+  if (activeName && !(DATA.active_work || []).find(item => item.name === activeName)) {{
+    BOARD = null; renderNotFound(root); return;
   }}
-  if (entry) setBreadcrumb([{{ label: "Timeline", href: "#/" }}, {{ label: entry.title }}]);
-  else if (activeItem) setBreadcrumb([{{ label: "Timeline", href: "#/" }}, {{ label: activeTitle(activeItem) }}]);
-  else if (moduleId) {{
-    const archRef = DATA.refs[(DATA.views.arch[moduleId] || {{}}).ref_id];
-    setBreadcrumb([
-      {{ label: "Timeline", href: "#/" }},
-      {{ label: (archRef && archRef.label) || moduleId.split("/").pop() }},
-    ]);
+  if (moduleId && !DATA.views.arch[moduleId]) {{ BOARD = null; renderNotFound(root); return; }}
+
+  setBoardBreadcrumb(slug, activeName, moduleId);
+  if (!BOARD || !BOARD.isConnected) {{
+    root.innerHTML = "";
+    BOARD = buildBoardShell(root);
+  }} else if (BOARD.parentNode !== root) {{
+    root.innerHTML = "";
+    root.appendChild(BOARD);
   }}
-  else setBreadcrumb([{{ label: "Timeline", href: "#/" }}]);
-  if (DATA.intent) root.appendChild(el("p", {{ className: "intent", textContent: DATA.intent }}));
 
-  const board = el("div", {{
-    className: "split-board" + ((slug || activeName || moduleId) ? " is-focus" : ""),
-  }});
-  if (slug) board.dataset.slug = slug;
-  if (activeName) board.dataset.active = activeName;
-  if (moduleId) board.dataset.module = moduleId;
+  const board = BOARD;
+  if (slug) board.dataset.slug = slug; else delete board.dataset.slug;
+  if (activeName) board.dataset.active = activeName; else delete board.dataset.active;
+  if (moduleId) board.dataset.module = moduleId; else delete board.dataset.module;
+  board.classList.toggle("is-focus", !!(slug || activeName || moduleId));
 
-  const left = el("div", {{ className: "split-arch" }});
-  left.appendChild(el("h2", {{ className: "pane-title", textContent: "Architecture" }}));
-  left.appendChild(renderArchitecture({{ nested: true }}));
-  const explain = el("div", {{ className: "connection-panel", id: "connection-panel" }});
-  explain.appendChild(el("div", {{ className: "connection-title", textContent: "Why they’re connected" }}));
-  explain.appendChild(el("div", {{ className: "connection-list" }}));
-  left.appendChild(explain);
-  board.appendChild(left);
-
-  const right = el("div", {{ className: "split-history" }});
-  const rail = el("div", {{ className: "related-rail", id: "related-rail" }});
-  rail.appendChild(el("div", {{ className: "rail-label", textContent: "Related" }}));
-  rail.appendChild(el("div", {{ className: "rail-list" }}));
-  right.appendChild(rail);
-  if (DATA.active_work.length) {{
-    const stack = el("div", {{ className: "stack" }});
-    for (const item of DATA.active_work) stack.appendChild(renderActiveWork(item, item.name === activeName));
-    right.appendChild(homeBand("Active work", stack));
-  }}
-  const history = el("div", {{ className: "stack" }});
-  if (!DATA.timeline.length) {{
-    history.appendChild(el("p", {{ className: "muted", textContent: "No history entries yet." }}));
-  }}
-  for (const item of DATA.timeline) history.appendChild(historyCard(item, item.slug === slug));
-  right.appendChild(homeBand("History", history));
-  board.appendChild(right);
-  root.appendChild(board);
-
-  const paint = () => paintFocus(board);
+  const paint = () => {{
+    if (!board.isConnected) return;
+    if (slug || activeName || moduleId) paintFocus(board);
+    else {{
+      returnCardsToCanvas(board);
+      layoutCanvas(board);
+      setFocusStat("idle");
+      setClearFocusVisible(false);
+      const hint = board.querySelector("#floatHint");
+      if (hint) hint.textContent = "Tap a floating card to arrange its connections into a dashboard.";
+    }}
+  }};
   requestAnimationFrame(() => {{
     paint();
-    const selectedCard = board.querySelector(".history-card.selected, .active-card.selected, .arch-card.selected");
-    if (selectedCard) selectedCard.scrollIntoView({{ block: "nearest" }});
+    const selected = board.querySelector(".float-card.is-selected, .history-card.selected, .active-card.selected, .arch-card.selected");
+    if (selected) selected.scrollIntoView({{ block: "nearest" }});
   }});
   if (window.__bindifyRelayout) window.removeEventListener("resize", window.__bindifyRelayout);
-  window.__bindifyRelayout = paint;
-  window.addEventListener("resize", paint);
+  window.__bindifyRelayout = () => {{
+    if (!board.classList.contains("is-focus")) layoutCanvas(board);
+  }};
+  window.addEventListener("resize", window.__bindifyRelayout);
+}}
+
+function setClearFocusVisible(on) {{
+  const btn = document.getElementById("clearFocus");
+  if (!btn) return;
+  btn.classList.toggle("visible", !!on);
 }}
 
 function nodeLabel(node) {{
@@ -1296,23 +1509,126 @@ function activeImpacts(name) {{
   return Object.values(byId).filter(impact => impact.action === "created" || impact.action === "modified");
 }}
 
-function relatedHistory(impacts) {{
-  const shell = "modules/flutter-app-shell";
-  const ids = impacts.map(impact => impact.id).filter(id => id !== shell);
+function relatedHistory(impacts, options) {{
+  options = options || {{}};
+  const minShared = options.minShared == null ? 1 : options.minShared;
+  const excludeSlug = options.excludeSlug || "";
+  const ids = impacts.map(impact => impact.id);
   const slugs = [];
   for (const [slug, entry] of Object.entries(DATA.history_entries || {{}})) {{
+    if (slug === excludeSlug) continue;
     let shared = 0;
     const seen = {{}};
     for (const impact of entry.arch_impacts || []) {{
-      if (impact.action !== "modified" && impact.action !== "created") continue;
       const id = String(impact.ref_id || "").replace(/^arch\\//, "");
-      if (!id || id === shell || seen[id] || ids.indexOf(id) === -1) continue;
+      if (!id || seen[id] || ids.indexOf(id) === -1) continue;
       seen[id] = true;
       shared += 1;
     }}
-    if (shared >= 2) slugs.push(slug);
+    if (shared >= minShared) slugs.push(slug);
   }}
   return slugs;
+}}
+
+function sharedModuleLabels(impacts, relatedSlug) {{
+  const ids = new Set(impacts.map(impact => impact.id));
+  const entry = DATA.history_entries[relatedSlug] || {{}};
+  const names = [];
+  for (const impact of entry.arch_impacts || []) {{
+    const id = String(impact.ref_id || "").replace(/^arch\\//, "");
+    if (id && ids.has(id)) names.push(archTitle(id));
+  }}
+  return names;
+}}
+
+function collectPrItems(keys) {{
+  const items = [];
+  const seen = {{}};
+  (keys || []).forEach(key => {{
+    if (!key.startsWith("history:")) return;
+    const slug = key.slice("history:".length);
+    const entry = DATA.history_entries[slug];
+    if (!entry || !entry.pr_ref_id) return;
+    const r = DATA.refs[entry.pr_ref_id];
+    if (!r) return;
+    const dedupe = r.route || entry.pr_ref_id;
+    if (seen[dedupe]) return;
+    seen[dedupe] = true;
+    items.push({{
+      ref_id: entry.pr_ref_id,
+      label: r.label,
+      href: r.route,
+      source: timelineTitle(slug),
+    }});
+  }});
+  return items;
+}}
+
+function fillPrSlot(board, items) {{
+  const body = dashSlot(board, "prs");
+  if (!body) return;
+  if (!(items || []).length) {{
+    body.appendChild(el("p", {{ className: "dash-empty", textContent: "No pull requests recorded for this selection." }}));
+    return;
+  }}
+  const list = el("div", {{ className: "pr-list" }});
+  items.forEach(item => {{
+    const row = el("div", {{ className: "pr-item" }});
+    row.appendChild(ref(item.ref_id));
+    row.appendChild(el("span", {{ className: "muted", textContent: item.source }}));
+    list.appendChild(row);
+  }});
+  body.appendChild(list);
+}}
+
+function fillConnectionNotes(board, rows) {{
+  const body = dashSlot(board, "connections");
+  if (!body || !(rows || []).length) return;
+  rows.forEach(row => {{
+    if (!row.note && !row.forceNote) return;
+    const note = connectionNoteText(row.note);
+    const line = el("p", {{
+      className: "connection-note-row" + (note.missing ? " is-missing" : ""),
+    }});
+    line.appendChild(el("strong", {{ textContent: row.title + " · " + relationLabel(row) + ": " }}));
+    line.appendChild(document.createTextNode(note.text));
+    body.appendChild(line);
+  }});
+}}
+
+function syncCardSelection(board, slug, activeName, moduleId) {{
+  board.querySelectorAll(".arch-card").forEach(card => {{
+    card.classList.toggle("selected", !!moduleId && card.dataset.id === moduleId);
+    card.classList.remove("hot", "link", "dim", "modified", "touches", "created");
+  }});
+  board.querySelectorAll(".history-card").forEach(card => {{
+    const on = !!slug && card.dataset.slug === slug;
+    card.classList.toggle("selected", on);
+    card.classList.remove("dim", "linked");
+    if (on) enrichHistoryCard(card, slug);
+  }});
+  board.querySelectorAll(".active-card").forEach(card => {{
+    card.classList.toggle("selected", !!activeName && card.dataset.active === activeName);
+    card.classList.remove("dim");
+  }});
+}}
+
+function enrichHistoryCard(card, slug) {{
+  if (!card || card.dataset.enriched === "1") return;
+  const entry = DATA.history_entries[slug];
+  if (!entry) return;
+  const paragraphs = entry.body && entry.body.length ? entry.body : [];
+  if (paragraphs.length) paragraphs.forEach(text => card.appendChild(markdownParagraph(text)));
+  else {{
+    const summaryList = bullets((DATA.timeline.find(item => item.slug === slug) || {{}}).summaries);
+    if (summaryList) card.appendChild(summaryList);
+  }}
+  const chips = el("div", {{ className: "chip-row" }});
+  if (entry.plan_ref_id) chips.appendChild(planToggle(entry.plan_ref_id));
+  if (entry.updates_ref_id) chips.appendChild(ref(entry.updates_ref_id));
+  if (entry.pr_ref_id) chips.appendChild(ref(entry.pr_ref_id));
+  if (chips.childNodes.length) card.appendChild(chips);
+  card.dataset.enriched = "1";
 }}
 
 function historyForArch(archId) {{
@@ -1522,188 +1838,257 @@ function activeImpactRows(name) {{
 
 function paintFocus(board) {{
   if (!board.isConnected) return;
-  board.querySelectorAll(".impact-tag").forEach(node => node.remove());
-  clearFocusDots(board);
-  board.querySelectorAll(".arch-card").forEach(card => {{
-    card.classList.remove("hot", "link", "dim", "modified", "touches", "created", "selected");
-  }});
-  board.querySelectorAll(".history-card").forEach(card => card.classList.remove("dim", "linked"));
-  board.querySelectorAll(".active-card").forEach(card => card.classList.remove("dim"));
+  returnCardsToCanvas(board);
+  resetCardChrome(board);
   const slug = board.dataset.slug || "";
   const activeName = board.dataset.active || "";
   const moduleId = board.dataset.module || "";
-  const hint = board.querySelector(".arch-hint");
+  const hint = board.querySelector("#floatHint");
+  syncCardSelection(board, slug, activeName, moduleId);
+  board.classList.add("is-focus");
+  setClearFocusVisible(true);
+
+  const keep = [];
+  const connectionRows = [];
+  let focusLabel = "focus";
 
   if (activeName) {{
+    focusLabel = "active";
     const impacts = activeImpactRows(activeName);
-    const byId = {{}};
-    impacts.forEach(impact => {{ byId[impact.id] = impact; }});
-    const selectedCard = board.querySelector('.active-card[data-active="' + CSS.escape(activeName) + '"]')
-      || board.querySelector(".active-card.selected");
-    placeFocusDot(selectedCard, "active", "selected", true);
-    board.querySelectorAll(".arch-card").forEach(card => {{
-      const impact = byId[card.dataset.id];
-      if (impact) {{
-        card.classList.add(impact.action);
-        card.appendChild(el("span", {{ className: "impact-tag", textContent: impact.action }}));
-        placeFocusDot(card, "active", impact.action, false);
-      }} else if (impacts.length) {{
-        card.classList.add("dim");
-      }}
-    }});
     const related = relatedHistory(impacts).filter(s => DATA.history_entries[s]);
-    board.querySelectorAll(".history-card").forEach(card => {{
-      if (related.indexOf(card.dataset.slug) !== -1) {{
-        card.classList.add("linked");
-        placeFocusDot(card, "active", "history", false);
-      }} else if (related.length || impacts.length) {{
-        card.classList.add("dim");
-      }}
-    }});
-    const railItems = impacts.map(impact => ({{
-      kind: "arch",
-      kindLabel: capitalize(impact.action),
-      title: impact.title,
-      href: "#/module/" + impact.id,
-    }})).concat(related.map(relatedSlug => ({{
-      kind: "history",
-      kindLabel: "History",
-      title: timelineTitle(relatedSlug),
-      href: "#/history/" + relatedSlug,
-    }})));
-    fillRelatedRail(board, railItems);
-    fillConnectionPanel(board, impacts.map(impact => ({{
-      title: impact.title,
-      action: impact.action,
-      note: impact.note,
-    }})));
-    setFocusStat("active");
-    if (hint) {{
-      const moduleLabel = impacts.length === 1 ? "module" : "modules";
-      const updateLabel = related.length === 1 ? "related update" : "related updates";
-      hint.textContent = "Focus: " + impacts.length + " " + moduleLabel + " · " + related.length + " " + updateLabel;
+    const selectedKey = "active:" + activeName;
+    keep.push(selectedKey);
+    moveCardToSlot(board, selectedKey, "hero");
+    const selectedWrap = board.querySelector('.float-card[data-key="' + CSS.escape(selectedKey) + '"]');
+    if (selectedWrap) {{
+      selectedWrap.classList.add("is-selected");
+      placeFocusDot(selectedWrap.querySelector(".active-card"), "active", "selected", true);
     }}
-    return;
-  }}
-
-  if (slug) {{
+    impacts.forEach(impact => {{
+      const key = "arch:" + impact.id;
+      keep.push(key);
+      const wrap = moveCardToSlot(board, key, "connections");
+      if (wrap) {{
+        wrap.classList.add("is-related");
+        const card = wrap.querySelector(".arch-card");
+        if (card) {{
+          card.classList.add(impact.action || "modified");
+          card.appendChild(el("span", {{ className: "impact-tag", textContent: impact.action }}));
+          placeFocusDot(card, "active", impact.action, false);
+        }}
+      }}
+      connectionRows.push({{ title: impact.title, action: impact.action, note: impact.note, forceNote: true }});
+    }});
+    related.forEach(relatedSlug => {{
+      const key = "history:" + relatedSlug;
+      keep.push(key);
+      const wrap = moveCardToSlot(board, key, "changes");
+      if (wrap) {{
+        wrap.classList.add("is-related");
+        const card = wrap.querySelector(".history-card");
+        if (card) {{
+          card.classList.add("linked");
+          placeFocusDot(card, "active", "history", false);
+        }}
+      }}
+      const shared = sharedModuleLabels(impacts, relatedSlug);
+      connectionRows.push({{
+        title: timelineTitle(relatedSlug),
+        roleLabel: "Shared module",
+        note: shared.length ? ("Shares " + shared.join(", ")) : "",
+        forceNote: true,
+      }});
+    }});
+    const changesBody = dashSlot(board, "changes");
+    if (changesBody) {{
+      const open = el("button", {{
+        className: "open-full-link", type: "button", textContent: "Open plan steps",
+      }});
+      open.onclick = event => {{
+        event.preventDefault();
+        event.stopPropagation();
+        navigate("#/plan/" + activeName);
+      }};
+      changesBody.appendChild(open);
+      const item = (DATA.active_work || []).find(row => row.name === activeName);
+      if (item && item.plan_ref_id) {{
+        const toggleHost = el("div", {{ className: "chip-row" }});
+        toggleHost.appendChild(planToggle(item.plan_ref_id));
+        changesBody.appendChild(toggleHost);
+      }}
+    }}
+    if (hint) {{
+      hint.textContent = "Dashboard: " + impacts.length + " modules · " + related.length + " shared updates";
+    }}
+  }} else if (slug) {{
+    focusLabel = "history";
     const impacts = historyImpactRows(slug);
-    const byId = {{}};
-    impacts.forEach(impact => {{ byId[impact.id] = impact; }});
-    const selectedCard = board.querySelector('.history-card[data-slug="' + CSS.escape(slug) + '"]');
-    placeFocusDot(selectedCard, "history", "selected", true);
-    board.querySelectorAll(".arch-card").forEach(card => {{
-      const impact = byId[card.dataset.id];
-      if (impact) {{
-        card.classList.add(impact.action);
-        card.appendChild(el("span", {{ className: "impact-tag", textContent: impact.action }}));
-        placeFocusDot(card, "history", impact.action, false);
-      }} else if (impacts.length) {{
-        card.classList.add("dim");
+    const related = relatedHistory(impacts, {{ excludeSlug: slug }});
+    const selectedKey = "history:" + slug;
+    keep.push(selectedKey);
+    moveCardToSlot(board, selectedKey, "hero");
+    const selectedWrap = board.querySelector('.float-card[data-key="' + CSS.escape(selectedKey) + '"]');
+    if (selectedWrap) {{
+      selectedWrap.classList.add("is-selected");
+      placeFocusDot(selectedWrap.querySelector(".history-card"), "history", "selected", true);
+    }}
+    impacts.forEach(impact => {{
+      const key = "arch:" + impact.id;
+      keep.push(key);
+      const wrap = moveCardToSlot(board, key, "connections");
+      if (wrap) {{
+        wrap.classList.add("is-related");
+        const card = wrap.querySelector(".arch-card");
+        if (card) {{
+          card.classList.add(impact.action || "modified");
+          card.appendChild(el("span", {{ className: "impact-tag", textContent: impact.action }}));
+          placeFocusDot(card, "history", impact.action, false);
+        }}
       }}
+      connectionRows.push({{ title: impact.title, action: impact.action, note: impact.note, forceNote: true }});
     }});
-    board.querySelectorAll(".history-card").forEach(card => {{
-      if (card.dataset.slug !== slug && impacts.length) card.classList.add("dim");
+    related.forEach(relatedSlug => {{
+      const key = "history:" + relatedSlug;
+      keep.push(key);
+      const wrap = moveCardToSlot(board, key, "changes");
+      if (wrap) {{
+        wrap.classList.add("is-related");
+        const card = wrap.querySelector(".history-card");
+        if (card) {{
+          card.classList.add("linked");
+          placeFocusDot(card, "history", "history", false);
+        }}
+      }}
+      const shared = sharedModuleLabels(impacts, relatedSlug);
+      connectionRows.push({{
+        title: timelineTitle(relatedSlug),
+        roleLabel: "Shared module",
+        note: shared.length ? ("Shares " + shared.join(", ")) : "",
+        forceNote: true,
+      }});
     }});
-    board.querySelectorAll(".active-card").forEach(card => {{
-      if (impacts.length) card.classList.add("dim");
-    }});
-    fillRelatedRail(board, impacts.map(impact => ({{
-      kind: "arch",
-      kindLabel: capitalize(impact.action),
-      title: impact.title,
-      href: "#/module/" + impact.id,
-    }})));
-    fillConnectionPanel(board, impacts.map(impact => ({{
-      title: impact.title,
-      action: impact.action,
-      note: impact.note,
-    }})));
-    setFocusStat("history");
+    const entry = DATA.history_entries[slug];
+    const changesBody = dashSlot(board, "changes");
+    if (changesBody && entry && entry.plan_ref_id) {{
+      const toggleHost = el("div", {{ className: "chip-row" }});
+      toggleHost.appendChild(planToggle(entry.plan_ref_id));
+      changesBody.appendChild(toggleHost);
+    }}
     if (hint) {{
       const moduleLabel = impacts.length === 1 ? "module" : "modules";
-      hint.textContent = "Focus: " + impacts.length + " " + moduleLabel + " changed by this update";
+      hint.textContent = "Dashboard: " + impacts.length + " " + moduleLabel + " · " + related.length + " shared updates";
     }}
-    return;
-  }}
-
-  if (moduleId) {{
+  }} else if (moduleId) {{
+    focusLabel = "module";
     const neighbors = moduleNeighborEdges(moduleId);
-    const neighborIds = neighbors.map(row => row.id);
     const related = historyForArch(moduleId);
-    board.querySelectorAll(".arch-card").forEach(card => {{
-      if (card.dataset.id === moduleId) {{
+    const activeHits = (DATA.active_work || []).filter(item =>
+      activeImpactRows(item.name).some(impact => impact.id === moduleId)
+    );
+    const selectedKey = "arch:" + moduleId;
+    keep.push(selectedKey);
+    moveCardToSlot(board, selectedKey, "hero");
+    const selectedWrap = board.querySelector('.float-card[data-key="' + CSS.escape(selectedKey) + '"]');
+    if (selectedWrap) {{
+      selectedWrap.classList.add("is-selected");
+      const card = selectedWrap.querySelector(".arch-card");
+      if (card) {{
         card.classList.add("selected", "hot");
         placeFocusDot(card, "arch", "selected", true);
-      }} else if (neighborIds.indexOf(card.dataset.id) !== -1) {{
-        const edge = neighbors.find(row => row.id === card.dataset.id);
-        card.classList.add("link");
-        placeFocusDot(card, "arch", (edge && edge.relation) || "link", false);
-      }} else {{
-        card.classList.add("dim");
       }}
-    }});
-    board.querySelectorAll(".history-card").forEach(card => {{
-      if (related.indexOf(card.dataset.slug) !== -1) {{
-        card.classList.add("linked");
-        placeFocusDot(card, "arch", "history", false);
-      }} else if (related.length) {{
-        card.classList.add("dim");
+    }}
+    neighbors.forEach(row => {{
+      const key = "arch:" + row.id;
+      keep.push(key);
+      const wrap = moveCardToSlot(board, key, "connections");
+      if (wrap) {{
+        wrap.classList.add("is-related");
+        const card = wrap.querySelector(".arch-card");
+        if (card) {{
+          card.classList.add("link");
+          placeFocusDot(card, "arch", row.relation || "link", false);
+        }}
       }}
+      connectionRows.push({{
+        title: archTitle(row.id),
+        relation: row.relation,
+        direction: row.direction,
+        note: row.note,
+        forceNote: true,
+      }});
     }});
-    board.querySelectorAll(".active-card").forEach(card => {{
-      if (related.length) card.classList.add("dim");
-    }});
-    const railItems = [
-      {{
-        kind: "open-full",
-        kindLabel: "Open module details",
-        title: "Open " + archTitle(moduleId),
-        href: "#/arch/" + moduleId,
-      }},
-    ].concat(neighbors.map(row => ({{
-      kind: "arch",
-      kindLabel: relationLabel(row),
-      title: archTitle(row.id),
-      href: "#/module/" + row.id,
-    }}))).concat(related.map(relatedSlug => ({{
-      kind: "history",
-      kindLabel: "History",
-      title: timelineTitle(relatedSlug),
-      href: "#/history/" + relatedSlug,
-    }})));
-    fillRelatedRail(board, railItems);
-    const explain = neighbors.map(row => ({{
-      title: archTitle(row.id),
-      relation: row.relation,
-      direction: row.direction,
-      note: row.note,
-    }})).concat(related.map(relatedSlug => {{
+    related.forEach(relatedSlug => {{
+      const key = "history:" + relatedSlug;
+      keep.push(key);
+      const wrap = moveCardToSlot(board, key, "changes");
+      if (wrap) {{
+        wrap.classList.add("is-related");
+        const card = wrap.querySelector(".history-card");
+        if (card) {{
+          card.classList.add("linked");
+          placeFocusDot(card, "arch", "history", false);
+        }}
+      }}
       const entry = DATA.history_entries[relatedSlug] || {{}};
       const impact = (entry.arch_impacts || []).find(item =>
         String(item.ref_id || "").replace(/^arch\\//, "") === moduleId
       );
-      return {{
+      connectionRows.push({{
         title: timelineTitle(relatedSlug),
-        action: "history",
         roleLabel: "Related update",
         note: (impact && impact.note) || "",
+        forceNote: true,
+      }});
+    }});
+    activeHits.forEach(item => {{
+      const key = "active:" + item.name;
+      keep.push(key);
+      const wrap = moveCardToSlot(board, key, "changes");
+      if (wrap) wrap.classList.add("is-related");
+    }});
+    const changesBody = dashSlot(board, "changes");
+    if (changesBody) {{
+      const open = el("button", {{
+        className: "open-full-link", type: "button",
+        textContent: "Open module details",
+      }});
+      open.onclick = event => {{
+        event.preventDefault();
+        event.stopPropagation();
+        navigate("#/arch/" + moduleId);
       }};
-    }}));
-    fillConnectionPanel(board, explain);
-    setFocusStat("module");
-    if (hint) {{
-      const moduleLabel = neighbors.length === 1 ? "linked module" : "linked modules";
-      const hitLabel = related.length === 1 ? "history hit" : "history hits";
-      hint.textContent = "Focus: " + neighbors.length + " " + moduleLabel + " · " + related.length + " " + hitLabel;
+      changesBody.appendChild(open);
     }}
-    return;
+    if (hint) {{
+      hint.textContent = "Dashboard: " + neighbors.length + " connections · " + related.length + " updates";
+    }}
   }}
 
-  fillRelatedRail(board, []);
-  fillConnectionPanel(board, []);
-  setFocusStat("idle");
-  if (hint) hint.textContent = "Tap a module or update to focus related items.";
+  hideUnrelatedCards(board, keep);
+  fillConnectionNotes(board, connectionRows);
+  const connSlot = board.querySelector('.dash-slot[data-slot="connections"]');
+  const connBody = dashSlot(board, "connections");
+  if (connBody && !connBody.childNodes.length) {{
+    if (connSlot) connSlot.hidden = true;
+  }} else if (connSlot) {{
+    connSlot.hidden = false;
+  }}
+  const changesSlot = board.querySelector('.dash-slot[data-slot="changes"]');
+  const changesBodyFinal = dashSlot(board, "changes");
+  if (changesBodyFinal && !changesBodyFinal.querySelector(".float-card, .chip-row, .open-full-link, .plan-steps")) {{
+    if (changesSlot) changesSlot.hidden = true;
+  }} else if (changesSlot) {{
+    changesSlot.hidden = false;
+  }}
+  const prItems = collectPrItems(keep.concat(slug ? ["history:" + slug] : []));
+  const prSlot = board.querySelector('.dash-slot[data-slot="prs"]');
+  if (!prItems.length) {{
+    if (prSlot) prSlot.hidden = true;
+  }} else {{
+    if (prSlot) prSlot.hidden = false;
+    fillPrSlot(board, prItems);
+  }}
+  setFocusStat(focusLabel);
 }}
 
 function renderHistoryEntry(root, slug) {{
@@ -2027,17 +2412,26 @@ function renderNotFound(root) {{
   ]));
 }}
 
+function isBoardRoute(parts) {{
+  if (!parts.length) return true;
+  return parts[0] === "history" || parts[0] === "active" || parts[0] === "module";
+}}
+
 function route() {{
   const app = document.getElementById("app");
+  const {{ parts }} = parseRoute();
+  if (isBoardRoute(parts)) {{
+    if (!parts.length) {{ renderBoard(app, ""); return; }}
+    if (parts[0] === "history" && parts[1]) {{ renderBoard(app, decodeURIComponent(parts[1])); return; }}
+    if (parts[0] === "active" && parts[1]) {{ renderBoard(app, "", decodeURIComponent(parts[1])); return; }}
+    if (parts[0] === "module" && parts[1]) {{
+      renderBoard(app, "", "", decodeURIComponent(parts.slice(1).join("/"))); return;
+    }}
+  }}
+  BOARD = null;
   app.innerHTML = "";
   setFocusStat("idle");
-  const {{ parts }} = parseRoute();
-  if (!parts.length) {{ renderBoard(app, ""); return; }}
-  if (parts[0] === "history" && parts[1]) {{ renderBoard(app, decodeURIComponent(parts[1])); return; }}
-  if (parts[0] === "active" && parts[1]) {{ renderBoard(app, "", decodeURIComponent(parts[1])); return; }}
-  if (parts[0] === "module" && parts[1]) {{
-    renderBoard(app, "", "", decodeURIComponent(parts.slice(1).join("/"))); return;
-  }}
+  setClearFocusVisible(false);
   if (parts[0] === "plan" && parts[1]) {{ renderPlan(app, parts[1]); return; }}
   if (parts[0] === "step" && parts[1] && parts[2]) {{ renderStep(app, parts[1], parts[2]); return; }}
   if (parts[0] === "arch" && parts[1]) {{
@@ -2049,6 +2443,14 @@ function route() {{
   renderNotFound(app);
 }}
 
+document.getElementById("clearFocus").onclick = () => navigate("#/");
+window.addEventListener("keydown", event => {{
+  if (event.key !== "Escape") return;
+  const {{ parts }} = parseRoute();
+  if (!isBoardRoute(parts) || !parts.length) return;
+  event.preventDefault();
+  navigate("#/");
+}});
 window.addEventListener("hashchange", route);
 fillTopStats();
 route();

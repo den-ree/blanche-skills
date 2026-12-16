@@ -1,6 +1,6 @@
 # Command: regenerate-overview
 
-Build the history dashboard from the tracking vault. Architecture stays on the left, history and active work on the right. Selecting a module, history entry, or active work enters focus mode: unrelated cells dim, related cells keep matched focus dots, impact tags stay on architecture cards, a RELATED rail lists jump targets, and a **Why they’re connected** panel under the architecture grid explains each counterpart. No relationship arrows.
+Build the history dashboard from the tracking vault. Idle view is a floating canvas of module, active-work, and update cards. Selecting a card rearranges it and its direct connections into an in-place dashboard (Connections, Changes & plans, Pull requests) and hides unrelated cards. **Clear focus**, Escape, or Back restores the canvas. No relationship arrows.
 
 ---
 
@@ -54,17 +54,18 @@ Build the history dashboard from the tracking vault. Architecture stays on the l
 
 The page embeds no absolute paths. Paths in its data are relative to the tracking root, and "Open in editor" links resolve at view time against the page's own location. Regenerating from another checkout, worktree or machine gives the same bytes, so a diff in `overview.html` always means the tracking content changed. If you pass `--output`, the page stores where the tracking root sits relative to it. Moving the file afterwards breaks its links, so regenerate it instead.
 
-### Focus and connections
+### Floating canvas and focus dashboard
 
-- Selecting a history card, active card, or module places a filled focus dot on the selection and outlined dots on directly related cards. Dot accent follows the selection (history green, active amber, module blue). Dot shape also marks the role (circle / square / diamond).
-- The **Why they’re connected** panel lists each counterpart’s name, a readable relationship label, and the recorded reason. History notes win; otherwise the matching plan-step Architecture note is reused. When nothing was recorded, the panel still shows the relationship and says no explanation was recorded. Shared history never appears as a module dependency.
-- The Related rail remains for jumps. **Open module details** stays an explicit rail action separate from focusing a module.
+- Idle layout places module, active-work, and history cards on a staggered canvas. Positions are deterministic from layer and timeline order. Subtle hover/focus motion respects `prefers-reduced-motion`.
+- Selecting a card keeps the same card nodes, moves the selection into a hero slot, and groups direct connections, related changes/plans, and recorded PR links into dashboard sections. Unrelated cards leave the layout and keyboard order. Empty sections are omitted.
+- Module focus shows dependencies, consumers, and work that changed or touched the module. Update and active-work focus show affected modules plus other work that shares modules, labeled **Shared module** (never as a dependency). PR chips come only from the selection or its visible related work and are deduplicated by URL.
+- **Clear focus**, Escape, and browser Back restore the canvas. Deep links to `#/module/…`, `#/history/…`, and `#/active/…` open the focused dashboard directly. Module detail, plan, and step pages stay separate routes.
 
 ### Plan → steps → detail
 
 - Expanding a plan chip shows a completed/total count, then an ordered step list with **Logged** / **Planned** states.
 - Each step uses a disclosure button; the detail panel sits outside that button so keyboard users can open the step and still reach its actions.
-- Inline and full-page step panels share one layout: **What changed** (logged) or **Goal** (planned), then **Impact**, **Checks**, architecture change rows, **Files**, and **References**. Planned Done Criteria stay planned; Evidence rows are recorded separately. Missing evidence never looks like a passed check. Meaningful link labels stay plain text in prose; clickable Open / copy controls live in References or Files.
+- Inline and full-page step panels share one layout: **What changed** (logged) or **Goal** (planned), then **Impact**, **Checks**, architecture change rows, **Files**, and **References**. Planned Done Criteria stay planned; Evidence rows are recorded separately. Missing evidence never looks like a passed check.
 
 What the script reads:
 

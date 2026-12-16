@@ -66,6 +66,12 @@ def main() -> None:
     active_step = data["views"]["steps"]["active-only/001"]
     assert active_step["architecture_links"][0]["note"].startswith("active plan seeds")
 
+    modern_pr = data["history_entries"]["shell-focus"].get("pr_ref_id")
+    assert modern_pr, "expected recorded PR on shell-focus"
+    assert data["refs"][modern_pr]["external"] is True
+    assert "docs-cleanup" in data["history_entries"]
+    assert not data["history_entries"]["docs-cleanup"].get("arch_impacts")
+
     print("overview sample assertions passed")
     print(f"  nodes={len(data['architecture']['nodes'])} edges={len(edges)}")
     print(f"  timeline={len(data['timeline'])} active={len(data['active_work'])}")
