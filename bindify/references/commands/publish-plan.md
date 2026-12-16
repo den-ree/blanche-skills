@@ -2,7 +2,7 @@
 
 Kick off execution on the **product** repo: put approved `wip-docs/` on a per-plan product branch, push it, and open a **draft** pull request so an **executor** can start (`iterate-planning-mode`) via automation, PR comment, or a human ask.
 
-The agent that runs `publish-plan` is the **orchestrator (planner)**. It must **not** implement the plan. It returns a handoff and stops — no polling. Durable Bindify migration still happens later via `publish-bindify-pr` / `log-pr`.
+The agent that runs `publish-plan` is the **orchestrator (planner)**. It must **not** implement the plan. It returns a handoff and stops — no polling. Durable Bindify migration and final logs happen later via `publish-bindify-pr` (which runs `log-pr` inside packaging).
 
 Handoff fields and trigger examples: `references/docs/roles-triggers-and-handoffs.md`. Project **Agents** defaults: tracking `project/profile.md`.
 
@@ -187,14 +187,14 @@ main  or  release/*
      - `Executor: remote` → start / await the remote agent with this handoff
      - `Executor: local` → ask this desktop session to run `iterate-planning-mode` when ready
      - `Executor: off` → human implements or starts an agent later
-   - Remind: package **per plan** with `log-pr` / `publish-bindify-pr` on the plan head after review settles and human sign-off, **before** the plan PR merges into its base. Feature → `main` is a human PR outside bindify.
+   - Remind: package **per plan** with `publish-bindify-pr` on the plan head after review settles and human sign-off, **before** the plan PR merges into its base (tracking PR first, then product WIP cleanup). Feature → `main` is a human PR outside bindify.
 
 8. Orchestrator gate (mandatory for the agent that ran `publish-plan`)
    - **Do not** run `iterate-planning-mode`, edit product code, mark the PR ready, or poll `gh pr view` in a wait loop.
    - Implementation belongs to the configured executor (remote, later local ask, or human-started agent).
    - Local execute is allowed only when the human **explicitly** asks in this (or a later) turn — then follow `iterate-planning-mode` with the same draft-PR branch lock.
    - Ready-for-review starts **`review-plan`** (orchestrator or separate reviewer per profile) — not more planning implementation. Do not append fix steps or create `plan-fixes/` from this command.
-   - After review settles and human sign-off, the orchestrator may `log-pr` / `publish-bindify-pr` — still not re-implement steps already done.
+   - After review settles and human sign-off, the orchestrator may `publish-bindify-pr` — still not re-implement steps already done.
 
 ---
 

@@ -23,10 +23,10 @@ Never open tracking looking for skill commands or templates.
 
 | Role | Who | Read |
 |---|---|---|
-| **Orchestrator** (planner + packager; may review or locally execute when asked) | Human + desktop Claude by default | `working-style.md`, `roles-triggers-and-handoffs.md`, planning commands through `publish-plan`, then `log-pr` / `publish-bindify-pr` after sign-off |
+| **Orchestrator** (planner + packager; may review or locally execute when asked) | Human + desktop Claude by default | `working-style.md`, `roles-triggers-and-handoffs.md`, planning commands through `publish-plan`, then `publish-bindify-pr` after sign-off (runs `log-pr` inside packaging) |
 | **Executor** | Optional remote agent, or orchestrator when human explicitly asks | `working-style.md`, `iterate-planning-mode`, `summarize-work-for-updates`, `next_step.py`, `generate-verify` on finish |
 | **Reviewer** | Orchestrator in a separate task, or another agent | `review-plan` (build/CI gate + one fixes round) |
-| **Packager** | Usually the orchestrator | `log-pr`, `publish-bindify-pr`, `generate-history-summary` |
+| **Packager** | Usually the orchestrator | `publish-bindify-pr` (includes `log-pr` + history refresh), `generate-history-summary` when refreshing alone |
 
 Project defaults for executor/reviewer live in tracking `project/profile.md` (**Agents**). See `configure-project`.
 
@@ -66,7 +66,7 @@ Project defaults for executor/reviewer live in tracking `project/profile.md` (**
 - Never modify existing plan steps during apply. Execution state → `updates.md`. `review-plan` may append steps on `plan-fixes/` only.
 - Every update entry needs Impact & Connections + Architecture. Append-only for `updates.md` and `hotfixes.md`.
 - Architecture `Responsibility` is human-owned. `scan-architecture fill` appends change-log lines and edges only — and runs at packaging, not per step.
-- Package **per plan** on the plan head after sign-off, **before** the plan PR merges into its base. Feature → main is human, outside bindify. History `merged` = plan PR into its base.
+- Package **per plan** with `publish-bindify-pr` on the plan head after sign-off, **before** the plan PR merges into its base: open the tracking PR first (migrated docs + logs + history), then update the existing product PR (WIP cleanup + gitlink). Do not wait for tracking merge. Feature → main is human, outside bindify. History `pr-open` at package; `merged` = plan PR into its base.
 - Brief ≤ 150 words. Proposal: Primer ≤ 300 words (+ table); Risks ≤ 3 bullets. Primer teaches the technology; project choices are facts in `In this project`.
 - Prototype-first for user-facing features; Prototype steps carry a human checkpoint.
 - Repo-relative paths only. No code dumps in context files.
@@ -84,7 +84,7 @@ Project defaults for executor/reviewer live in tracking `project/profile.md` (**
 | apply | plan + updates | executor via iterate (remote or local when asked) |
 | verify | verify.md | human checklist |
 | review | ready plan PR | reviewer via review-plan |
-| package | migrate + history | packager |
+| package | tracking PR (migrate + log + history) then product WIP cleanup | packager via `publish-bindify-pr` |
 | abandon | history abandoned | human-triggered abandon-plan |
 
 ## What to read next

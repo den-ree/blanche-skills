@@ -54,7 +54,7 @@ If the active feature still lives only in `wip-docs/` and has not migrated yet, 
    - Invoke `update-links` to refresh backlinks and `## Related` sections
 
 4. Commit
-   - Prefer committing the Bindify tracking change together with packaging (`publish-bindify-pr`) when a product PR is imminent
+   - Prefer finishing via packaging (`publish-bindify-pr`) when a product PR is imminent so the tracking PR and any gitlink bump stay one action
    - Otherwise commit on the **product** branch named by `BRANCH_NAME` / current branch / active `plan/<name>` — not a Bindify-only `plan/` branch from the old mid-flight snapshot model
    - If the tracking folder is a submodule, stage the submodule pointer update on that same product branch
    - Fallback to tracking `main` only when the human explicitly wants a standalone hotfix log with no active product plan branch

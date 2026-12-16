@@ -4,6 +4,8 @@ Filesystem-based coordination for AI agents working on software — brief, propo
 
 Compatible with any AI coding tool that supports the [Agent Skills open format](https://agentskills.io/home).
 
+**Source repo:** [den-ree/blanche-skills](https://github.com/den-ree/blanche-skills). The Claude marketplace ID stays `bindify@bindify-skill`.
+
 ## Who this is for
 
 - Humans running a desktop Claude (or similar) as the **orchestrator**, with an optional remote **executor** and a flexible **reviewer** (same orchestrator or another agent).
@@ -17,7 +19,7 @@ Compatible with any AI coding tool that supports the [Agent Skills open format](
 Install this skill with a single command:
 
 ```bash
-npx skills add https://github.com/den-ree/bindify-skill --skill bindify
+npx skills add https://github.com/den-ree/blanche-skills --skill bindify
 ```
 
 Then ask your agent to use the bindify skill, for example:
@@ -31,7 +33,7 @@ Then ask your agent to use the bindify skill, for example:
 1. Add the marketplace:
 
    ```bash
-   /plugin marketplace add den-ree/bindify-skill
+   /plugin marketplace add den-ree/blanche-skills
    ```
 
 2. Install the skill:
@@ -53,7 +55,7 @@ To provide this skill to everyone working in a repository, add `.claude/settings
     "bindify-skill": {
       "source": {
         "source": "github",
-        "repo": "den-ree/bindify-skill"
+        "repo": "den-ree/blanche-skills"
       }
     }
   }
@@ -65,19 +67,32 @@ To provide this skill to everyone working in a repository, add `.claude/settings
 Install via [pi](https://github.com/mariozechner/pi-mono):
 
 ```bash
-pi install https://github.com/den-ree/bindify-skill
+pi install https://github.com/den-ree/blanche-skills
 ```
 
-The skill is available automatically in pi sessions.
+The skill is available automatically in pi sessions (`package.json` registers `./bindify` under `pi.skills`).
 
 ### Option D: Manual install
 
-1. Clone this repository.
+1. Clone this repository:
+
+   ```bash
+   git clone https://github.com/den-ree/blanche-skills.git
+   ```
+
 2. Install or symlink the `bindify/` folder following your tool's skills installation docs:
    - [Codex: Where to save skills](https://developers.openai.com/codex/skills/#where-to-save-skills)
    - [Claude: Using Skills](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview)
    - [Cursor: Enabling Skills](https://cursor.com/docs/context/skills#enabling-skills)
 3. Ask your agent to use the **bindify** skill when coordinating multi-step work.
+
+### First-use check
+
+After install, confirm the skill loads, then set up the **host project** (install ≠ project setup):
+
+1. Ask the agent to open `bindify/SKILL.md` and name one command (e.g. `configure-project`).
+2. In the product repo, run `configure-project` so tracking `.bindify/` or `bindify/` gets `project/profile.md` (including **Agents**) and `project/environment.md`.
+3. For agent-authored PRs only: create your own GitHub App and put `BINDIFY_GITHUB_APP_*` secrets where agents run — see `bindify/references/docs/github-app.md`. Planning and local chat work without App credentials; `gh pr create` for agent PRs does not.
 
 **How to verify:** Your agent should reference `bindify/SKILL.md`, load command files from `bindify/references/commands/` on demand, and follow the plan → propose → apply → verify pipeline.
 
@@ -104,7 +119,7 @@ human + orchestrator dialogue
         ↓
    wip-docs/<feature>/<plan>/verify.md     ← human checklist
         ↓
-   publish-bindify-pr     ← migrate that plan into Bindify development/...
+   publish-bindify-pr     ← one packaging action: tracking PR (logs + history) then product WIP cleanup
 ```
 
 `wip-docs/<feature>/coordinator.md` is the shared journal for every plan of that feature.

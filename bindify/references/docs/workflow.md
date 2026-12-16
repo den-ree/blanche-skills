@@ -23,9 +23,9 @@ main  or  release/*
 - Merge a plan PR into the feature branch with a merge commit. After the earlier plan merges, the later pull request contains only the later plan.
 - Executor commits only on the draft head. Never creates branches.
 - `review-plan` may append fix steps on `plan-fixes/` once.
-- Package **per plan** on the plan head after sign-off, **before** the plan PR merges into its base.
+- Package **per plan** with `publish-bindify-pr` on the plan head after sign-off, **before** the plan PR merges into its base: tracking PR (migrate + `log-pr` + history) first, then product WIP cleanup + gitlink on the **same** product PR. Tracking merge is not required for cleanup.
 - Feature → `main` / `release/*` is a **human** PR outside bindify.
-- History `merged` = plan PR merged into its base.
+- History `pr-open` at package; `merged` = plan PR merged into its base.
 
 ```mermaid
 flowchart LR
@@ -71,18 +71,20 @@ sequenceDiagram
     Reviewer->>Reviewer: review-plan
     Reviewer-->>Executor: plan-fixes draft when needed
     Human->>Orchestrator: sign-off, package
-    Orchestrator->>Tracking: log-pr, publish-bindify-pr
+    Orchestrator->>Tracking: publish-bindify-pr opens tracking PR
+    Orchestrator->>Orchestrator: same product PR drops wip-docs
+    Note over Orchestrator,Tracking: no wait for tracking merge
     Human->>Human: merge plan into feature
     Human->>Human: feature into main outside bindify
 ```
 
-**Orchestrator (planner + packager):** draft-brief → generate-proposal → save-agent-plan → publish-plan → handoff → package after sign-off. May run `review-plan` or local `iterate-planning-mode` when the human asks / project profile says so.
+**Orchestrator (planner + packager):** draft-brief → generate-proposal → save-agent-plan → publish-plan → handoff → `publish-bindify-pr` after sign-off. May run `review-plan` or local `iterate-planning-mode` when the human asks / project profile says so.
 
 **Executor:** iterate-planning-mode (loop or one step) → summarize-work-for-updates → finish path. Same draft-PR branch lock for remote and local runs.
 
 **Reviewer:** review-plan (build/CI gate + scope) → optional plan-fixes draft. May be the orchestrator or a separate agent.
 
-**Packager:** log-pr + publish-bindify-pr on the plan head before merge.
+**Packager:** `publish-bindify-pr` on the plan head before merge (runs `log-pr` inside; tracking PR then product cleanup).
 
 ---
 

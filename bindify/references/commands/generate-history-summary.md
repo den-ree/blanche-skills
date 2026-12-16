@@ -23,8 +23,8 @@ Use the skill template `references/templates/history-entry.md` for the card shap
 
 Typical timing:
 - `in-progress` mode: right after the draft `plan/<leaf>`, `plan-iteration-N/<leaf>`, or `plan-fixes/*` PR URL exists
-- `pr-open` mode: after the plan PR is ready for review, once `verify.md` exists
-- `merged` mode: after the **plan PR merges into its base** (`feature/*` or the previous plan/iteration branch) — not after feature → `main`
+- `pr-open` mode: at packaging (`publish-bindify-pr` / `log-pr`) after sign-off — durable links point at migrated `development/...` when migration ran
+- `merged` mode: after the **plan PR merges into its base** (`feature/*` or the previous plan/iteration branch) — not after feature → `main`, and not when the tracking log PR opens
 - `abandoned` mode: after `abandon-plan` closes the plan
 
 ---

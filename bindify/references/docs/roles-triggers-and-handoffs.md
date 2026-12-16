@@ -8,10 +8,10 @@ Portable contract for who runs which Bindify command. The protocol is filesystem
 
 | Role | Who | Commands | Must not |
 |---|---|---|---|
-| **Orchestrator** | Human + desktop Claude (default) | Plan (`draft-brief` → `generate-proposal` → `save-agent-plan` → `publish-plan`), package (`log-pr`, `publish-bindify-pr`), optional `review-plan` | Implement after `publish-plan` unless the human explicitly asks for local execute |
+| **Orchestrator** | Human + desktop Claude (default) | Plan (`draft-brief` → `generate-proposal` → `save-agent-plan` → `publish-plan`), package (`publish-bindify-pr`), optional `review-plan` | Implement after `publish-plan` unless the human explicitly asks for local execute |
 | **Executor** | Optional remote agent, or the same desktop session when the human asks | `iterate-planning-mode` (+ `summarize-work-for-updates`, finish → `generate-verify` + `gh pr ready`) | Create branches; edit existing plan steps; run `review-plan` |
 | **Reviewer** | Orchestrator in a separate task, or another agent | `review-plan` only | Implement fixes; start a second automatic `plan-fixes/` round |
-| **Packager** | Usually the orchestrator after human sign-off | `log-pr`, `publish-bindify-pr`, `generate-history-summary` | Run during apply |
+| **Packager** | Usually the orchestrator after human sign-off | `publish-bindify-pr` (includes `log-pr` + history), `generate-history-summary` when refreshing alone | Run during apply |
 | **Human** | Always | Approve proposal, checkpoint go-ahead, sign `verify.md`, merge plan → feature, feature → main | — |
 
 Command names stay planner/executor/reviewer/packager in procedure text. **Orchestrator** is the host that wears planner (+ packager) and may wear reviewer or local executor when asked.
@@ -64,7 +64,7 @@ Checkpoint resume: executor stops after a human checkpoint; resume only when `CH
 2. If `Executor: local` (or human overrides): human asks to execute → same session runs `iterate-planning-mode` with the draft PR lock.
 3. If remote executor: automation or human starts that agent with the handoff payload.
 4. When the plan PR is ready: orchestrator runs `review-plan`, or a separate reviewer agent does.
-5. Human signs `verify.md` → orchestrator packages.
+5. Human signs `verify.md` → orchestrator runs `publish-bindify-pr`: tracking PR (migrate + logs + history) first, then the same product PR drops that plan's `wip-docs/` and bumps the gitlink. Do not wait for tracking merge.
 
 ---
 
