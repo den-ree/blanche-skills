@@ -5,7 +5,7 @@ date: 2026-03-01
 tags:
   - history
   - overview
-pr: ""
+pr: "https://github.com/example/demo/pull/42"
 merge: ""
 plan: "[[development/features/demo/plans/modern-plan/brief.md]]"
 updates: "[[development/features/demo/plans/modern-plan/updates.md]]"
