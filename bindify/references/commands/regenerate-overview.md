@@ -56,7 +56,7 @@ The page embeds no absolute paths. Paths in its data are relative to the trackin
 
 ### Floating canvas and focus dashboard
 
-- Idle layout keeps **Architecture** on the left and **Active & history** on the right. Cards float within their own zone (staggered, non-overlapping). Subtle motion respects `prefers-reduced-motion`.
+- Idle layout keeps **Architecture** on the left (modules grouped by layer bands) and **Active & history** on the right (active first, then history in timeline order). Subtle motion respects `prefers-reduced-motion`.
 - Selecting a card keeps the same nodes and **FLIP-animates** them into dashboard slots in place (Selection, Connections, Changes & plans, Pull requests). Zones stay separated — modules do not mix into the work column. Unrelated cards fade aside. Empty PR sections are omitted.
 - Module focus shows dependencies, consumers, and work that changed or touched the module. Update and active-work focus show affected modules plus other work that shares modules, labeled **Shared module** (never as a dependency). PR chips come only from the selection or its visible related work and are deduplicated by URL.
 - **Clear focus**, Escape, and browser Back restore the canvas. Deep links to `#/module/…`, `#/history/…`, and `#/active/…` open the focused dashboard directly. Module detail, plan, and step pages stay separate routes.

@@ -110,12 +110,39 @@ a {{ color: var(--arch); }}
   margin: 0; font-size: .8rem; font-weight: 700; color: var(--text);
 }}
 .zone-surface {{
-  position: relative; flex: 1; min-height: 420px;
+  position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .65rem;
+}}
+.layer-band {{
+  display: flex; flex-direction: column; gap: .4rem;
+  padding-top: .45rem; border-top: 1px solid var(--frame);
+}}
+.zone-surface > .layer-band:first-child {{ padding-top: 0; border-top: none; }}
+.layer-band .layer-label {{ margin: 0; font-size: .72rem; color: var(--muted); }}
+.layer-nodes {{
+  display: flex; flex-wrap: wrap; gap: .55rem .6rem; align-items: flex-start;
+}}
+.work-band {{
+  display: flex; flex-direction: column; gap: .45rem;
+}}
+.work-band + .work-band {{
+  margin-top: .2rem; padding-top: .65rem; border-top: 1px solid var(--frame);
+}}
+.work-band .band-label {{
+  margin: 0; font-size: .72rem; color: var(--muted);
+}}
+.work-stack {{
+  display: flex; flex-direction: column; gap: .45rem;
+}}
+.float-board:not(.is-focus) .zone-arch .float-card {{
+  position: relative; width: min(190px, 100%); left: auto; top: auto;
+}}
+.float-board:not(.is-focus) .zone-work .float-card {{
+  position: relative; width: 100%; left: auto; top: auto;
 }}
 .float-card {{
-  position: absolute; z-index: 1; width: min(210px, calc(100% - 1.2rem));
-  transition: box-shadow .2s ease, border-color .15s ease, background .15s ease, opacity .28s ease;
-  will-change: transform, opacity, left, top;
+  z-index: 1;
+  transition: box-shadow .2s ease, border-color .15s ease, background .15s ease, opacity .28s ease, transform .35s cubic-bezier(.2,.8,.2,1);
+  will-change: transform, opacity;
 }}
 .float-card.is-animating {{ z-index: 8; pointer-events: none; }}
 .float-card.is-hidden {{
@@ -450,9 +477,14 @@ button.uml-box:hover {{ border-color: var(--arch); background: var(--arch-soft);
 
 .arch-diagram {{ background: var(--panel); border: 1px solid var(--frame); border-radius: calc(var(--radius) + 2px); padding: .9rem 1rem; }}
 .arch-system {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
-.layer-band {{ margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--frame); }}
-.layer-label {{ font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }}
-.layer-nodes, .standards-nodes {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
+.arch-diagram .layer-band, .arch-nested .layer-band {{
+  margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--frame);
+}}
+.arch-diagram > .layer-band:first-child, .arch-nested > .layer-band:first-child {{
+  margin-top: 0; padding-top: 0; border-top: none;
+}}
+.arch-diagram .layer-label, .arch-nested .layer-label {{ font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }}
+.arch-diagram .layer-nodes, .arch-nested .layer-nodes, .standards-nodes {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
 
 @media (max-width: 900px) {{
   .topbar {{ flex-direction: column; align-items: flex-start; }}
@@ -1215,33 +1247,12 @@ function playFlip(board, first) {{
   }});
 }}
 
-function layoutZone(surface, cards, options) {{
-  options = options || {{}};
-  const width = surface.clientWidth || 320;
-  const cols = options.cols || (width < 340 ? 1 : (width < 520 ? 2 : 3));
-  const gapX = 14;
-  const gapY = 18;
-  const cardW = Math.min(options.maxW || 200, Math.floor((width - gapX * (cols - 1)) / cols));
-  const colBottoms = Array.from({{ length: cols }}, () => 8);
-  let maxBottom = 80;
-  cards.forEach((card, index) => {{
-    const col = index % cols;
-    const x = col * (cardW + gapX) + (col * 5) % 9;
-    const y = colBottoms[col] + (col % 2 === 1 ? 12 : 0);
-    card.style.left = x + "px";
-    card.style.top = y + "px";
-    card.style.width = cardW + "px";
-    card.style.position = "absolute";
-    card.style.transform = prefersReducedMotion()
-      ? "none"
-      : "translateY(" + ((index % 4) - 1.5) * 2 + "px)";
-    card.classList.remove("is-hidden", "is-selected", "is-related", "is-animating");
-    card.removeAttribute("aria-hidden");
-    const height = Math.max(card.offsetHeight || 110, 110);
-    colBottoms[col] = y + height + gapY;
-    maxBottom = Math.max(maxBottom, colBottoms[col]);
+function clearIdleBands(surface) {{
+  if (!surface) return;
+  Array.from(surface.querySelectorAll(".layer-band, .work-band")).forEach(band => {{
+    Array.from(band.querySelectorAll(".float-card")).forEach(card => surface.appendChild(card));
+    band.remove();
   }});
-  surface.style.minHeight = Math.max(options.minH || 280, maxBottom + 12) + "px";
 }}
 
 function homeZoneForCard(board, card) {{
@@ -1251,9 +1262,11 @@ function homeZoneForCard(board, card) {{
 }}
 
 function returnCardsToZones(board) {{
+  const archSurface = board.querySelector(".zone-arch .zone-surface");
+  const workSurface = board.querySelector(".zone-work .zone-surface");
+  const byKey = {{}};
   board.querySelectorAll(".float-card").forEach(card => {{
-    const zone = homeZoneForCard(board, card);
-    if (zone) zone.appendChild(card);
+    byKey[card.dataset.key] = card;
     card.classList.remove("is-hidden", "is-selected", "is-related", "is-animating");
     card.removeAttribute("aria-hidden");
     card.style.transition = "";
@@ -1264,11 +1277,135 @@ function returnCardsToZones(board) {{
     card.style.width = "";
     card.style.height = "";
   }});
+  // Restore the original build order so layer/timeline stacks stay stable after focus.
+  const order = board.__cardOrder || Object.keys(byKey);
+  order.forEach(key => {{
+    const card = byKey[key];
+    if (!card) return;
+    const zone = homeZoneForCard(board, card);
+    if (zone) zone.appendChild(card);
+    delete byKey[key];
+  }});
+  Object.values(byKey).forEach(card => {{
+    const zone = homeZoneForCard(board, card);
+    if (zone) zone.appendChild(card);
+  }});
+  clearIdleBands(archSurface);
+  clearIdleBands(workSurface);
   board.querySelectorAll(".dash-extras").forEach(node => {{ node.innerHTML = ""; }});
   board.querySelectorAll('.zone[data-slot="hero"] .dash-slot-body, .zone[data-slot="prs"] .dash-slot-body').forEach(body => {{
     body.innerHTML = "";
   }});
   board.querySelectorAll(".zone-hero, .zone-prs").forEach(zone => {{ zone.hidden = false; }});
+}}
+
+function layoutArchitectureLayers(board, surface) {{
+  if (!surface) return;
+  clearIdleBands(surface);
+  const cards = Array.from(surface.querySelectorAll(".float-card"));
+  const layerOf = board.__layerOf || {{}};
+  const layerOrder = board.__layerOrder || [];
+  const byLayer = {{}};
+  const leftovers = [];
+  cards.forEach(card => {{
+    const id = (card.dataset.key || "").replace(/^arch:/, "");
+    const layer = layerOf[id] || card.dataset.layer || "";
+    if (!layer) {{ leftovers.push(card); return; }}
+    if (!byLayer[layer]) byLayer[layer] = [];
+    byLayer[layer].push(card);
+  }});
+  const orderedLayers = layerOrder.filter(layer => byLayer[layer] && byLayer[layer].length);
+  Object.keys(byLayer).forEach(layer => {{
+    if (!orderedLayers.includes(layer)) orderedLayers.push(layer);
+  }});
+  const cardOrder = board.__cardOrder || [];
+  orderedLayers.forEach(layer => {{
+    const band = el("div", {{ className: "layer-band", "data-layer": layer }});
+    band.appendChild(el("div", {{ className: "layer-label", textContent: layer }}));
+    const nodes = el("div", {{ className: "layer-nodes" }});
+    const layerCards = byLayer[layer].slice().sort((a, b) => {{
+      const ai = cardOrder.indexOf(a.dataset.key);
+      const bi = cardOrder.indexOf(b.dataset.key);
+      return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+    }});
+    layerCards.forEach((card, index) => {{
+      card.style.position = "relative";
+      card.style.left = "";
+      card.style.top = "";
+      card.style.width = "";
+      card.style.transform = prefersReducedMotion()
+        ? "none"
+        : "translateY(" + ((index % 3) - 1) * 2 + "px)";
+      nodes.appendChild(card);
+    }});
+    band.appendChild(nodes);
+    surface.appendChild(band);
+  }});
+  if (leftovers.length) {{
+    const band = el("div", {{ className: "layer-band", "data-layer": "other" }});
+    band.appendChild(el("div", {{ className: "layer-label", textContent: "Modules" }}));
+    const nodes = el("div", {{ className: "layer-nodes" }});
+    leftovers.forEach(card => {{
+      card.style.position = "relative";
+      card.style.transform = "none";
+      nodes.appendChild(card);
+    }});
+    band.appendChild(nodes);
+    surface.appendChild(band);
+  }}
+  surface.style.minHeight = "";
+}}
+
+function layoutWorkTimeline(board, surface) {{
+  if (!surface) return;
+  clearIdleBands(surface);
+  const cards = Array.from(surface.querySelectorAll(".float-card"));
+  const active = [];
+  const history = [];
+  cards.forEach(card => {{
+    if (card.dataset.kind === "active") active.push(card);
+    else history.push(card);
+  }});
+  // Keep history in DATA.timeline order (newest-first as indexed).
+  const timelineOrder = (DATA.timeline || []).map(item => "history:" + item.slug);
+  history.sort((a, b) => {{
+    const ai = timelineOrder.indexOf(a.dataset.key);
+    const bi = timelineOrder.indexOf(b.dataset.key);
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+  }});
+  const activeOrder = (DATA.active_work || []).map(item => "active:" + item.name);
+  active.sort((a, b) => {{
+    const ai = activeOrder.indexOf(a.dataset.key);
+    const bi = activeOrder.indexOf(b.dataset.key);
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+  }});
+  if (active.length) {{
+    const band = el("div", {{ className: "work-band", "data-band": "active" }});
+    band.appendChild(el("div", {{ className: "band-label", textContent: "Active" }}));
+    const stack = el("div", {{ className: "work-stack" }});
+    active.forEach(card => {{
+      card.style.position = "relative";
+      card.style.width = "100%";
+      card.style.transform = "none";
+      stack.appendChild(card);
+    }});
+    band.appendChild(stack);
+    surface.appendChild(band);
+  }}
+  if (history.length) {{
+    const band = el("div", {{ className: "work-band", "data-band": "history" }});
+    band.appendChild(el("div", {{ className: "band-label", textContent: "History" }}));
+    const stack = el("div", {{ className: "work-stack" }});
+    history.forEach(card => {{
+      card.style.position = "relative";
+      card.style.width = "100%";
+      card.style.transform = "none";
+      stack.appendChild(card);
+    }});
+    band.appendChild(stack);
+    surface.appendChild(band);
+  }}
+  surface.style.minHeight = "";
 }}
 
 function layoutCanvas(board, options) {{
@@ -1278,18 +1415,8 @@ function layoutCanvas(board, options) {{
   returnCardsToZones(board);
   const archSurface = board.querySelector(".zone-arch .zone-surface");
   const workSurface = board.querySelector(".zone-work .zone-surface");
-  const archCards = Array.from((archSurface || {{}}).querySelectorAll(":scope > .float-card") || []);
-  const workCards = Array.from((workSurface || {{}}).querySelectorAll(":scope > .float-card") || []);
-  const order = board.__cardOrder || [];
-  const sortCards = list => list.sort((a, b) => {{
-    const ai = order.indexOf(a.dataset.key);
-    const bi = order.indexOf(b.dataset.key);
-    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
-  }});
-  sortCards(archCards).forEach(card => archSurface.appendChild(card));
-  sortCards(workCards).forEach(card => workSurface.appendChild(card));
-  if (archSurface) layoutZone(archSurface, archCards, {{ maxW: 190, minH: 320 }});
-  if (workSurface) layoutZone(workSurface, workCards, {{ maxW: 220, cols: workSurface.clientWidth < 360 ? 1 : 2, minH: 320 }});
+  layoutArchitectureLayers(board, archSurface);
+  layoutWorkTimeline(board, workSurface);
 }}
 
 function slotBody(board, slot) {{
@@ -1376,6 +1503,10 @@ function buildBoardShell(root) {{
       layerOf[node.id] = node.layer;
       if (!layerOrder.includes(node.layer)) layerOrder.push(node.layer);
     }}
+    if (!layerOf[node.id] && (node.type === "standard" || node.type === "pattern" || String(node.id).startsWith("standards/"))) {{
+      layerOf[node.id] = "Standards";
+      if (!layerOrder.includes("Standards")) layerOrder.push("Standards");
+    }}
   }});
   const orderedArch = [];
   layerOrder.forEach(layer => {{
@@ -1383,11 +1514,14 @@ function buildBoardShell(root) {{
   }});
   archNodes.forEach(n => {{ if (!orderedArch.includes(n)) orderedArch.push(n); }});
   orderedArch.forEach(node => {{
-    archSurface.appendChild(wrapFloatCard(archCard(node), "arch:" + node.id, "arch"));
+    const card = wrapFloatCard(archCard(node), "arch:" + node.id, "arch");
+    if (layerOf[node.id]) card.dataset.layer = layerOf[node.id];
+    archSurface.appendChild(card);
   }});
   (DATA.active_work || []).forEach(item => {{
     workSurface.appendChild(wrapFloatCard(renderActiveWork(item, false), "active:" + item.name, "active"));
   }});
+  // Timeline order is newest-first, matching the original history stack.
   (DATA.timeline || []).forEach(item => {{
     workSurface.appendChild(wrapFloatCard(historyCard(item, false), "history:" + item.slug, "history"));
   }});
@@ -1399,6 +1533,8 @@ function buildBoardShell(root) {{
   }}
 
   board.appendChild(stage);
+  board.__layerOf = layerOf;
+  board.__layerOrder = layerOrder;
   board.__cardOrder = Array.from(board.querySelectorAll(".float-card")).map(card => card.dataset.key);
   root.appendChild(board);
   return board;
