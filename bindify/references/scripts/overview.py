@@ -88,51 +88,93 @@ a {{ color: var(--arch); }}
 /* Floating canvas board */
 .float-board {{
   position: relative; border: 1px solid var(--frame); background:
-    radial-gradient(ellipse at 20% 10%, rgba(37,99,235,.05), transparent 42%),
-    radial-gradient(ellipse at 80% 80%, rgba(5,150,105,.05), transparent 40%),
+    radial-gradient(ellipse at 18% 8%, rgba(37,99,235,.05), transparent 42%),
+    radial-gradient(ellipse at 82% 86%, rgba(5,150,105,.05), transparent 40%),
     var(--panel);
-  border-radius: calc(var(--radius) + 2px); overflow: hidden; min-height: 620px;
+  border-radius: calc(var(--radius) + 2px); overflow: hidden;
 }}
 .float-board.is-focus {{ border-color: var(--arch); box-shadow: 0 0 0 3px var(--arch-ring); }}
 .float-hint {{
-  margin: 0; padding: .75rem 1rem 0; font-size: .78rem; color: var(--muted);
+  margin: 0; padding: .75rem 1rem .15rem; font-size: .78rem; color: var(--muted);
 }}
-.float-canvas {{
-  position: relative; width: 100%; min-height: 560px; padding: 1rem;
+.board-stage {{
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .9fr);
+  gap: 0; min-height: 560px;
+}}
+.zone {{
+  position: relative; min-width: 0; padding: .75rem .9rem 1rem;
+  display: flex; flex-direction: column; gap: .55rem;
+}}
+.zone-arch {{ border-right: 1px solid var(--frame); }}
+.zone-label {{
+  margin: 0; font-size: .8rem; font-weight: 700; color: var(--text);
+}}
+.zone-surface {{
+  position: relative; flex: 1; min-height: 420px;
 }}
 .float-card {{
-  position: absolute; z-index: 1; width: min(220px, calc(100% - 1.5rem));
-  transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s ease, box-shadow .2s ease, border-color .15s ease, background .15s ease;
-  will-change: transform, opacity;
+  position: absolute; z-index: 1; width: min(210px, calc(100% - 1.2rem));
+  transition: box-shadow .2s ease, border-color .15s ease, background .15s ease, opacity .28s ease;
+  will-change: transform, opacity, left, top;
 }}
+.float-card.is-animating {{ z-index: 8; pointer-events: none; }}
 .float-card.is-hidden {{
-  opacity: 0; pointer-events: none; visibility: hidden; transform: scale(.92) !important;
+  opacity: 0; pointer-events: none; visibility: hidden;
 }}
 .float-card.is-selected {{ z-index: 4; }}
 .float-card.is-related {{ z-index: 3; }}
-.float-board.is-focus .float-canvas {{ display: none; }}
+
+/* Focus keeps the same stage: zones become dashboard regions in place */
+.float-board.is-focus .board-stage {{
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, .9fr);
+  grid-template-rows: auto 1fr auto; gap: .75rem; padding: .85rem .9rem 1rem;
+}}
+.float-board.is-focus .zone {{
+  padding: 0; border: 1px solid var(--frame); background: rgba(255,255,255,.72);
+  border-radius: var(--radius);
+}}
+.float-board.is-focus .zone-arch {{
+  grid-column: 1; grid-row: 2; border-right: 1px solid var(--frame);
+  padding: .7rem .75rem .8rem;
+}}
+.float-board.is-focus .zone-work {{
+  grid-column: 2; grid-row: 2 / span 2; padding: .7rem .75rem .8rem;
+}}
+.float-board.is-focus .zone-hero {{
+  display: flex; grid-column: 1 / -1; grid-row: 1; padding: .7rem .75rem .8rem;
+}}
+.float-board.is-focus .zone-prs {{
+  display: flex; grid-column: 1; grid-row: 3; padding: .7rem .75rem .8rem;
+}}
+.zone-hero, .zone-prs {{ display: none; }}
+.float-board.is-focus .zone-surface {{
+  position: static; min-height: 0 !important; height: auto; display: flex; flex-direction: column; gap: .45rem;
+}}
+.float-board.is-focus .zone-arch,
+.float-board.is-focus .zone-work {{
+  align-self: start;
+}}
 .float-board.is-focus .float-card {{
-  position: relative; left: auto !important; top: auto !important; width: auto; max-width: none;
-  transform: none !important;
+  position: relative !important; left: auto !important; top: auto !important;
+  width: auto !important; max-width: none; height: auto !important;
 }}
-.dash-grid {{
-  display: none; grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr);
-  grid-template-rows: auto auto auto; gap: .85rem 1rem; padding: 1rem; align-content: start;
+.float-board.is-focus .float-card.is-animating {{
+  /* keep transform during FLIP; cleared when the transition ends */
 }}
-.float-board.is-focus .dash-grid {{ display: grid; }}
-.dash-slot {{
-  min-width: 0; border: 1px solid var(--frame); background: rgba(255,255,255,.72);
-  border-radius: var(--radius); padding: .7rem .75rem .8rem;
+.float-board.is-focus .float-card:not(.is-animating) {{
+  transform: none;
 }}
-.dash-slot.hero {{ grid-column: 1 / -1; }}
-.dash-slot.connections {{ grid-column: 1; grid-row: 2; }}
-.dash-slot.changes {{ grid-column: 2; grid-row: 2 / span 2; }}
-.dash-slot.prs {{ grid-column: 1; grid-row: 3; }}
-.dash-slot-title {{
-  margin: 0 0 .55rem; font-size: .78rem; font-weight: 700; color: var(--text);
+.float-board.is-focus .zone-hero .dash-slot-body,
+.float-board.is-focus .zone-arch .zone-surface,
+.float-board.is-focus .zone-work .zone-surface,
+.float-board.is-focus .zone-prs .dash-slot-body {{
+  min-height: 0;
 }}
-.dash-slot-body {{ display: flex; flex-direction: column; gap: .45rem; min-height: 1.5rem; }}
+.float-board.is-focus .zone-label.is-idle-only {{ display: none; }}
+.float-board:not(.is-focus) .zone-label.is-focus-only {{ display: none; }}
+.dash-slot-body {{ display: flex; flex-direction: column; gap: .45rem; min-height: 0; flex: 1; }}
 .dash-slot-body > .float-card {{ width: 100%; }}
+.dash-extras {{ display: flex; flex-direction: column; gap: .45rem; margin-top: .35rem; }}
 .dash-empty {{ margin: 0; font-size: .8rem; color: var(--muted); font-style: italic; }}
 .connection-note-row {{
   margin: 0; padding: .45rem .55rem; background: #fff; border: 1px solid var(--frame);
@@ -217,10 +259,6 @@ a {{ color: var(--arch); }}
 .badge-in-progress {{ color: #c2410c; border-color: #fdba74; background: #ffedd5; }}
 .badge-pr-open {{ color: #1d4ed8; border-color: #93c5fd; background: #dbeafe; }}
 .badge-proposed {{ color: #a16207; border-color: #fde68a; background: #fef9c3; }}
-
-@media (prefers-reduced-motion: reduce) {{
-  .float-card {{ transition: none !important; }}
-}}
 
 /* Chips */
 .chip-row {{ margin-top: .4rem; display: flex; flex-wrap: wrap; gap: .3rem; }}
@@ -419,14 +457,20 @@ button.uml-box:hover {{ border-color: var(--arch); background: var(--arch-soft);
 @media (max-width: 900px) {{
   .topbar {{ flex-direction: column; align-items: flex-start; }}
   .top-stats, .top-actions {{ text-align: left; align-items: flex-start; }}
-  .float-board {{ min-height: 0; }}
-  .float-canvas {{ min-height: 480px; }}
-  .float-board.is-focus .dash-grid {{ grid-template-columns: 1fr; grid-template-rows: none; }}
-  .float-board.is-focus .dash-slot.hero,
-  .float-board.is-focus .dash-slot.connections,
-  .float-board.is-focus .dash-slot.changes,
-  .float-board.is-focus .dash-slot.prs {{ grid-column: 1; grid-row: auto; }}
+  .board-stage {{ grid-template-columns: 1fr; min-height: 0; }}
+  .zone-arch {{ border-right: none; border-bottom: 1px solid var(--frame); }}
+  .zone-surface {{ min-height: 280px; }}
+  .float-board.is-focus .board-stage {{
+    grid-template-columns: 1fr; grid-template-rows: none; gap: .65rem;
+  }}
+  .float-board.is-focus .zone-arch,
+  .float-board.is-focus .zone-work,
+  .float-board.is-focus .zone-hero,
+  .float-board.is-focus .zone-prs {{ grid-column: 1; grid-row: auto; }}
   .float-card {{ width: min(200px, calc(100% - 1.2rem)); }}
+}}
+@media (prefers-reduced-motion: reduce) {{
+  .float-card {{ transition: opacity .01s linear !important; }}
 }}
 </style>
 </head>
@@ -1088,7 +1132,6 @@ function renderStepPanel(planName, step, key, options) {{
 function wrapFloatCard(inner, key, kind) {{
   const wrap = el("div", {{ className: "float-card", "data-key": key, "data-kind": kind }});
   wrap.appendChild(inner);
-  // Module cards are already <button>s; history/active need a keyboard target on the wrapper.
   if (kind !== "arch") {{
     wrap.tabIndex = 0;
     wrap.addEventListener("keydown", event => {{
@@ -1120,65 +1163,151 @@ function collapseHistoryCard(card) {{
   delete card.dataset.enriched;
 }}
 
-function layoutCanvas(board) {{
-  if (!board || board.classList.contains("is-focus")) return;
-  const canvas = board.querySelector(".float-canvas");
-  if (!canvas) return;
+function measureCards(board) {{
+  const first = {{}};
+  board.querySelectorAll(".float-card").forEach(card => {{
+    const rect = card.getBoundingClientRect();
+    first[card.dataset.key] = {{
+      left: rect.left, top: rect.top, width: rect.width, height: rect.height,
+    }};
+  }});
+  return first;
+}}
+
+function playFlip(board, first) {{
+  if (prefersReducedMotion() || !first) return;
+  const duration = 380;
+  board.querySelectorAll(".float-card").forEach(card => {{
+    const key = card.dataset.key;
+    const before = first[key];
+    if (!before || card.classList.contains("is-hidden")) {{
+      card.style.transform = "";
+      return;
+    }}
+    const after = card.getBoundingClientRect();
+    const dx = before.left - after.left;
+    const dy = before.top - after.top;
+    const sx = before.width && after.width ? before.width / after.width : 1;
+    const sy = before.height && after.height ? before.height / after.height : 1;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.02 && Math.abs(sy - 1) < 0.02) {{
+      card.style.transform = "";
+      return;
+    }}
+    card.classList.add("is-animating");
+    card.style.transition = "none";
+    card.style.transformOrigin = "top left";
+    card.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")";
+    requestAnimationFrame(() => {{
+      requestAnimationFrame(() => {{
+        card.style.transition = "transform " + duration + "ms cubic-bezier(.2,.8,.2,1), opacity .28s ease";
+        card.style.transform = "none";
+        const done = () => {{
+          card.classList.remove("is-animating");
+          card.style.transition = "";
+          card.style.transform = "";
+          card.style.transformOrigin = "";
+          card.removeEventListener("transitionend", done);
+        }};
+        card.addEventListener("transitionend", done);
+        setTimeout(done, duration + 40);
+      }});
+    }});
+  }});
+}}
+
+function layoutZone(surface, cards, options) {{
+  options = options || {{}};
+  const width = surface.clientWidth || 320;
+  const cols = options.cols || (width < 340 ? 1 : (width < 520 ? 2 : 3));
+  const gapX = 14;
+  const gapY = 18;
+  const cardW = Math.min(options.maxW || 200, Math.floor((width - gapX * (cols - 1)) / cols));
+  const colBottoms = Array.from({{ length: cols }}, () => 8);
+  let maxBottom = 80;
+  cards.forEach((card, index) => {{
+    const col = index % cols;
+    const x = col * (cardW + gapX) + (col * 5) % 9;
+    const y = colBottoms[col] + (col % 2 === 1 ? 12 : 0);
+    card.style.left = x + "px";
+    card.style.top = y + "px";
+    card.style.width = cardW + "px";
+    card.style.position = "absolute";
+    card.style.transform = prefersReducedMotion()
+      ? "none"
+      : "translateY(" + ((index % 4) - 1.5) * 2 + "px)";
+    card.classList.remove("is-hidden", "is-selected", "is-related", "is-animating");
+    card.removeAttribute("aria-hidden");
+    const height = Math.max(card.offsetHeight || 110, 110);
+    colBottoms[col] = y + height + gapY;
+    maxBottom = Math.max(maxBottom, colBottoms[col]);
+  }});
+  surface.style.minHeight = Math.max(options.minH || 280, maxBottom + 12) + "px";
+}}
+
+function homeZoneForCard(board, card) {{
+  const kind = card.dataset.kind;
+  if (kind === "arch") return board.querySelector(".zone-arch .zone-surface");
+  return board.querySelector(".zone-work .zone-surface");
+}}
+
+function returnCardsToZones(board) {{
+  board.querySelectorAll(".float-card").forEach(card => {{
+    const zone = homeZoneForCard(board, card);
+    if (zone) zone.appendChild(card);
+    card.classList.remove("is-hidden", "is-selected", "is-related", "is-animating");
+    card.removeAttribute("aria-hidden");
+    card.style.transition = "";
+    card.style.transform = "";
+    card.style.position = "";
+    card.style.left = "";
+    card.style.top = "";
+    card.style.width = "";
+    card.style.height = "";
+  }});
+  board.querySelectorAll(".dash-extras").forEach(node => {{ node.innerHTML = ""; }});
+  board.querySelectorAll('.zone[data-slot="hero"] .dash-slot-body, .zone[data-slot="prs"] .dash-slot-body').forEach(body => {{
+    body.innerHTML = "";
+  }});
+  board.querySelectorAll(".zone-hero, .zone-prs").forEach(zone => {{ zone.hidden = false; }});
+}}
+
+function layoutCanvas(board, options) {{
+  options = options || {{}};
+  if (!board || (board.classList.contains("is-focus") && !options.force)) return;
   resetCardChrome(board);
+  returnCardsToZones(board);
+  const archSurface = board.querySelector(".zone-arch .zone-surface");
+  const workSurface = board.querySelector(".zone-work .zone-surface");
+  const archCards = Array.from((archSurface || {{}}).querySelectorAll(":scope > .float-card") || []);
+  const workCards = Array.from((workSurface || {{}}).querySelectorAll(":scope > .float-card") || []);
   const order = board.__cardOrder || [];
-  const cards = Array.from(canvas.querySelectorAll(":scope > .float-card"));
-  cards.sort((a, b) => {{
+  const sortCards = list => list.sort((a, b) => {{
     const ai = order.indexOf(a.dataset.key);
     const bi = order.indexOf(b.dataset.key);
     return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
   }});
-  cards.forEach(card => canvas.appendChild(card));
-  const width = canvas.clientWidth || board.clientWidth || 960;
-  const cols = width < 700 ? 2 : (width < 1100 ? 3 : 4);
-  const gapX = width < 700 ? 12 : 18;
-  const gapY = 24;
-  const cardW = Math.min(220, Math.floor((width - 32 - gapX * (cols - 1)) / cols));
-  const colBottoms = Array.from({{ length: cols }}, () => 16);
-  let maxBottom = 120;
-  cards.forEach((card, index) => {{
-    const col = index % cols;
-    const x = 16 + col * (cardW + gapX) + (col * 7) % 13;
-    const y = colBottoms[col] + (col % 2 === 1 ? 10 : 0);
-    card.style.left = x + "px";
-    card.style.top = y + "px";
-    card.style.width = cardW + "px";
-    card.style.transform = prefersReducedMotion()
-      ? "none"
-      : "translateY(" + ((index % 5) - 2) * 2 + "px)";
-    card.classList.remove("is-hidden", "is-selected", "is-related");
-    card.removeAttribute("aria-hidden");
-    card.tabIndex = 0;
-    const height = Math.max(card.offsetHeight || 120, 120);
-    colBottoms[col] = y + height + gapY;
-    maxBottom = Math.max(maxBottom, colBottoms[col]);
-  }});
-  canvas.style.minHeight = Math.max(360, maxBottom + 24) + "px";
+  sortCards(archCards).forEach(card => archSurface.appendChild(card));
+  sortCards(workCards).forEach(card => workSurface.appendChild(card));
+  if (archSurface) layoutZone(archSurface, archCards, {{ maxW: 190, minH: 320 }});
+  if (workSurface) layoutZone(workSurface, workCards, {{ maxW: 220, cols: workSurface.clientWidth < 360 ? 1 : 2, minH: 320 }});
 }}
 
-function dashSlot(board, name) {{
-  return board.querySelector('.dash-slot[data-slot="' + name + '"] .dash-slot-body');
-}}
-
-function clearDashSlots(board) {{
-  board.querySelectorAll(".dash-slot-body").forEach(body => {{
-    body.innerHTML = "";
-  }});
+function slotBody(board, slot) {{
+  return board.querySelector('.zone[data-slot="' + slot + '"] .dash-slot-body');
 }}
 
 function moveCardToSlot(board, key, slotName) {{
   const card = board.querySelector('.float-card[data-key="' + CSS.escape(key) + '"]');
-  const slot = dashSlot(board, slotName);
+  const slot = slotBody(board, slotName);
   if (!card || !slot) return null;
   card.classList.remove("is-hidden");
   card.removeAttribute("aria-hidden");
+  // Drop absolute canvas coords so focus CSS can flow cards in the slot.
+  card.style.position = "relative";
   card.style.left = "";
   card.style.top = "";
   card.style.width = "";
+  card.style.height = "";
   card.style.transform = "";
   slot.appendChild(card);
   return card;
@@ -1194,17 +1323,6 @@ function hideUnrelatedCards(board, keepKeys) {{
   }});
 }}
 
-function returnCardsToCanvas(board) {{
-  const canvas = board.querySelector(".float-canvas");
-  if (!canvas) return;
-  board.querySelectorAll(".float-card").forEach(card => {{
-    canvas.appendChild(card);
-    card.classList.remove("is-hidden", "is-selected", "is-related");
-    card.removeAttribute("aria-hidden");
-  }});
-  clearDashSlots(board);
-}}
-
 function buildBoardShell(root) {{
   if (DATA.intent) {{
     const existingIntent = root.querySelector(":scope > .intent");
@@ -1215,9 +1333,35 @@ function buildBoardShell(root) {{
   board.appendChild(el("p", {{
     className: "float-hint",
     id: "floatHint",
-    textContent: "Tap a floating card to arrange its connections into a dashboard.",
+    textContent: "Tap a card — related items glide into place; unrelated ones step aside.",
   }}));
-  const canvas = el("div", {{ className: "float-canvas" }});
+  const stage = el("div", {{ className: "board-stage" }});
+
+  const hero = el("div", {{ className: "zone zone-hero", "data-slot": "hero" }});
+  hero.appendChild(el("div", {{ className: "zone-label is-focus-only", textContent: "Selection" }}));
+  hero.appendChild(el("div", {{ className: "dash-slot-body" }}));
+  stage.appendChild(hero);
+
+  const archZone = el("div", {{ className: "zone zone-arch", "data-slot": "connections" }});
+  archZone.appendChild(el("div", {{ className: "zone-label is-idle-only", textContent: "Architecture" }}));
+  archZone.appendChild(el("div", {{ className: "zone-label is-focus-only", textContent: "Connections" }}));
+  const archSurface = el("div", {{ className: "zone-surface dash-slot-body" }});
+  archZone.appendChild(archSurface);
+  archZone.appendChild(el("div", {{ className: "dash-extras", "data-extras": "connections" }}));
+  stage.appendChild(archZone);
+
+  const workZone = el("div", {{ className: "zone zone-work", "data-slot": "changes" }});
+  workZone.appendChild(el("div", {{ className: "zone-label is-idle-only", textContent: "Active & history" }}));
+  workZone.appendChild(el("div", {{ className: "zone-label is-focus-only", textContent: "Changes & plans" }}));
+  const workSurface = el("div", {{ className: "zone-surface dash-slot-body" }});
+  workZone.appendChild(workSurface);
+  workZone.appendChild(el("div", {{ className: "dash-extras", "data-extras": "changes" }}));
+  stage.appendChild(workZone);
+
+  const prs = el("div", {{ className: "zone zone-prs", "data-slot": "prs" }});
+  prs.appendChild(el("div", {{ className: "zone-label is-focus-only", textContent: "Pull requests" }}));
+  prs.appendChild(el("div", {{ className: "dash-slot-body" }}));
+  stage.appendChild(prs);
 
   const archNodes = (DATA.architecture && DATA.architecture.nodes) || [];
   const layerOrder = [];
@@ -1237,38 +1381,25 @@ function buildBoardShell(root) {{
   layerOrder.forEach(layer => {{
     archNodes.filter(n => layerOf[n.id] === layer).forEach(n => orderedArch.push(n));
   }});
-  archNodes.forEach(n => {{
-    if (!orderedArch.includes(n)) orderedArch.push(n);
-  }});
+  archNodes.forEach(n => {{ if (!orderedArch.includes(n)) orderedArch.push(n); }});
   orderedArch.forEach(node => {{
-    canvas.appendChild(wrapFloatCard(archCard(node), "arch:" + node.id, "arch"));
+    archSurface.appendChild(wrapFloatCard(archCard(node), "arch:" + node.id, "arch"));
   }});
   (DATA.active_work || []).forEach(item => {{
-    canvas.appendChild(wrapFloatCard(renderActiveWork(item, false), "active:" + item.name, "active"));
+    workSurface.appendChild(wrapFloatCard(renderActiveWork(item, false), "active:" + item.name, "active"));
   }});
   (DATA.timeline || []).forEach(item => {{
-    canvas.appendChild(wrapFloatCard(historyCard(item, false), "history:" + item.slug, "history"));
+    workSurface.appendChild(wrapFloatCard(historyCard(item, false), "history:" + item.slug, "history"));
   }});
-  if (!orderedArch.length && !(DATA.active_work || []).length && !(DATA.timeline || []).length) {{
-    canvas.appendChild(el("p", {{ className: "muted", textContent: "No modules or updates recorded yet." }}));
+  if (!orderedArch.length) {{
+    archSurface.appendChild(el("p", {{ className: "muted", textContent: "No modules recorded yet." }}));
   }}
-  board.appendChild(canvas);
+  if (!(DATA.active_work || []).length && !(DATA.timeline || []).length) {{
+    workSurface.appendChild(el("p", {{ className: "muted", textContent: "No updates recorded yet." }}));
+  }}
 
-  const dash = el("div", {{ className: "dash-grid" }});
-  ["hero", "connections", "changes", "prs"].forEach(name => {{
-    const titles = {{
-      hero: "Selection",
-      connections: "Connections",
-      changes: "Changes & plans",
-      prs: "Pull requests",
-    }};
-    const slot = el("div", {{ className: "dash-slot " + name, "data-slot": name }});
-    slot.appendChild(el("div", {{ className: "dash-slot-title", textContent: titles[name] }}));
-    slot.appendChild(el("div", {{ className: "dash-slot-body" }}));
-    dash.appendChild(slot);
-  }});
-  board.appendChild(dash);
-  board.__cardOrder = Array.from(canvas.querySelectorAll(".float-card")).map(card => card.dataset.key);
+  board.appendChild(stage);
+  board.__cardOrder = Array.from(board.querySelectorAll(".float-card")).map(card => card.dataset.key);
   root.appendChild(board);
   return board;
 }}
@@ -1310,18 +1441,21 @@ function renderBoard(root, slug, activeName, moduleId) {{
   if (slug) board.dataset.slug = slug; else delete board.dataset.slug;
   if (activeName) board.dataset.active = activeName; else delete board.dataset.active;
   if (moduleId) board.dataset.module = moduleId; else delete board.dataset.module;
-  board.classList.toggle("is-focus", !!(slug || activeName || moduleId));
+  // Keep is-focus off until paintFocus measures idle positions, so FLIP can animate.
 
   const paint = () => {{
     if (!board.isConnected) return;
     if (slug || activeName || moduleId) paintFocus(board);
     else {{
-      returnCardsToCanvas(board);
-      layoutCanvas(board);
+      const first = measureCards(board);
+      board.classList.remove("is-focus");
+      returnCardsToZones(board);
+      layoutCanvas(board, {{ force: true }});
+      playFlip(board, first);
       setFocusStat("idle");
       setClearFocusVisible(false);
       const hint = board.querySelector("#floatHint");
-      if (hint) hint.textContent = "Tap a floating card to arrange its connections into a dashboard.";
+      if (hint) hint.textContent = "Tap a card — related items glide into place; unrelated ones step aside.";
     }}
   }};
   requestAnimationFrame(() => {{
@@ -1565,12 +1699,14 @@ function collectPrItems(keys) {{
 }}
 
 function fillPrSlot(board, items) {{
-  const body = dashSlot(board, "prs");
-  if (!body) return;
+  const body = slotBody(board, "prs");
+  const zone = board.querySelector('.zone[data-slot="prs"]');
+  if (!body || !zone) return;
   if (!(items || []).length) {{
-    body.appendChild(el("p", {{ className: "dash-empty", textContent: "No pull requests recorded for this selection." }}));
+    zone.hidden = true;
     return;
   }}
+  zone.hidden = false;
   const list = el("div", {{ className: "pr-list" }});
   items.forEach(item => {{
     const row = el("div", {{ className: "pr-item" }});
@@ -1582,8 +1718,8 @@ function fillPrSlot(board, items) {{
 }}
 
 function fillConnectionNotes(board, rows) {{
-  const body = dashSlot(board, "connections");
-  if (!body || !(rows || []).length) return;
+  const extras = board.querySelector('[data-extras="connections"]');
+  if (!extras || !(rows || []).length) return;
   rows.forEach(row => {{
     if (!row.note && !row.forceNote) return;
     const note = connectionNoteText(row.note);
@@ -1592,7 +1728,7 @@ function fillConnectionNotes(board, rows) {{
     }});
     line.appendChild(el("strong", {{ textContent: row.title + " · " + relationLabel(row) + ": " }}));
     line.appendChild(document.createTextNode(note.text));
-    body.appendChild(line);
+    extras.appendChild(line);
   }});
 }}
 
@@ -1605,7 +1741,7 @@ function syncCardSelection(board, slug, activeName, moduleId) {{
     const on = !!slug && card.dataset.slug === slug;
     card.classList.toggle("selected", on);
     card.classList.remove("dim", "linked");
-    if (on) enrichHistoryCard(card, slug);
+    if (on) enrichHistoryCard(card, slug, {{ omitPr: true }});
   }});
   board.querySelectorAll(".active-card").forEach(card => {{
     card.classList.toggle("selected", !!activeName && card.dataset.active === activeName);
@@ -1613,8 +1749,9 @@ function syncCardSelection(board, slug, activeName, moduleId) {{
   }});
 }}
 
-function enrichHistoryCard(card, slug) {{
+function enrichHistoryCard(card, slug, options) {{
   if (!card || card.dataset.enriched === "1") return;
+  options = options || {{}};
   const entry = DATA.history_entries[slug];
   if (!entry) return;
   const paragraphs = entry.body && entry.body.length ? entry.body : [];
@@ -1626,7 +1763,8 @@ function enrichHistoryCard(card, slug) {{
   const chips = el("div", {{ className: "chip-row" }});
   if (entry.plan_ref_id) chips.appendChild(planToggle(entry.plan_ref_id));
   if (entry.updates_ref_id) chips.appendChild(ref(entry.updates_ref_id));
-  if (entry.pr_ref_id) chips.appendChild(ref(entry.pr_ref_id));
+  // PR links live in the Pull requests dashboard section when focusing.
+  if (entry.pr_ref_id && !options.omitPr) chips.appendChild(ref(entry.pr_ref_id));
   if (chips.childNodes.length) card.appendChild(chips);
   card.dataset.enriched = "1";
 }}
@@ -1836,9 +1974,15 @@ function activeImpactRows(name) {{
   }}));
 }}
 
+function appendChangesExtra(board, node) {{
+  const extras = board.querySelector('[data-extras="changes"]');
+  if (extras && node) extras.appendChild(node);
+}}
+
 function paintFocus(board) {{
   if (!board.isConnected) return;
-  returnCardsToCanvas(board);
+  const first = measureCards(board);
+  returnCardsToZones(board);
   resetCardChrome(board);
   const slug = board.dataset.slug || "";
   const activeName = board.dataset.active || "";
@@ -1899,27 +2043,22 @@ function paintFocus(board) {{
         forceNote: true,
       }});
     }});
-    const changesBody = dashSlot(board, "changes");
-    if (changesBody) {{
-      const open = el("button", {{
-        className: "open-full-link", type: "button", textContent: "Open plan steps",
-      }});
-      open.onclick = event => {{
-        event.preventDefault();
-        event.stopPropagation();
-        navigate("#/plan/" + activeName);
-      }};
-      changesBody.appendChild(open);
-      const item = (DATA.active_work || []).find(row => row.name === activeName);
-      if (item && item.plan_ref_id) {{
-        const toggleHost = el("div", {{ className: "chip-row" }});
-        toggleHost.appendChild(planToggle(item.plan_ref_id));
-        changesBody.appendChild(toggleHost);
-      }}
+    const open = el("button", {{
+      className: "open-full-link", type: "button", textContent: "Open plan steps",
+    }});
+    open.onclick = event => {{
+      event.preventDefault();
+      event.stopPropagation();
+      navigate("#/plan/" + activeName);
+    }};
+    appendChangesExtra(board, open);
+    const item = (DATA.active_work || []).find(row => row.name === activeName);
+    if (item && item.plan_ref_id) {{
+      const toggleHost = el("div", {{ className: "chip-row" }});
+      toggleHost.appendChild(planToggle(item.plan_ref_id));
+      appendChangesExtra(board, toggleHost);
     }}
-    if (hint) {{
-      hint.textContent = "Dashboard: " + impacts.length + " modules · " + related.length + " shared updates";
-    }}
+    if (hint) hint.textContent = "Focused active work — modules stayed left, related updates on the right.";
   }} else if (slug) {{
     focusLabel = "history";
     const impacts = historyImpactRows(slug);
@@ -1968,16 +2107,12 @@ function paintFocus(board) {{
       }});
     }});
     const entry = DATA.history_entries[slug];
-    const changesBody = dashSlot(board, "changes");
-    if (changesBody && entry && entry.plan_ref_id) {{
+    if (entry && entry.plan_ref_id) {{
       const toggleHost = el("div", {{ className: "chip-row" }});
       toggleHost.appendChild(planToggle(entry.plan_ref_id));
-      changesBody.appendChild(toggleHost);
+      appendChangesExtra(board, toggleHost);
     }}
-    if (hint) {{
-      const moduleLabel = impacts.length === 1 ? "module" : "modules";
-      hint.textContent = "Dashboard: " + impacts.length + " " + moduleLabel + " · " + related.length + " shared updates";
-    }}
+    if (hint) hint.textContent = "Focused update — affected modules left, shared work right.";
   }} else if (moduleId) {{
     focusLabel = "module";
     const neighbors = moduleNeighborEdges(moduleId);
@@ -2046,49 +2181,27 @@ function paintFocus(board) {{
       const wrap = moveCardToSlot(board, key, "changes");
       if (wrap) wrap.classList.add("is-related");
     }});
-    const changesBody = dashSlot(board, "changes");
-    if (changesBody) {{
-      const open = el("button", {{
-        className: "open-full-link", type: "button",
-        textContent: "Open module details",
-      }});
-      open.onclick = event => {{
-        event.preventDefault();
-        event.stopPropagation();
-        navigate("#/arch/" + moduleId);
-      }};
-      changesBody.appendChild(open);
-    }}
-    if (hint) {{
-      hint.textContent = "Dashboard: " + neighbors.length + " connections · " + related.length + " updates";
-    }}
+    const open = el("button", {{
+      className: "open-full-link", type: "button",
+      textContent: "Open module details",
+    }});
+    open.onclick = event => {{
+      event.preventDefault();
+      event.stopPropagation();
+      navigate("#/arch/" + moduleId);
+    }};
+    appendChangesExtra(board, open);
+    if (hint) hint.textContent = "Focused module — connections stay in Architecture; work stays on the right.";
   }}
 
   hideUnrelatedCards(board, keep);
+  board.querySelectorAll(".zone-surface").forEach(surface => {{
+    surface.style.minHeight = "0";
+  }});
   fillConnectionNotes(board, connectionRows);
-  const connSlot = board.querySelector('.dash-slot[data-slot="connections"]');
-  const connBody = dashSlot(board, "connections");
-  if (connBody && !connBody.childNodes.length) {{
-    if (connSlot) connSlot.hidden = true;
-  }} else if (connSlot) {{
-    connSlot.hidden = false;
-  }}
-  const changesSlot = board.querySelector('.dash-slot[data-slot="changes"]');
-  const changesBodyFinal = dashSlot(board, "changes");
-  if (changesBodyFinal && !changesBodyFinal.querySelector(".float-card, .chip-row, .open-full-link, .plan-steps")) {{
-    if (changesSlot) changesSlot.hidden = true;
-  }} else if (changesSlot) {{
-    changesSlot.hidden = false;
-  }}
-  const prItems = collectPrItems(keep.concat(slug ? ["history:" + slug] : []));
-  const prSlot = board.querySelector('.dash-slot[data-slot="prs"]');
-  if (!prItems.length) {{
-    if (prSlot) prSlot.hidden = true;
-  }} else {{
-    if (prSlot) prSlot.hidden = false;
-    fillPrSlot(board, prItems);
-  }}
+  fillPrSlot(board, collectPrItems(keep.concat(slug ? ["history:" + slug] : [])));
   setFocusStat(focusLabel);
+  requestAnimationFrame(() => playFlip(board, first));
 }}
 
 function renderHistoryEntry(root, slug) {{
