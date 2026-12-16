@@ -34,7 +34,7 @@ Do **not** use for a normal merge or for packaging a finished plan.
    ```bash
    gh pr list --state open --json number,url,headRefName,isDraft
    ```
-4. Close each matching PR as `blanche[bot]` with a comment naming `REASON`. Mint token via `blanche_gh_token.py`. Do **not** delete remote or local branches.
+4. Close each matching PR as `<slug>[bot]` with a comment naming `REASON`. Mint token via `github_app_token.py` (legacy `blanche_gh_token.py`). Do **not** delete remote or local branches.
 5. Refresh the history card with `generate-history-summary` in `MODE=abandoned`, same slug, body = one-line reason. Status `abandoned`.
 6. Rebuild `history/index.md` (Abandoned section) and overview via the history-summary path.
 7. If `KEEP_WIP=false` and the human confirmed: delete `wip-docs/<feature-slug>/<plan-slug>/`. Delete `wip-docs/<feature-slug>/` only when no plan folders remain. Default: leave the plan folder for the human to inspect.
@@ -48,7 +48,7 @@ Do **not** use for a normal merge or for packaging a finished plan.
 - Do not delete branches
 - Do not write tracking `development/`
 - Do not implement or revert product code
-- Use blanche App token for PR close comments when creating API-authored actions that must be the bot; `gh pr close` may use human auth if needed for permissions, but prefer App token when available
+- Use the configured App token for PR close comments when creating API-authored actions that must be the bot; `gh pr close` may use human auth if needed for permissions, but prefer App token when available
 
 ---
 

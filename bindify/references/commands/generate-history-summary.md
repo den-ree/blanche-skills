@@ -42,7 +42,7 @@ Typical timing:
 | `MERGE_REF` | no | Merge commit SHA, merge PR URL, or equivalent final merge reference |
 | `FEATURE_NAME` | no | Topic tag source; infer from WIP / plan headers when omitted |
 | `ENTRY_SLUG` | no | Preferred history entry slug; infer from feature/plan if omitted |
-| `AGENT` | no | Working agent label for in-progress chips (e.g. `blanche`); omit when unknown |
+| `AGENT` | no | Working agent label for in-progress chips (e.g. App slug from `project/profile.md`); omit when unknown |
 
 ---
 

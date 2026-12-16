@@ -1,6 +1,6 @@
 # Bindify Workflow — Visual Reference
 
-Load when setting up a product, publishing plan branches, or repairing markdown links. Do not load on every command — use `SKILL.md` for the command table.
+Load when setting up a product, publishing plan branches, or repairing markdown links. Do not load on every command — use `SKILL.md` for the command table. Role and trigger detail: `roles-triggers-and-handoffs.md`.
 
 ---
 
@@ -18,7 +18,7 @@ main  or  release/*
 
 **Branch rules:**
 
-- `publish-plan` creates the stack and opens the draft plan PR. Planner waits; executor implements.
+- `publish-plan` creates the stack and opens the draft plan PR. Orchestrator returns the handoff; executor implements (remote or local when the human asks).
 - A different plan, while on `plan/<other>`, `plan-iteration-N/<other>`, or `plan-fixes/…` of the same feature, is cut from that tip. The draft PR still targets `feature/<feature-slug>`. Do not check out the feature branch first.
 - Merge a plan PR into the feature branch with a merge commit. After the earlier plan merges, the later pull request contains only the later plan.
 - Executor commits only on the draft head. Never creates branches.
@@ -53,16 +53,16 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     participant Human
-    participant Planner
+    participant Orchestrator
     participant Executor
     participant Reviewer
     participant Tracking
 
-    Human->>Planner: dialogue, brief, proposal
-    Human->>Planner: approve proposal
-    Planner->>Planner: save-agent-plan, publish-plan
-    Planner->>Tracking: in-progress history card
-    Note over Planner: waits for ready-for-review
+    Human->>Orchestrator: dialogue, brief, proposal
+    Human->>Orchestrator: approve proposal
+    Orchestrator->>Orchestrator: save-agent-plan, publish-plan
+    Orchestrator->>Tracking: in-progress history card
+    Note over Orchestrator: return handoff, no poll
     loop until DONE or checkpoint
         Executor->>Executor: iterate-planning-mode
         Executor-->>Human: checkpoint stop when set
@@ -70,17 +70,17 @@ sequenceDiagram
     Executor->>Executor: generate-verify, gh pr ready
     Reviewer->>Reviewer: review-plan
     Reviewer-->>Executor: plan-fixes draft when needed
-    Human->>Planner: sign-off, package
-    Planner->>Tracking: log-pr, publish-bindify-pr
+    Human->>Orchestrator: sign-off, package
+    Orchestrator->>Tracking: log-pr, publish-bindify-pr
     Human->>Human: merge plan into feature
     Human->>Human: feature into main outside bindify
 ```
 
-**Planner:** draft-brief → generate-proposal → save-agent-plan → publish-plan → wait → package after sign-off.
+**Orchestrator (planner + packager):** draft-brief → generate-proposal → save-agent-plan → publish-plan → handoff → package after sign-off. May run `review-plan` or local `iterate-planning-mode` when the human asks / project profile says so.
 
-**Executor:** iterate-planning-mode (loop or one step) → summarize-work-for-updates → finish path.
+**Executor:** iterate-planning-mode (loop or one step) → summarize-work-for-updates → finish path. Same draft-PR branch lock for remote and local runs.
 
-**Reviewer:** review-plan (build/CI gate + scope) → optional plan-fixes draft.
+**Reviewer:** review-plan (build/CI gate + scope) → optional plan-fixes draft. May be the orchestrator or a separate agent.
 
 **Packager:** log-pr + publish-bindify-pr on the plan head before merge.
 
@@ -113,6 +113,8 @@ flowchart TD
 
 ---
 
-## Orchestrator vs executor
+## Orchestrator, executor, reviewer
 
-The host agent (Cursor, Claude Code) is usually the planner/reviewer/packager. Executors may be the same harness or separate agents (pi, cloud) triggered by the draft PR. Shared filesystem is the channel: one `STEP_ID` (or a loop via `next_step.py`) against `wip-docs/<feature>/<plan>/plan.md`. Read sibling plan folders before the step.
+Default topology: human + desktop Claude as **orchestrator**. Executors may be a separate harness (cloud, CI, another session) triggered by draft PR / comment / manual start, or the same desktop session when the human explicitly asks to execute. Reviewer may be the orchestrator in a later task or another agent on ready-for-review.
+
+Shared filesystem is the channel: one `STEP_ID` (or a loop via `next_step.py`) against `wip-docs/<feature>/<plan>/plan.md`. Read sibling plan folders before the step. Full handoff fields and trigger examples: `roles-triggers-and-handoffs.md`.

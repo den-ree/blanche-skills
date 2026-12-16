@@ -6,8 +6,8 @@ Compatible with any AI coding tool that supports the [Agent Skills open format](
 
 ## Who this is for
 
-- Teams running multi-agent workflows (orchestrator + executors) on shared repos.
-- Developers who want durable, reviewable planning artifacts instead of chat-only context.
+- Humans running a desktop Claude (or similar) as the **orchestrator**, with an optional remote **executor** and a flexible **reviewer** (same orchestrator or another agent).
+- Teams coordinating through shared markdown + git, not a proprietary queue.
 - Anyone using `wip-docs/`, Bindify tracking folders, coordinator/brief/proposal/plan/updates/verify files, or bindify commands.
 
 ## How to Use This Skill
@@ -88,7 +88,7 @@ Bindify is a filesystem protocol — no message queue, no HTTP. Agents communica
 ### Pipeline
 
 ```
-human + agent dialogue
+human + orchestrator dialogue
         ↓
    wip-docs/<feature>/<plan>/brief.md      ← problem, goals, constraints
         ↓
@@ -96,7 +96,11 @@ human + agent dialogue
         ↓
    wip-docs/<feature>/<plan>/plan.md       ← source of truth for execution
         ↓
+   publish-plan → draft PR handoff         ← optional remote executor, or local when asked
+        ↓
    wip-docs/<feature>/<plan>/updates.md    ← append-only execution log
+        ↓
+   gh pr ready → review-plan               ← orchestrator or separate reviewer
         ↓
    wip-docs/<feature>/<plan>/verify.md     ← human checklist
         ↓
@@ -104,6 +108,8 @@ human + agent dialogue
 ```
 
 `wip-docs/<feature>/coordinator.md` is the shared journal for every plan of that feature.
+
+Roles and handoff fields: `bindify/references/docs/roles-triggers-and-handoffs.md`.
 
 ### Commands
 
@@ -133,8 +139,8 @@ bindify/
     ├── AGENTS.md                      # Drop-in AGENTS.md for bindify-managed repos
     ├── commands/                      # One file per command (see SKILL.md table)
     ├── templates/                     # brief, proposal, plan, verify, history, …
-    ├── docs/                          # workflow, layout, working-style, blanche app
-    └── scripts/                       # next_step.py, blanche_gh_token.py, overview, …
+    ├── docs/                          # workflow, roles/handoffs, layout, working-style, GitHub App
+    └── scripts/                       # next_step.py, github_app_token.py, overview, …
 ```
 
 ## License

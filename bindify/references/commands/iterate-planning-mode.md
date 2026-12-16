@@ -6,13 +6,15 @@ Without `STEP_ID`, **loop**: take the next unfinished step, commit it, then cont
 
 When the last unfinished step completes, finish the apply loop: write `verify.md`, push the **same** draft-PR head, and mark **that** draft PR ready for review.
 
-This command is for the **executor** agent (usually draft-PR triggered). The planner that ran `publish-plan` must not run this unless the human explicitly overrides. The reviewer that runs `review-plan` must not run this either.
+This command is for the **executor** role. Usual starts: draft-PR trigger, authorized PR comment, or manual handoff. The orchestrator that ran `publish-plan` must not run this unless the human **explicitly** asks for local execute (or `project/profile.md` **Agents → Executor** is `local` and the human asks to implement). The reviewer that runs `review-plan` must not run this either.
+
+Before acting: confirm you are the single runner for this handoff, re-read PR state, and stop if `isDraft` / `headRefName` no longer match.
 
 Draft heads this command may lock:
 
 | Head | After `gh pr ready` |
 |---|---|
-| `plan/<leaf>` | Stop. A separate reviewer runs `review-plan`. Do not commit again on this branch (except `test-failure.log` from `verify-worktree`). |
+| `plan/<leaf>` | Stop. Reviewer runs `review-plan` (orchestrator or separate agent). Do not commit again on this branch (except `test-failure.log` from `verify-worktree`). |
 | `plan-iteration-N/<leaf>` | Same as `plan/<leaf>`. |
 | `plan-fixes/…` | Stop. A human reviews this PR. Do not run `review-plan` again. |
 
@@ -20,7 +22,9 @@ Draft heads this command may lock:
 
 ## Branch lock (non-negotiable)
 
-1. Resolve the draft PR head. Prefer the PR that triggered this agent. Otherwise:
+Same lock for remote and local executors.
+
+1. Resolve the draft PR head. Prefer the PR from the handoff / the PR that triggered this agent. Otherwise:
    ```bash
    gh pr list --state open --json number,isDraft,headRefName,url \
      --jq '.[] | select(.isDraft==true and ((.headRefName|startswith("plan/")) or (.headRefName|startswith("plan-iteration-")) or (.headRefName|startswith("plan-fixes/"))))'
@@ -63,7 +67,7 @@ If any required section is missing, stop and report the missing names.
 
 Read `references/docs/working-style.md` first. Chat is caveman. Code comments and `updates.md` stay normal prose.
 
-0. **Lock branch** — confirm `git branch --show-current` equals the draft PR `headRefName` and is `plan/<leaf>`, `plan-iteration-N/<leaf>`, or `plan-fixes/…`.
+0. **Lock branch** — confirm `git branch --show-current` equals the draft PR `headRefName` and is `plan/<leaf>`, `plan-iteration-N/<leaf>`, or `plan-fixes/…`. Re-check `gh pr view` so the PR is still open and draft (except when finishing → ready).
 
 1. Resolve next action:
    ```bash
@@ -96,13 +100,15 @@ Read `references/docs/working-style.md` first. Chat is caveman. Code comments an
 
 7. Append evidence via `summarize-work-for-updates` → `wip-docs/<feature-slug>/<plan-slug>/updates.md` (include Evidence).
 
-8. **One commit per step** on the locked draft head (blanche author, never change git config):
+8. **One commit per step** on the locked draft head (use profile commit-author override when set; never change git config):
    ```bash
-   git commit --author="blanche <blanche@bindify.app>" -m "$(cat <<'EOF'
+   # When Agents → Commit author override is set:
+   git commit --author="<Name> <email>" -m "$(cat <<'EOF'
    feat(plan): <STEP_ID> — <short step title>
 
    EOF
    )"
+   # When unset: omit --author
    ```
    Push the same branch. Never create a differently named branch.
 
@@ -117,8 +123,8 @@ Read `references/docs/working-style.md` first. Chat is caveman. Code comments an
 1. Comment on the draft PR: which step finished, how to view the result (command from `project/environment.md` or `verify-worktree`), and that the draft stays draft until the human says go.
 2. Stop. Do not start the next step.
 3. Resume only when `CHECKPOINT_RESUME` or an explicit human go-ahead (PR comment or chat) names this checkpoint.
-4. On resume: append a Checkpoint approval entry to `updates.md` via the summarize format (`Checkpoint Step-00N — approved` + quote), commit as blanche, push, then continue the loop.
-5. Change requests **inside** this step's scope: rework the same step, new commit, new updates entry. Requests that change later steps → planner opens `plan-iteration-N` (do not edit later steps here).
+4. On resume: append a Checkpoint approval entry to `updates.md` via the summarize format (`Checkpoint Step-00N — approved` + quote), commit (author override when set), push, then continue the loop.
+5. Change requests **inside** this step's scope: rework the same step, new commit, new updates entry. Requests that change later steps → orchestrator opens `plan-iteration-N` via `publish-plan` (do not edit later steps here).
 
 ---
 
@@ -127,26 +133,29 @@ Read `references/docs/working-style.md` first. Chat is caveman. Code comments an
 Run only when `next_step.py` prints `DONE`. Still on the **same** draft-PR head.
 
 1. Run `generate-verify` → `wip-docs/<feature-slug>/<plan-slug>/verify.md` (includes `update-links`)
-2. Commit `verify.md` as its **own** blanche commit
+2. Commit `verify.md` as its **own** commit (author override when set)
 3. Push the same branch
 4. Resolve the draft PR for this head; if `MARK_PR_READY` is true, `gh pr ready <number>` and verify `isDraft: false`
 5. If no PR exists for this head → stop and ask (do not create a new branch). Missing plan drafts belong to `publish-plan`; missing `plan-fixes/` drafts belong to `review-plan`
-6. Report plan complete, verify path, PR URL. Head `plan/<leaf>` or `plan-iteration-N/<leaf>` → separate reviewer runs `review-plan`. Head `plan-fixes/…` → human only
+6. Report plan complete, verify path, PR URL, and a review handoff:
+   - `command`: `review-plan`
+   - `pr` / `expected_head` / `plan_path`
+   - Head `plan/<leaf>` or `plan-iteration-N/<leaf>` → reviewer (per profile). Head `plan-fixes/…` → human only
 7. Do **not** migrate into Bindify here
 
 ---
 
-## Commit convention (blanche)
+## Commit convention
 
 | Rule | Detail |
 |---|---|
 | Branch | Only the draft PR head — never a new branch |
 | Granularity | Exactly **one git commit per `STEP_ID`** (+ separate verify commit; + checkpoint approval commits) |
-| Author | `--author="blanche <blanche@bindify.app>"` |
+| Author | Profile **Commit author override** when set; otherwise existing git identity |
 | Config | Never run `git config` to change user.name / user.email |
 | Message | `feat(plan): Step-00N — <short title from plan.md>` |
 
-PR create is separate: this command marks an existing draft ready (`gh pr ready`). Commands that call `gh pr create` mint a GitHub App token via `blanche_gh_token.py`.
+PR create is separate: this command marks an existing draft ready (`gh pr ready`). Commands that call `gh pr create` mint a GitHub App token via `github_app_token.py` (legacy `blanche_gh_token.py`).
 
 ---
 
@@ -189,10 +198,10 @@ On Linux cloud agents for macOS/Apple projects:
 
 - Current branch stayed the triggering draft head for the whole run
 - No branch was created by this command
-- Each completed step has its own blanche commit and was pushed
+- Each completed step has its own commit and was pushed
 - Loop mode continues until DONE or CHECKPOINT
-- Checkpoint stops with a PR comment and resumes only on explicit go-ahead
-- On plan completion: `verify.md` committed, draft marked ready
+- Checkpoint stops with a PR comment and resumes only on explicit go-ahead naming that checkpoint
+- On plan completion: `verify.md` committed, draft marked ready, review handoff reported
 - Ready `plan/<leaf>` or `plan-iteration-N/<leaf>` handed to `review-plan`; ready `plan-fixes/*` to a human
 
 ---
@@ -204,3 +213,4 @@ On Linux cloud agents for macOS/Apple projects:
 - `[[references/commands/summarize-work-for-updates.md]]`
 - `[[references/commands/generate-verify.md]]`
 - `[[references/scripts/next_step.py]]`
+- `[[references/docs/roles-triggers-and-handoffs.md]]`

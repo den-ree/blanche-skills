@@ -1,8 +1,10 @@
 # Command: publish-plan
 
-Kick off execution on the **product** repo: put approved `wip-docs/` on a per-plan product branch, push it, and open a **draft** pull request so draft-created automations can start a **separate executor agent**.
+Kick off execution on the **product** repo: put approved `wip-docs/` on a per-plan product branch, push it, and open a **draft** pull request so an **executor** can start (`iterate-planning-mode`) via automation, PR comment, or a human ask.
 
-The agent that runs `publish-plan` is the **planner**. It must **not** implement the plan. It waits until the draft PR is marked ready for review (executor finished). Durable Bindify migration still happens later via `publish-bindify-pr` / `log-pr`.
+The agent that runs `publish-plan` is the **orchestrator (planner)**. It must **not** implement the plan. It returns a handoff and stops — no polling. Durable Bindify migration still happens later via `publish-bindify-pr` / `log-pr`.
+
+Handoff fields and trigger examples: `references/docs/roles-triggers-and-handoffs.md`. Project **Agents** defaults: tracking `project/profile.md`.
 
 ---
 
@@ -10,7 +12,7 @@ The agent that runs `publish-plan` is the **planner**. It must **not** implement
 
 - The human says `/bindify` or asks to publish the plan
 - `wip-docs/<feature-slug>/<plan-slug>/plan.md` is ready and tied to an approved proposal
-- Ready to start `iterate-planning-mode` on a persistent product branch (often via a draft-PR trigger)
+- Ready to start `iterate-planning-mode` on a persistent product branch (remote trigger, manual start, or later local execute when asked)
 
 ---
 
@@ -101,13 +103,15 @@ main  or  release/*
 
 4. Commit and push (product repo)
    - Stage `wip-docs/<feature-slug>/<plan-slug>/` and `wip-docs/<feature-slug>/coordinator.md` (and only related product files the human already asked to include). Do not restage sibling plan folders that arrived from the branch point.
-   - Commit with blanche author (do not change git config):
+   - Resolve commit author from tracking `project/profile.md` **Agents → Commit author override** when set; otherwise use the existing git identity (do not change git config):
      ```bash
-     git commit --author="blanche <blanche@bindify.app>" -m "$(cat <<'EOF'
+     # When override is set:
+     git commit --author="<Name> <email>" -m "$(cat <<'EOF'
      feat(plan): publish <plan-name> wip-docs
 
      EOF
      )"
+     # When unset: omit --author
      ```
    - Skip commit if nothing changed
    - Push the implementation head (`plan/<plan-slug>` or `plan-iteration-N/<plan-slug>`) to remote (`-u` when first publishing)
@@ -116,24 +120,27 @@ main  or  release/*
 
 5. Ensure draft pull request (`DRAFT_PR` default `true`)
    - PR base = `BASE` from the branch stack. Never substitute `main` or `release/*` when the stack says `feature/*`, `plan/*`, or `plan-iteration-*`.
-   - **PR author must be `blanche[bot]`** (so the human can review/approve). Mint a GitHub App installation token; do not use the human's `gh` login:
+   - Resolve App slug from `project/profile.md` **Agents → GitHub App slug** (fallback: env / smoke-tested bot login).
+   - **PR author must be `<slug>[bot]`** (so the human can review/approve). Mint a GitHub App installation token; do not use the human's `gh` login:
      ```bash
-     # SCRIPT = bindify skill references/scripts/blanche_gh_token.py
-     # Requires BLANCHE_GITHUB_APP_ID + BLANCHE_GITHUB_APP_PRIVATE_KEY or _PATH
-     BLANCHE_TOKEN="$(python3 "$SCRIPT")"
+     # SCRIPT = bindify skill references/scripts/github_app_token.py
+     # Legacy alias: references/scripts/blanche_gh_token.py
+     # Requires BINDIFY_GITHUB_APP_ID + BINDIFY_GITHUB_APP_PRIVATE_KEY or _PATH
+     # (BLANCHE_* aliases still work)
+     AGENT_TOKEN="$(python3 "$SCRIPT")"
      ```
-     Setup: `references/docs/blanche-github-app.md`. Never commit the `.pem` or token.
+     Setup: `references/docs/github-app.md`. Never commit the `.pem` or token.
    - Check for an existing PR from the implementation head:
      ```bash
      gh pr list --head <implementation-head> --json number,isDraft,url,baseRefName,author
      ```
    - If a PR already exists:
      - Reuse it. If it is not a draft and work has not started review yet, leave it as-is unless the human asks to convert.
-     - If `author.login` is not `blanche[bot]` (or your app slug + `[bot]`), warn the human (they may be blocked from approving) and stop unless they explicitly override.
+     - If `author.login` is not `<slug>[bot]`, warn the human (they may be blocked from approving) and stop unless they explicitly override.
      - Report the existing URL (draft or open).
    - If no PR exists, create a **draft** as the app:
      ```bash
-     GH_TOKEN="$BLANCHE_TOKEN" gh pr create --draft --base <BASE> --head <implementation-head> \
+     GH_TOKEN="$AGENT_TOKEN" gh pr create --draft --base <BASE> --head <implementation-head> \
        --title "<PR_TITLE>" \
        --body "$(cat <<'EOF'
      ## Plan
@@ -142,7 +149,7 @@ main  or  release/*
      - Plan file: `wip-docs/<feature-slug>/<plan-slug>/plan.md`
 
      ## Status
-     Draft — ready for executor agents via iterate-planning-mode.
+     Draft — ready for executor via iterate-planning-mode.
 
      ## Notes
      - Active docs live in `wip-docs/` on this branch.
@@ -150,9 +157,9 @@ main  or  release/*
      EOF
      )"
      ```
-   - Verify author: `GH_TOKEN="$BLANCHE_TOKEN" gh pr view <number> --json author --jq .author.login` must be `blanche[bot]` (or your app slug + `[bot]`).
-   - If `gh` is unavailable or App credentials are missing, push the branch and report the compare URL for manual draft PR creation **as the app**; stop and say draft automation will not fire until a `blanche[bot]`-authored draft PR exists.
-   - Report the draft PR URL prominently — this is the handoff signal for draft-created agent triggers.
+   - Verify author: `GH_TOKEN="$AGENT_TOKEN" gh pr view <number> --json author --jq .author.login` must be `<slug>[bot]`.
+   - If `gh` is unavailable or App credentials are missing, push the branch and report the compare URL for manual draft PR creation **as the app**; stop and say draft automation will not fire until a `<slug>[bot]`-authored draft PR exists.
+   - Report the draft PR URL prominently — this is the handoff signal for draft / comment / manual executor starts.
 
 6. Upsert the in-progress history card (tracking `history/` only)
    - After a draft PR URL exists, resolve the Bindify tracking root (`.bindify/` then `bindify/`).
@@ -162,34 +169,32 @@ main  or  release/*
      - `PATH_TO_PLAN_MD` = `wip-docs/<feature-slug>/<plan-slug>/plan.md`
      - `PR_REF` = the draft PR URL
      - `FEATURE_NAME` / `ENTRY_SLUG` from WIP headers
-     - `AGENT` = `blanche` (or the working agent label when known)
+     - `AGENT` = App slug or working agent label when known
    - That write may only touch tracking `history/entries/` and `history/index.md`. Do **not** touch `development/`, architecture, or other tracking trees.
    - Body = intended outcome from the brief. `plan` / `updates` properties point at the WIP plan (and updates when it exists). Topic tag from the feature name.
    - Commit and push the history changes on tracking `main` (or the tracking default branch). Do **not** bump the product submodule pointer for this history-only commit.
    - Rebuild the overview via the history-summary index step so the card appears under **In progress**.
 
 7. Return handoff context — then **STOP**
-   - Report implementation head, `BASE`, and whether `feature/`, `plan/`, or `plan-iteration-N/` was created or reused
-   - Report **draft PR URL** (or existing PR URL)
-   - Report whether the in-progress history card was written / skipped
-   - Report `wip-docs/<feature-slug>/<plan-slug>/plan.md` as the path the **executor** agent will use
-   - Tell the human: draft is published; a different agent should implement via `iterate-planning-mode`
-   - Remind: package **per plan** with `log-pr` / `publish-bindify-pr` on the plan head after review settles and human sign-off, **before** the plan PR merges into its base. Feature → `main` is a human PR outside bindify. Live work may already appear in tracking `history/`
+   - Report a handoff block the human / automation can paste:
+     - `command`: `iterate-planning-mode`
+     - `repository`: `owner/repo`
+     - `pr`: draft PR number/URL
+     - `expected_head`: implementation head
+     - `plan_path`: `wip-docs/<feature-slug>/<plan-slug>/plan.md`
+   - Report `BASE`, whether `feature/`, `plan/`, or `plan-iteration-N/` was created or reused, and history-card status
+   - Tell the human next steps from profile **Agents**:
+     - `Executor: remote` → start / await the remote agent with this handoff
+     - `Executor: local` → ask this desktop session to run `iterate-planning-mode` when ready
+     - `Executor: off` → human implements or starts an agent later
+   - Remind: package **per plan** with `log-pr` / `publish-bindify-pr` on the plan head after review settles and human sign-off, **before** the plan PR merges into its base. Feature → `main` is a human PR outside bindify.
 
-8. Planner wait gate (mandatory for the agent that ran `publish-plan`)
-   - **Do not** run `iterate-planning-mode`, edit product code, or mark the PR ready yourself.
-   - Implementation belongs to a **separate executor agent** triggered by the draft PR (or explicitly started by the human).
-   - Stay idle on this workstream until the draft becomes a **ready-for-review / open** PR (`isDraft: false`), which the executor does at the end of the last step.
-   - Poll or wait for that transition, e.g.:
-     ```bash
-     gh pr view <number> --json isDraft,state,url,headRefName
-     ```
-     Continue only when `isDraft` is `false` and `state` is `OPEN` (ready for review).
-   - That ready transition starts **`review-plan`** (a separate reviewer), not the planner. Do not implement, do not append fix steps, and do not create `plan-fixes/`.
-   - Stay idle again until the review round settles:
-     - `review-plan` reports no in-scope misses, or
-     - the `plan-fixes/<leaf>` draft is ready and a human has merged it into `plan/<leaf>`
-   - After that, the planner may help with human review, `log-pr` / `publish-bindify-pr`, or other post-apply work — still not re-implement steps already done.
+8. Orchestrator gate (mandatory for the agent that ran `publish-plan`)
+   - **Do not** run `iterate-planning-mode`, edit product code, mark the PR ready, or poll `gh pr view` in a wait loop.
+   - Implementation belongs to the configured executor (remote, later local ask, or human-started agent).
+   - Local execute is allowed only when the human **explicitly** asks in this (or a later) turn — then follow `iterate-planning-mode` with the same draft-PR branch lock.
+   - Ready-for-review starts **`review-plan`** (orchestrator or separate reviewer per profile) — not more planning implementation. Do not append fix steps or create `plan-fixes/` from this command.
+   - After review settles and human sign-off, the orchestrator may `log-pr` / `publish-bindify-pr` — still not re-implement steps already done.
 
 ---
 
@@ -206,8 +211,8 @@ main  or  release/*
 - Never create `feature/` from a `plan/`, `plan-iteration-*`, or `plan-fixes/` branch
 - Never push plan content onto `main`, `release/*`, or `feature/*`
 - Default to a **draft** PR; do not mark ready for review in this command
-- Create the draft only with a blanche GitHub App installation token (`blanche_gh_token.py`); never as the human's GitHub user
-- **Planner ≠ executor:** after opening the draft, the publishing agent must wait for ready-for-review — do not implement steps in the same session unless the human explicitly overrides
+- Create the draft only with the configured GitHub App installation token (`github_app_token.py`); never as the human's GitHub user
+- **Orchestrator ≠ executor by default:** after opening the draft, return the handoff — do not implement unless the human explicitly asks for local execute
 - Do not create the plan branch / draft without a reviewed proposal
 - Do not delete `wip-docs/`
 - Do not snapshot or copy WIP into tracking `development/`
@@ -224,13 +229,14 @@ main  or  release/*
 - When the starting branch was a `plan/` or `plan-iteration-N/` branch that already had a PR, the new head is the next `plan-iteration-N/` and the draft PR targets that previous branch
 - No `wip-docs/` commit landed on `main`, `release/*`, or `feature/*`
 - `wip-docs/` plan artifacts are committed and pushed on the implementation head
-- A draft PR exists from that head into `BASE` (unless `DRAFT_PR=false`), `BASE` is not `main` or `release/*` unless the human explicitly required it, and the PR author is `blanche[bot]` (or your app slug + `[bot]`)
+- A draft PR exists from that head into `BASE` (unless `DRAFT_PR=false`), `BASE` is not `main` or `release/*` unless the human explicitly required it, and the PR author is `<slug>[bot]`
 - When tracking is present, an `in-progress` history card exists under tracking `history/` with the draft PR URL, and the index lists it under **In progress**
 - When tracking is missing, the product draft PR still exists and the handoff reports that the history card was skipped
 - No writes into tracking `development/`
 - Product submodule pointer was not bumped for the history-only commit
-- Handoff reports branch, draft PR URL, history-card status, and that the planner is waiting for the draft to become ready for review
-- The publishing agent did **not** start `iterate-planning-mode` unless the human explicitly asked to override the split
+- Handoff reports `command`, `repository`, `pr`, `expected_head`, and `plan_path`
+- The publishing agent did **not** start `iterate-planning-mode` unless the human explicitly asked to override for local execute
+- The publishing agent did **not** poll for ready-for-review
 
 ---
 
@@ -242,3 +248,4 @@ main  or  release/*
 - `[[references/commands/generate-history-summary.md]]`
 - `[[references/commands/generate-verify.md]]`
 - `[[references/commands/publish-bindify-pr.md]]`
+- `[[references/docs/roles-triggers-and-handoffs.md]]`

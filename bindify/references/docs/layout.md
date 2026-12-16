@@ -79,6 +79,7 @@ Canonical command specs and templates always come from the **skill**, not from t
 
 Host projects adapt via tracking `project/` (`configure-project`):
 
-- Committed: `profile.md`, `environment.md`, optional `project/commands/`
+- Committed: `profile.md` (includes **Agents** defaults), `environment.md`, optional `project/commands/`
 - Machine-local: `local.md` (gitignored); never secrets in committed docs
 - Resolution for run/test: `project/environment.md` is source of truth — agents must not guess
+- Role/trigger contract: skill `references/docs/roles-triggers-and-handoffs.md`
