@@ -1,6 +1,6 @@
 # Command: regenerate-overview
 
-Build the history dashboard from the tracking vault. Idle view is a floating canvas of module, active-work, and update cards. Selecting a card rearranges it and its direct connections into an in-place dashboard (Connections, Changes & plans, Pull requests) and hides unrelated cards. **Clear focus**, Escape, or Back restores the canvas. No relationship arrows.
+Build the history dashboard from the tracking vault. Idle view shows Architecture and Active/History side by side, with a **Dependencies & connections** graph underneath. Selecting a card highlights related modules and updates in place (unrelated cards dim, nothing is hidden or rearranged). **Clear focus**, Escape, or Back clears the focus.
 
 ---
 
@@ -54,12 +54,12 @@ Build the history dashboard from the tracking vault. Idle view is a floating can
 
 The page embeds no absolute paths. Paths in its data are relative to the tracking root, and "Open in editor" links resolve at view time against the page's own location. Regenerating from another checkout, worktree or machine gives the same bytes, so a diff in `overview.html` always means the tracking content changed. If you pass `--output`, the page stores where the tracking root sits relative to it. Moving the file afterwards breaks its links, so regenerate it instead.
 
-### Floating canvas and focus dashboard
+### Board layout and focus
 
-- Idle layout keeps **Architecture** on the left (modules grouped by layer bands) and **Active & history** on the right (active first, then history in timeline order). Under both sits a full-width **Dependencies & connections** graph (depends-on / follows / used-by rows). Subtle motion respects `prefers-reduced-motion`.
-- Selecting a card keeps the same nodes and **FLIP-animates** them into dashboard slots in place (Selection, Connections, Changes & plans, Pull requests). The dependency graph hides while focused. Zones stay separated — modules do not mix into the work column. Unrelated cards fade aside. Empty PR sections are omitted.
-- Module focus shows dependencies, consumers, and work that changed or touched the module. Update and active-work focus show affected modules plus other work that shares modules, labeled **Shared module** (never as a dependency). PR chips come only from the selection or its visible related work and are deduplicated by URL.
-- **Clear focus**, Escape, and browser Back restore the canvas. Deep links to `#/module/…`, `#/history/…`, and `#/active/…` open the focused dashboard directly. Module detail, plan, and step pages stay separate routes.
+- Idle layout keeps **Architecture** on the left (modules grouped by layer bands) and **Active work / History** on the right (timeline order). Under both sits a full-width **Dependencies & connections** graph (depends-on / follows / used-by rows) plus a **Why they’re connected** panel when focused.
+- Selecting a card **highlights** related modules and updates in place with focus dots; unrelated cards **dim** but stay visible. Cards do not rearrange into dashboard slots and are not hidden.
+- Module focus highlights neighbor edges in the dependency graph. History and active-work focus highlight impacted modules and related updates. Deep links to `#/module/…`, `#/history/…`, and `#/active/…` open that focus. **Clear focus**, Escape, and Back return to idle.
+- Module detail, plan, and step pages stay separate routes.
 
 ### Plan → steps → detail
 
