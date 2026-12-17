@@ -82,186 +82,77 @@ a {{ color: var(--arch); }}
 .clear-focus:hover {{ background: var(--arch-soft); }}
 .intent {{ margin: 0 0 .9rem; color: var(--muted); font-size: .9rem; }}
 .muted {{ color: var(--muted); font-size: .85rem; }}
-.pane-title {{ margin: 0 0 .7rem; font-size: .85rem; font-weight: 700; color: var(--text); }}
-.stack {{ display: flex; flex-direction: column; gap: .45rem; }}
 
-/* Floating canvas board */
-.float-board {{
-  position: relative; border: 1px solid var(--frame); background:
-    radial-gradient(ellipse at 18% 8%, rgba(37,99,235,.05), transparent 42%),
-    radial-gradient(ellipse at 82% 86%, rgba(5,150,105,.05), transparent 40%),
-    var(--panel);
+/* Board: architecture | history on top, dependencies under — content-sized, no stretch */
+.split-board {{
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, .85fr);
+  grid-template-rows: auto auto;
+  border: 1px solid var(--frame); background: var(--panel);
   border-radius: calc(var(--radius) + 2px); overflow: hidden;
 }}
-.float-board.is-focus {{ border-color: var(--arch); box-shadow: 0 0 0 3px var(--arch-ring); }}
-.float-hint {{
-  margin: 0; padding: .75rem 1rem .15rem; font-size: .78rem; color: var(--muted);
+.split-board.is-focus {{ border-color: var(--arch); box-shadow: 0 0 0 3px var(--arch-ring); }}
+.split-arch, .split-history {{
+  padding: .85rem .9rem 1rem; min-width: 0; align-self: start;
 }}
-.board-stage {{
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, .9fr);
-  grid-template-rows: auto auto;
-  gap: 0; min-height: 560px;
-}}
-.zone {{
-  position: relative; min-width: 0; padding: .75rem .9rem 1rem;
-  display: flex; flex-direction: column; gap: .55rem;
-}}
-.zone-arch {{
-  grid-column: 1; grid-row: 1; border-right: 1px solid var(--frame);
-}}
-.zone-work {{ grid-column: 2; grid-row: 1; }}
-.zone-graph {{
+.split-arch {{ grid-column: 1; grid-row: 1; border-right: 1px solid var(--frame); }}
+.split-history {{ grid-column: 2; grid-row: 1; }}
+.split-graph {{
   grid-column: 1 / -1; grid-row: 2;
+  padding: .85rem .9rem 1rem; min-width: 0;
   border-top: 1px solid var(--frame);
-  background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 48px);
+  background: linear-gradient(180deg, rgba(248,250,252,.9), #fff 56px);
 }}
-.zone-label {{
-  margin: 0; font-size: .8rem; font-weight: 700; color: var(--text);
-}}
-.zone-surface {{
-  position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .65rem;
-}}
-.graph-surface {{ gap: .85rem; }}
+.pane-title {{ margin: 0 0 .7rem; font-size: .85rem; font-weight: 700; color: var(--text); }}
+.home-band {{ margin-top: .85rem; }}
+.related-rail + .home-band {{ margin-top: 0; }}
+.stack {{ display: flex; flex-direction: column; gap: .45rem; }}
+.graph-surface {{ display: flex; flex-direction: column; gap: .85rem; }}
 .graph-group {{ display: flex; flex-direction: column; gap: .4rem; }}
 .graph-group-label {{
   margin: 0; font-size: .72rem; color: var(--muted); font-weight: 650;
 }}
 .graph-rows {{ display: flex; flex-direction: column; gap: .45rem; }}
 .graph-row {{
-  display: grid; grid-template-columns: minmax(120px, 180px) minmax(88px, 120px) minmax(120px, 180px) minmax(0, 1fr);
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) minmax(88px, 120px) minmax(120px, 180px) minmax(0, 1fr);
   gap: .45rem .55rem; align-items: center;
   padding: .45rem .55rem; background: #fff; border: 1px solid var(--frame);
   border-radius: var(--radius-xs);
+  transition: opacity .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
 }}
 .graph-row .uml-box {{ width: 100%; }}
 .graph-row .uml-edge {{ min-width: 0; width: 100%; }}
+.graph-row.is-hot {{
+  border-color: var(--arch); background: var(--arch-soft); box-shadow: 0 0 0 3px var(--arch-ring);
+}}
+.graph-row.is-dim {{ opacity: .38; }}
 .graph-note {{
   margin: 0; font-size: .78rem; color: var(--muted); line-height: 1.35;
 }}
 .graph-note.is-missing {{ font-style: italic; color: var(--muted-2); }}
+.split-graph .connection-panel {{ margin-top: .35rem; }}
 @media (max-width: 900px) {{
-  .graph-row {{
-    grid-template-columns: 1fr; gap: .3rem;
-  }}
+  .graph-row {{ grid-template-columns: 1fr; gap: .3rem; }}
   .graph-row .uml-edge {{ justify-content: flex-start; }}
 }}
-.layer-band {{
-  display: flex; flex-direction: column; gap: .4rem;
-  padding-top: .45rem; border-top: 1px solid var(--frame);
-}}
-.zone-surface > .layer-band:first-child {{ padding-top: 0; border-top: none; }}
-.layer-band .layer-label {{ margin: 0; font-size: .72rem; color: var(--muted); }}
-.layer-nodes {{
-  display: flex; flex-wrap: wrap; gap: .55rem .6rem; align-items: flex-start;
-}}
-.work-band {{
-  display: flex; flex-direction: column; gap: .45rem;
-}}
-.work-band + .work-band {{
-  margin-top: .2rem; padding-top: .65rem; border-top: 1px solid var(--frame);
-}}
-.work-band .band-label {{
-  margin: 0; font-size: .72rem; color: var(--muted);
-}}
-.work-stack {{
-  display: flex; flex-direction: column; gap: .45rem;
-}}
-.float-board:not(.is-focus) .zone-arch .float-card {{
-  position: relative; width: min(190px, 100%); left: auto; top: auto;
-}}
-.float-board:not(.is-focus) .zone-work .float-card {{
-  position: relative; width: 100%; left: auto; top: auto;
-}}
-.float-card {{
-  z-index: 1;
-  transition: box-shadow .2s ease, border-color .15s ease, background .15s ease, opacity .28s ease, transform .35s cubic-bezier(.2,.8,.2,1);
-  will-change: transform, opacity;
-}}
-.float-card.is-animating {{ z-index: 8; pointer-events: none; }}
-.float-card.is-hidden {{
-  opacity: 0; pointer-events: none; visibility: hidden;
-}}
-.float-card.is-selected {{ z-index: 4; }}
-.float-card.is-related {{ z-index: 3; }}
 
-/* Focus keeps the same stage: zones become dashboard regions in place */
-.float-board.is-focus .board-stage {{
-  grid-template-columns: minmax(0, 1.15fr) minmax(280px, .9fr);
-  grid-template-rows: auto 1fr auto; gap: .75rem; padding: .85rem .9rem 1rem;
-}}
-.float-board.is-focus .zone {{
-  padding: 0; border: 1px solid var(--frame); background: rgba(255,255,255,.72);
-  border-radius: var(--radius);
-}}
-.float-board.is-focus .zone-arch {{
-  grid-column: 1; grid-row: 2; border-right: 1px solid var(--frame);
-  padding: .7rem .75rem .8rem;
-}}
-.float-board.is-focus .zone-work {{
-  grid-column: 2; grid-row: 2 / span 2; padding: .7rem .75rem .8rem;
-}}
-.float-board.is-focus .zone-hero {{
-  display: flex; grid-column: 1 / -1; grid-row: 1; padding: .7rem .75rem .8rem;
-}}
-.float-board.is-focus .zone-prs {{
-  display: flex; grid-column: 1; grid-row: 3; padding: .7rem .75rem .8rem;
-}}
-.zone-hero, .zone-prs {{ display: none; }}
-.float-board.is-focus .zone-graph {{ display: none; }}
-.float-board.is-focus .zone-surface {{
-  position: static; min-height: 0 !important; height: auto; display: flex; flex-direction: column; gap: .45rem;
-}}
-.float-board.is-focus .zone-arch,
-.float-board.is-focus .zone-work {{
-  align-self: start;
-}}
-.float-board.is-focus .float-card {{
-  position: relative !important; left: auto !important; top: auto !important;
-  width: auto !important; max-width: none; height: auto !important;
-}}
-.float-board.is-focus .float-card.is-animating {{
-  /* keep transform during FLIP; cleared when the transition ends */
-}}
-.float-board.is-focus .float-card:not(.is-animating) {{
-  transform: none;
-}}
-.float-board.is-focus .zone-hero .dash-slot-body,
-.float-board.is-focus .zone-arch .zone-surface,
-.float-board.is-focus .zone-work .zone-surface,
-.float-board.is-focus .zone-prs .dash-slot-body {{
-  min-height: 0;
-}}
-.float-board.is-focus .zone-label.is-idle-only {{ display: none; }}
-.float-board:not(.is-focus) .zone-label.is-focus-only {{ display: none; }}
-.dash-slot-body {{ display: flex; flex-direction: column; gap: .45rem; min-height: 0; flex: 1; }}
-.dash-slot-body > .float-card {{ width: 100%; }}
-.dash-extras {{ display: flex; flex-direction: column; gap: .45rem; margin-top: .35rem; }}
-.dash-empty {{ margin: 0; font-size: .8rem; color: var(--muted); font-style: italic; }}
-.connection-note-row {{
-  margin: 0; padding: .45rem .55rem; background: #fff; border: 1px solid var(--frame);
-  border-radius: var(--radius-xs); font-size: .8rem; color: var(--muted);
-}}
-.connection-note-row strong {{ color: var(--text); font-weight: 650; }}
-.connection-note-row.is-missing {{ font-style: italic; }}
-.pr-list {{ display: flex; flex-direction: column; gap: .35rem; }}
-.pr-item {{
-  display: flex; flex-wrap: wrap; gap: .35rem .55rem; align-items: center;
-  padding: .45rem .55rem; background: #fff; border: 1px solid var(--frame);
-  border-radius: var(--radius-xs);
-}}
-
-/* Cards on canvas */
+/* Architecture */
+.arch-system {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
+.layer-band {{ margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--frame); }}
+.arch-nested > .layer-band:first-child {{ margin-top: 0; padding-top: 0; border-top: none; }}
+.layer-label {{ font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }}
+.layer-nodes, .standards-nodes {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
 .arch-card {{
   appearance: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
-  display: block; width: 100%; padding: .55rem .6rem .5rem;
+  min-width: 132px; max-width: 200px; padding: .55rem .6rem .5rem;
   background: var(--surface); border: 1px solid var(--frame); border-radius: var(--radius-sm);
-  box-shadow: 0 8px 20px rgba(26,29,35,.04);
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
 }}
 .arch-card:hover {{ border-color: var(--frame-strong); background: var(--surface-2); }}
 .arch-card .name {{ display: block; font-size: .95rem; font-weight: 650; color: var(--text); line-height: 1.25; }}
 .arch-card .kind {{ display: block; margin-top: .22rem; font-size: .68rem; font-weight: 500; color: var(--muted-2); }}
-.arch-card.system {{ border-color: var(--frame-strong); }}
+.arch-card.system {{ min-width: 180px; border-color: var(--frame-strong); }}
 .arch-card.link, .arch-card.modified, .arch-card.created, .arch-card.touches {{
   border-color: var(--arch); background: var(--arch-soft); box-shadow: 0 0 0 3px var(--arch-ring);
 }}
@@ -269,7 +160,7 @@ a {{ color: var(--arch); }}
   border: 2px solid var(--arch); background: var(--arch-soft);
   box-shadow: 0 0 0 3px var(--arch-ring); padding: calc(.55rem - 1px) calc(.6rem - 1px) calc(.5rem - 1px);
 }}
-.float-card.is-hidden {{ /* keep rule above */ }}
+.arch-card.dim, .history-card.dim, .active-card.dim {{ opacity: .42; }}
 .arch-card, .history-card, .active-card {{ position: relative; }}
 .focus-dot {{
   position: absolute; top: .45rem; right: .45rem; width: .55rem; height: .55rem;
@@ -291,12 +182,57 @@ a {{ color: var(--arch); }}
   display: inline-block; margin-top: .28rem; font-size: .68rem; color: var(--arch);
   background: #fff; border: 1px solid #bfdbfe; border-radius: 999px; padding: .12rem .4rem;
 }}
+.arch-hint {{ margin: .85rem 0 0; font-size: .75rem; color: var(--muted); }}
+
+/* Connection explanations */
+.connection-panel {{
+  display: none; margin: .85rem 0 0; padding: .7rem .75rem .75rem;
+  border: 1px solid var(--frame); background: #fbfcfd; border-radius: var(--radius);
+}}
+.connection-panel.visible {{ display: block; }}
+.connection-title {{ margin: 0 0 .55rem; font-size: .8rem; font-weight: 650; color: var(--text); }}
+.connection-list {{ display: flex; flex-direction: column; gap: .45rem; }}
+.connection-item {{
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .75rem;
+  align-items: start; padding: .5rem .55rem; background: #fff;
+  border: 1px solid var(--frame); border-radius: var(--radius-xs);
+}}
+.connection-name {{ font-size: .9rem; font-weight: 650; color: var(--text); line-height: 1.3; }}
+.connection-role {{
+  font-size: .72rem; font-weight: 500; color: var(--muted); white-space: nowrap;
+  background: var(--surface-2); border: 1px solid var(--frame); border-radius: 999px; padding: .1rem .45rem;
+}}
+.connection-note {{ grid-column: 1 / -1; margin: .15rem 0 0; font-size: .8rem; color: var(--muted); }}
+.connection-note.is-missing {{ font-style: italic; }}
+.connection-empty {{ margin: 0; font-size: .8rem; color: var(--muted); }}
+
+/* Related rail */
+.related-rail {{
+  display: none; margin: 0 0 .85rem; padding: .65rem .7rem .7rem;
+  border: 1px solid var(--frame); background: #fbfcfd; border-radius: var(--radius);
+}}
+.related-rail.visible {{ display: block; }}
+.rail-label {{ margin: 0 0 .55rem; font-size: .8rem; font-weight: 650; color: var(--text); }}
+.rail-list {{ display: flex; flex-direction: column; gap: .4rem; }}
+.rail-empty {{ margin: 0; font-size: .8rem; color: var(--muted); }}
+.rail-item {{
+  appearance: none; width: 100%; display: flex; flex-direction: column; align-items: flex-start;
+  gap: .28rem; text-align: left; cursor: pointer; padding: .55rem .65rem;
+  border: 1px solid var(--frame); background: #fff; color: var(--text); font: inherit;
+  border-radius: var(--radius-sm);
+}}
+.rail-item:hover {{ border-color: var(--select); background: var(--select-soft); }}
+.rail-title {{ font-size: .92rem; font-weight: 650; color: var(--text); line-height: 1.3; }}
+.rail-kind {{
+  display: inline-block; font-size: .75rem; font-weight: 500; color: var(--muted);
+  background: var(--surface-2); border: 1px solid var(--frame); border-radius: 999px; padding: .1rem .45rem;
+}}
 
 /* History + active cards */
 .history-card, .active-card {{
   border: 1px solid var(--frame); padding: .7rem .75rem .6rem; background: var(--surface);
   cursor: pointer; border-radius: var(--radius); text-align: left; width: 100%;
-  box-shadow: 0 10px 24px rgba(26,29,35,.05);
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
 }}
 .history-card:hover, .active-card:hover {{ border-color: var(--frame-strong); background: var(--surface-2); }}
 .history-card.linked {{ border-color: var(--select); background: var(--select-soft); box-shadow: 0 0 0 3px var(--select-ring); }}
@@ -511,38 +447,16 @@ button.uml-box:hover {{ border-color: var(--arch); background: var(--arch-soft);
 .uml-note {{ display: block; font-size: .72rem; color: var(--muted); font-weight: 450; margin-top: .15rem; }}
 
 .arch-diagram {{ background: var(--panel); border: 1px solid var(--frame); border-radius: calc(var(--radius) + 2px); padding: .9rem 1rem; }}
-.arch-system {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
-.arch-diagram .layer-band, .arch-nested .layer-band {{
-  margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--frame);
-}}
-.arch-diagram > .layer-band:first-child, .arch-nested > .layer-band:first-child {{
-  margin-top: 0; padding-top: 0; border-top: none;
-}}
-.arch-diagram .layer-label, .arch-nested .layer-label {{ font-size: .72rem; color: var(--muted); margin: 0 0 .4rem; }}
-.arch-diagram .layer-nodes, .arch-nested .layer-nodes, .standards-nodes {{ display: flex; flex-wrap: wrap; gap: .45rem; }}
 
 @media (max-width: 900px) {{
-  .topbar {{ flex-direction: column; align-items: flex-start; }}
-  .top-stats, .top-actions {{ text-align: left; align-items: flex-start; }}
-  .board-stage {{ grid-template-columns: 1fr; grid-template-rows: auto; min-height: 0; }}
-  .zone-arch {{
+  .split-board {{ grid-template-columns: 1fr; grid-template-rows: auto; }}
+  .split-arch {{
     grid-column: 1; grid-row: auto; border-right: none; border-bottom: 1px solid var(--frame);
   }}
-  .zone-work {{ grid-column: 1; grid-row: auto; }}
-  .zone-graph {{ grid-column: 1; grid-row: auto; border-top: 1px solid var(--frame); }}
-  .zone-surface {{ min-height: 280px; }}
-  .zone-graph .zone-surface {{ min-height: 0; }}
-  .float-board.is-focus .board-stage {{
-    grid-template-columns: 1fr; grid-template-rows: none; gap: .65rem;
-  }}
-  .float-board.is-focus .zone-arch,
-  .float-board.is-focus .zone-work,
-  .float-board.is-focus .zone-hero,
-  .float-board.is-focus .zone-prs {{ grid-column: 1; grid-row: auto; }}
-  .float-card {{ width: min(200px, calc(100% - 1.2rem)); }}
-}}
-@media (prefers-reduced-motion: reduce) {{
-  .float-card {{ transition: opacity .01s linear !important; }}
+  .split-history {{ grid-column: 1; grid-row: auto; }}
+  .split-graph {{ grid-column: 1; grid-row: auto; }}
+  .topbar {{ flex-direction: column; align-items: flex-start; }}
+  .top-actions, .top-stats {{ text-align: left; align-items: flex-start; }}
 }}
 </style>
 </head>
@@ -567,9 +481,6 @@ button.uml-box:hover {{ border-color: var(--arch); background: var(--arch-soft);
 </div>
 <script>
 const DATA = {payload};
-let BOARD = null;
-const prefersReducedMotion = () =>
-  window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // DATA paths are relative to the tracking root; DATA.root_from_page is that
 // root relative to this page. Resolve against location.href at view time so
@@ -1201,462 +1112,84 @@ function renderStepPanel(planName, step, key, options) {{
   return panel;
 }}
 
-function wrapFloatCard(inner, key, kind) {{
-  const wrap = el("div", {{ className: "float-card", "data-key": key, "data-kind": kind }});
-  wrap.appendChild(inner);
-  if (kind !== "arch") {{
-    wrap.tabIndex = 0;
-    wrap.addEventListener("keydown", event => {{
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      const target = wrap.querySelector(".history-card, .active-card");
-      if (target) target.click();
-    }});
-  }}
-  return wrap;
-}}
-
-function resetCardChrome(board) {{
-  board.querySelectorAll(".impact-tag").forEach(node => node.remove());
-  clearFocusDots(board);
-  board.querySelectorAll(".arch-card").forEach(card => {{
-    card.classList.remove("hot", "link", "dim", "modified", "touches", "created", "selected");
-  }});
-  board.querySelectorAll(".history-card").forEach(card => {{
-    card.classList.remove("dim", "linked", "selected");
-    collapseHistoryCard(card);
-  }});
-  board.querySelectorAll(".active-card").forEach(card => card.classList.remove("dim", "selected"));
-}}
-
-function collapseHistoryCard(card) {{
-  if (!card || card.dataset.enriched !== "1") return;
-  card.querySelectorAll(":scope > p, :scope > ul, :scope > .chip-row").forEach(node => node.remove());
-  delete card.dataset.enriched;
-}}
-
-function measureCards(board) {{
-  const first = {{}};
-  board.querySelectorAll(".float-card").forEach(card => {{
-    const rect = card.getBoundingClientRect();
-    first[card.dataset.key] = {{
-      left: rect.left, top: rect.top, width: rect.width, height: rect.height,
-    }};
-  }});
-  return first;
-}}
-
-function playFlip(board, first) {{
-  if (prefersReducedMotion() || !first) return;
-  const duration = 380;
-  board.querySelectorAll(".float-card").forEach(card => {{
-    const key = card.dataset.key;
-    const before = first[key];
-    if (!before || card.classList.contains("is-hidden")) {{
-      card.style.transform = "";
-      return;
-    }}
-    const after = card.getBoundingClientRect();
-    const dx = before.left - after.left;
-    const dy = before.top - after.top;
-    const sx = before.width && after.width ? before.width / after.width : 1;
-    const sy = before.height && after.height ? before.height / after.height : 1;
-    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sx - 1) < 0.02 && Math.abs(sy - 1) < 0.02) {{
-      card.style.transform = "";
-      return;
-    }}
-    card.classList.add("is-animating");
-    card.style.transition = "none";
-    card.style.transformOrigin = "top left";
-    card.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + sy + ")";
-    requestAnimationFrame(() => {{
-      requestAnimationFrame(() => {{
-        card.style.transition = "transform " + duration + "ms cubic-bezier(.2,.8,.2,1), opacity .28s ease";
-        card.style.transform = "none";
-        const done = () => {{
-          card.classList.remove("is-animating");
-          card.style.transition = "";
-          card.style.transform = "";
-          card.style.transformOrigin = "";
-          card.removeEventListener("transitionend", done);
-        }};
-        card.addEventListener("transitionend", done);
-        setTimeout(done, duration + 40);
-      }});
-    }});
-  }});
-}}
-
-function clearIdleBands(surface) {{
-  if (!surface) return;
-  Array.from(surface.querySelectorAll(".layer-band, .work-band")).forEach(band => {{
-    Array.from(band.querySelectorAll(".float-card")).forEach(card => surface.appendChild(card));
-    band.remove();
-  }});
-}}
-
-function homeZoneForCard(board, card) {{
-  const kind = card.dataset.kind;
-  if (kind === "arch") return board.querySelector(".zone-arch .zone-surface");
-  return board.querySelector(".zone-work .zone-surface");
-}}
-
-function returnCardsToZones(board) {{
-  const archSurface = board.querySelector(".zone-arch .zone-surface");
-  const workSurface = board.querySelector(".zone-work .zone-surface");
-  const byKey = {{}};
-  board.querySelectorAll(".float-card").forEach(card => {{
-    byKey[card.dataset.key] = card;
-    card.classList.remove("is-hidden", "is-selected", "is-related", "is-animating");
-    card.removeAttribute("aria-hidden");
-    card.style.transition = "";
-    card.style.transform = "";
-    card.style.position = "";
-    card.style.left = "";
-    card.style.top = "";
-    card.style.width = "";
-    card.style.height = "";
-  }});
-  // Restore the original build order so layer/timeline stacks stay stable after focus.
-  const order = board.__cardOrder || Object.keys(byKey);
-  order.forEach(key => {{
-    const card = byKey[key];
-    if (!card) return;
-    const zone = homeZoneForCard(board, card);
-    if (zone) zone.appendChild(card);
-    delete byKey[key];
-  }});
-  Object.values(byKey).forEach(card => {{
-    const zone = homeZoneForCard(board, card);
-    if (zone) zone.appendChild(card);
-  }});
-  clearIdleBands(archSurface);
-  clearIdleBands(workSurface);
-  board.querySelectorAll(".dash-extras").forEach(node => {{ node.innerHTML = ""; }});
-  board.querySelectorAll('.zone[data-slot="hero"] .dash-slot-body, .zone[data-slot="prs"] .dash-slot-body').forEach(body => {{
-    body.innerHTML = "";
-  }});
-  board.querySelectorAll(".zone-hero, .zone-prs").forEach(zone => {{ zone.hidden = false; }});
-}}
-
-function layoutArchitectureLayers(board, surface) {{
-  if (!surface) return;
-  clearIdleBands(surface);
-  const cards = Array.from(surface.querySelectorAll(".float-card"));
-  const layerOf = board.__layerOf || {{}};
-  const layerOrder = board.__layerOrder || [];
-  const byLayer = {{}};
-  const leftovers = [];
-  cards.forEach(card => {{
-    const id = (card.dataset.key || "").replace(/^arch:/, "");
-    const layer = layerOf[id] || card.dataset.layer || "";
-    if (!layer) {{ leftovers.push(card); return; }}
-    if (!byLayer[layer]) byLayer[layer] = [];
-    byLayer[layer].push(card);
-  }});
-  const orderedLayers = layerOrder.filter(layer => byLayer[layer] && byLayer[layer].length);
-  Object.keys(byLayer).forEach(layer => {{
-    if (!orderedLayers.includes(layer)) orderedLayers.push(layer);
-  }});
-  const cardOrder = board.__cardOrder || [];
-  orderedLayers.forEach(layer => {{
-    const band = el("div", {{ className: "layer-band", "data-layer": layer }});
-    band.appendChild(el("div", {{ className: "layer-label", textContent: layer }}));
-    const nodes = el("div", {{ className: "layer-nodes" }});
-    const layerCards = byLayer[layer].slice().sort((a, b) => {{
-      const ai = cardOrder.indexOf(a.dataset.key);
-      const bi = cardOrder.indexOf(b.dataset.key);
-      return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
-    }});
-    layerCards.forEach((card, index) => {{
-      card.style.position = "relative";
-      card.style.left = "";
-      card.style.top = "";
-      card.style.width = "";
-      card.style.transform = prefersReducedMotion()
-        ? "none"
-        : "translateY(" + ((index % 3) - 1) * 2 + "px)";
-      nodes.appendChild(card);
-    }});
-    band.appendChild(nodes);
-    surface.appendChild(band);
-  }});
-  if (leftovers.length) {{
-    const band = el("div", {{ className: "layer-band", "data-layer": "other" }});
-    band.appendChild(el("div", {{ className: "layer-label", textContent: "Modules" }}));
-    const nodes = el("div", {{ className: "layer-nodes" }});
-    leftovers.forEach(card => {{
-      card.style.position = "relative";
-      card.style.transform = "none";
-      nodes.appendChild(card);
-    }});
-    band.appendChild(nodes);
-    surface.appendChild(band);
-  }}
-  surface.style.minHeight = "";
-}}
-
-function layoutWorkTimeline(board, surface) {{
-  if (!surface) return;
-  clearIdleBands(surface);
-  const cards = Array.from(surface.querySelectorAll(".float-card"));
-  const active = [];
-  const history = [];
-  cards.forEach(card => {{
-    if (card.dataset.kind === "active") active.push(card);
-    else history.push(card);
-  }});
-  // Keep history in DATA.timeline order (newest-first as indexed).
-  const timelineOrder = (DATA.timeline || []).map(item => "history:" + item.slug);
-  history.sort((a, b) => {{
-    const ai = timelineOrder.indexOf(a.dataset.key);
-    const bi = timelineOrder.indexOf(b.dataset.key);
-    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
-  }});
-  const activeOrder = (DATA.active_work || []).map(item => "active:" + item.name);
-  active.sort((a, b) => {{
-    const ai = activeOrder.indexOf(a.dataset.key);
-    const bi = activeOrder.indexOf(b.dataset.key);
-    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
-  }});
-  if (active.length) {{
-    const band = el("div", {{ className: "work-band", "data-band": "active" }});
-    band.appendChild(el("div", {{ className: "band-label", textContent: "Active" }}));
-    const stack = el("div", {{ className: "work-stack" }});
-    active.forEach(card => {{
-      card.style.position = "relative";
-      card.style.width = "100%";
-      card.style.transform = "none";
-      stack.appendChild(card);
-    }});
-    band.appendChild(stack);
-    surface.appendChild(band);
-  }}
-  if (history.length) {{
-    const band = el("div", {{ className: "work-band", "data-band": "history" }});
-    band.appendChild(el("div", {{ className: "band-label", textContent: "History" }}));
-    const stack = el("div", {{ className: "work-stack" }});
-    history.forEach(card => {{
-      card.style.position = "relative";
-      card.style.width = "100%";
-      card.style.transform = "none";
-      stack.appendChild(card);
-    }});
-    band.appendChild(stack);
-    surface.appendChild(band);
-  }}
-  surface.style.minHeight = "";
-}}
-
-function layoutCanvas(board, options) {{
-  options = options || {{}};
-  if (!board || (board.classList.contains("is-focus") && !options.force)) return;
-  resetCardChrome(board);
-  returnCardsToZones(board);
-  const archSurface = board.querySelector(".zone-arch .zone-surface");
-  const workSurface = board.querySelector(".zone-work .zone-surface");
-  layoutArchitectureLayers(board, archSurface);
-  layoutWorkTimeline(board, workSurface);
-}}
-
-function slotBody(board, slot) {{
-  return board.querySelector('.zone[data-slot="' + slot + '"] .dash-slot-body');
-}}
-
-function moveCardToSlot(board, key, slotName) {{
-  const card = board.querySelector('.float-card[data-key="' + CSS.escape(key) + '"]');
-  const slot = slotBody(board, slotName);
-  if (!card || !slot) return null;
-  card.classList.remove("is-hidden");
-  card.removeAttribute("aria-hidden");
-  // Drop absolute canvas coords so focus CSS can flow cards in the slot.
-  card.style.position = "relative";
-  card.style.left = "";
-  card.style.top = "";
-  card.style.width = "";
-  card.style.height = "";
-  card.style.transform = "";
-  slot.appendChild(card);
-  return card;
-}}
-
-function hideUnrelatedCards(board, keepKeys) {{
-  const keep = new Set(keepKeys || []);
-  board.querySelectorAll(".float-card").forEach(card => {{
-    if (keep.has(card.dataset.key)) return;
-    card.classList.add("is-hidden");
-    card.setAttribute("aria-hidden", "true");
-    card.classList.remove("is-selected", "is-related");
-  }});
-}}
-
-function buildBoardShell(root) {{
-  if (DATA.intent) {{
-    const existingIntent = root.querySelector(":scope > .intent");
-    if (existingIntent) existingIntent.remove();
-    root.appendChild(el("p", {{ className: "intent", textContent: DATA.intent }}));
-  }}
-  const board = el("div", {{ className: "float-board", id: "float-board" }});
-  board.appendChild(el("p", {{
-    className: "float-hint",
-    id: "floatHint",
-    textContent: "Tap a card — related items glide into place; unrelated ones step aside.",
-  }}));
-  const stage = el("div", {{ className: "board-stage" }});
-
-  const hero = el("div", {{ className: "zone zone-hero", "data-slot": "hero" }});
-  hero.appendChild(el("div", {{ className: "zone-label is-focus-only", textContent: "Selection" }}));
-  hero.appendChild(el("div", {{ className: "dash-slot-body" }}));
-  stage.appendChild(hero);
-
-  const archZone = el("div", {{ className: "zone zone-arch", "data-slot": "connections" }});
-  archZone.appendChild(el("div", {{ className: "zone-label is-idle-only", textContent: "Architecture" }}));
-  archZone.appendChild(el("div", {{ className: "zone-label is-focus-only", textContent: "Connections" }}));
-  const archSurface = el("div", {{ className: "zone-surface dash-slot-body" }});
-  archZone.appendChild(archSurface);
-  archZone.appendChild(el("div", {{ className: "dash-extras", "data-extras": "connections" }}));
-  stage.appendChild(archZone);
-
-  const workZone = el("div", {{ className: "zone zone-work", "data-slot": "changes" }});
-  workZone.appendChild(el("div", {{ className: "zone-label is-idle-only", textContent: "Active & history" }}));
-  workZone.appendChild(el("div", {{ className: "zone-label is-focus-only", textContent: "Changes & plans" }}));
-  const workSurface = el("div", {{ className: "zone-surface dash-slot-body" }});
-  workZone.appendChild(workSurface);
-  workZone.appendChild(el("div", {{ className: "dash-extras", "data-extras": "changes" }}));
-  stage.appendChild(workZone);
-
-  const graphZone = el("div", {{ className: "zone zone-graph is-idle-only" }});
-  graphZone.appendChild(el("div", {{ className: "zone-label", textContent: "Dependencies & connections" }}));
-  const graphSurface = el("div", {{ className: "zone-surface graph-surface" }});
-  graphSurface.appendChild(renderDependencyGraph());
-  graphZone.appendChild(graphSurface);
-  stage.appendChild(graphZone);
-
-  const prs = el("div", {{ className: "zone zone-prs", "data-slot": "prs" }});
-  prs.appendChild(el("div", {{ className: "zone-label is-focus-only", textContent: "Pull requests" }}));
-  prs.appendChild(el("div", {{ className: "dash-slot-body" }}));
-  stage.appendChild(prs);
-
-  const archNodes = (DATA.architecture && DATA.architecture.nodes) || [];
-  const layerOrder = [];
-  const layerOf = {{}};
-  for (const layer of (DATA.architecture.layers || [])) {{
-    const id = String(layer.ref_id || "").replace(/^arch\\//, "");
-    layerOf[id] = layer.layer;
-    if (!layerOrder.includes(layer.layer)) layerOrder.push(layer.layer);
-  }}
-  archNodes.forEach(node => {{
-    if (!layerOf[node.id] && node.layer) {{
-      layerOf[node.id] = node.layer;
-      if (!layerOrder.includes(node.layer)) layerOrder.push(node.layer);
-    }}
-    if (!layerOf[node.id] && (node.type === "standard" || node.type === "pattern" || String(node.id).startsWith("standards/"))) {{
-      layerOf[node.id] = "Standards";
-      if (!layerOrder.includes("Standards")) layerOrder.push("Standards");
-    }}
-  }});
-  const orderedArch = [];
-  layerOrder.forEach(layer => {{
-    archNodes.filter(n => layerOf[n.id] === layer).forEach(n => orderedArch.push(n));
-  }});
-  archNodes.forEach(n => {{ if (!orderedArch.includes(n)) orderedArch.push(n); }});
-  orderedArch.forEach(node => {{
-    const card = wrapFloatCard(archCard(node), "arch:" + node.id, "arch");
-    if (layerOf[node.id]) card.dataset.layer = layerOf[node.id];
-    archSurface.appendChild(card);
-  }});
-  (DATA.active_work || []).forEach(item => {{
-    workSurface.appendChild(wrapFloatCard(renderActiveWork(item, false), "active:" + item.name, "active"));
-  }});
-  // Timeline order is newest-first, matching the original history stack.
-  (DATA.timeline || []).forEach(item => {{
-    workSurface.appendChild(wrapFloatCard(historyCard(item, false), "history:" + item.slug, "history"));
-  }});
-  if (!orderedArch.length) {{
-    archSurface.appendChild(el("p", {{ className: "muted", textContent: "No modules recorded yet." }}));
-  }}
-  if (!(DATA.active_work || []).length && !(DATA.timeline || []).length) {{
-    workSurface.appendChild(el("p", {{ className: "muted", textContent: "No updates recorded yet." }}));
-  }}
-
-  board.appendChild(stage);
-  board.__layerOf = layerOf;
-  board.__layerOrder = layerOrder;
-  board.__cardOrder = Array.from(board.querySelectorAll(".float-card")).map(card => card.dataset.key);
-  root.appendChild(board);
-  return board;
-}}
-
-function setBoardBreadcrumb(slug, activeName, moduleId) {{
-  const entry = slug ? DATA.history_entries[slug] : null;
-  const activeItem = activeName
-    ? (DATA.active_work || []).find(item => item.name === activeName)
-    : null;
-  if (entry) setBreadcrumb([{{ label: "Canvas", href: "#/" }}, {{ label: entry.title }}]);
-  else if (activeItem) setBreadcrumb([{{ label: "Canvas", href: "#/" }}, {{ label: activeTitle(activeItem) }}]);
-  else if (moduleId) {{
-    setBreadcrumb([{{ label: "Canvas", href: "#/" }}, {{ label: archTitle(moduleId) }}]);
-  }} else {{
-    setBreadcrumb([{{ label: "Canvas", href: "#/" }}]);
-  }}
-}}
-
 function renderBoard(root, slug, activeName, moduleId) {{
   slug = slug || "";
   activeName = activeName || "";
   moduleId = moduleId || "";
-  if (slug && !DATA.history_entries[slug]) {{ BOARD = null; renderNotFound(root); return; }}
-  if (activeName && !(DATA.active_work || []).find(item => item.name === activeName)) {{
-    BOARD = null; renderNotFound(root); return;
+  const entry = slug ? DATA.history_entries[slug] : null;
+  if (slug && !entry) {{ renderNotFound(root); return; }}
+  const activeItem = activeName
+    ? (DATA.active_work || []).find(item => item.name === activeName)
+    : null;
+  if (activeName && !activeItem) {{ renderNotFound(root); return; }}
+  if (moduleId) {{
+    const arch = DATA.views.arch[moduleId];
+    if (!arch) {{ renderNotFound(root); return; }}
   }}
-  if (moduleId && !DATA.views.arch[moduleId]) {{ BOARD = null; renderNotFound(root); return; }}
-
-  setBoardBreadcrumb(slug, activeName, moduleId);
-  if (!BOARD || !BOARD.isConnected) {{
-    root.innerHTML = "";
-    BOARD = buildBoardShell(root);
-  }} else if (BOARD.parentNode !== root) {{
-    root.innerHTML = "";
-    root.appendChild(BOARD);
+  if (entry) setBreadcrumb([{{ label: "Timeline", href: "#/" }}, {{ label: entry.title }}]);
+  else if (activeItem) setBreadcrumb([{{ label: "Timeline", href: "#/" }}, {{ label: activeTitle(activeItem) }}]);
+  else if (moduleId) {{
+    const archRef = DATA.refs[(DATA.views.arch[moduleId] || {{}}).ref_id];
+    setBreadcrumb([
+      {{ label: "Timeline", href: "#/" }},
+      {{ label: (archRef && archRef.label) || moduleId.split("/").pop() }},
+    ]);
   }}
+  else setBreadcrumb([{{ label: "Timeline", href: "#/" }}]);
+  if (DATA.intent) root.appendChild(el("p", {{ className: "intent", textContent: DATA.intent }}));
 
-  const board = BOARD;
-  if (slug) board.dataset.slug = slug; else delete board.dataset.slug;
-  if (activeName) board.dataset.active = activeName; else delete board.dataset.active;
-  if (moduleId) board.dataset.module = moduleId; else delete board.dataset.module;
-  // Keep is-focus off until paintFocus measures idle positions, so FLIP can animate.
+  const board = el("div", {{
+    className: "split-board" + ((slug || activeName || moduleId) ? " is-focus" : ""),
+  }});
+  if (slug) board.dataset.slug = slug;
+  if (activeName) board.dataset.active = activeName;
+  if (moduleId) board.dataset.module = moduleId;
 
-  const paint = () => {{
-    if (!board.isConnected) return;
-    if (slug || activeName || moduleId) paintFocus(board);
-    else {{
-      const first = measureCards(board);
-      board.classList.remove("is-focus");
-      returnCardsToZones(board);
-      layoutCanvas(board, {{ force: true }});
-      playFlip(board, first);
-      setFocusStat("idle");
-      setClearFocusVisible(false);
-      const hint = board.querySelector("#floatHint");
-      if (hint) hint.textContent = "Tap a card — related items glide into place; unrelated ones step aside.";
-    }}
-  }};
+  const left = el("div", {{ className: "split-arch" }});
+  left.appendChild(el("h2", {{ className: "pane-title", textContent: "Architecture" }}));
+  left.appendChild(renderArchitecture({{ nested: true }}));
+  board.appendChild(left);
+
+  const right = el("div", {{ className: "split-history" }});
+  const rail = el("div", {{ className: "related-rail", id: "related-rail" }});
+  rail.appendChild(el("div", {{ className: "rail-label", textContent: "Related" }}));
+  rail.appendChild(el("div", {{ className: "rail-list" }}));
+  right.appendChild(rail);
+  if (DATA.active_work.length) {{
+    const stack = el("div", {{ className: "stack" }});
+    for (const item of DATA.active_work) stack.appendChild(renderActiveWork(item, item.name === activeName));
+    right.appendChild(homeBand("Active work", stack));
+  }}
+  const history = el("div", {{ className: "stack" }});
+  if (!DATA.timeline.length) {{
+    history.appendChild(el("p", {{ className: "muted", textContent: "No history entries yet." }}));
+  }}
+  for (const item of DATA.timeline) history.appendChild(historyCard(item, item.slug === slug));
+  right.appendChild(homeBand("History", history));
+  board.appendChild(right);
+
+  const graph = el("div", {{ className: "split-graph" }});
+  graph.appendChild(el("h2", {{ className: "pane-title", textContent: "Dependencies & connections" }}));
+  const graphSurface = el("div", {{ className: "graph-surface" }});
+  graphSurface.appendChild(renderDependencyGraph());
+  const explain = el("div", {{ className: "connection-panel", id: "connection-panel" }});
+  explain.appendChild(el("div", {{ className: "connection-title", textContent: "Why they’re connected" }}));
+  explain.appendChild(el("div", {{ className: "connection-list" }}));
+  graphSurface.appendChild(explain);
+  graph.appendChild(graphSurface);
+  board.appendChild(graph);
+  root.appendChild(board);
+
+  setClearFocusVisible(!!(slug || activeName || moduleId));
+  const paint = () => paintFocus(board);
   requestAnimationFrame(() => {{
     paint();
-    const selected = board.querySelector(".float-card.is-selected, .history-card.selected, .active-card.selected, .arch-card.selected");
-    if (selected) selected.scrollIntoView({{ block: "nearest" }});
+    const selectedCard = board.querySelector(".history-card.selected, .active-card.selected, .arch-card.selected");
+    if (selectedCard) selectedCard.scrollIntoView({{ block: "nearest" }});
   }});
   if (window.__bindifyRelayout) window.removeEventListener("resize", window.__bindifyRelayout);
-  window.__bindifyRelayout = () => {{
-    if (!board.classList.contains("is-focus")) layoutCanvas(board);
-  }};
-  window.addEventListener("resize", window.__bindifyRelayout);
-}}
-
-function setClearFocusVisible(on) {{
-  const btn = document.getElementById("clearFocus");
-  if (!btn) return;
-  btn.classList.toggle("visible", !!on);
+  window.__bindifyRelayout = paint;
+  window.addEventListener("resize", paint);
 }}
 
 function nodeLabel(node) {{
@@ -1826,130 +1359,23 @@ function activeImpacts(name) {{
   return Object.values(byId).filter(impact => impact.action === "created" || impact.action === "modified");
 }}
 
-function relatedHistory(impacts, options) {{
-  options = options || {{}};
-  const minShared = options.minShared == null ? 1 : options.minShared;
-  const excludeSlug = options.excludeSlug || "";
-  const ids = impacts.map(impact => impact.id);
+function relatedHistory(impacts) {{
+  const shell = "modules/flutter-app-shell";
+  const ids = impacts.map(impact => impact.id).filter(id => id !== shell);
   const slugs = [];
   for (const [slug, entry] of Object.entries(DATA.history_entries || {{}})) {{
-    if (slug === excludeSlug) continue;
     let shared = 0;
     const seen = {{}};
     for (const impact of entry.arch_impacts || []) {{
+      if (impact.action !== "modified" && impact.action !== "created") continue;
       const id = String(impact.ref_id || "").replace(/^arch\\//, "");
-      if (!id || seen[id] || ids.indexOf(id) === -1) continue;
+      if (!id || id === shell || seen[id] || ids.indexOf(id) === -1) continue;
       seen[id] = true;
       shared += 1;
     }}
-    if (shared >= minShared) slugs.push(slug);
+    if (shared >= 2) slugs.push(slug);
   }}
   return slugs;
-}}
-
-function sharedModuleLabels(impacts, relatedSlug) {{
-  const ids = new Set(impacts.map(impact => impact.id));
-  const entry = DATA.history_entries[relatedSlug] || {{}};
-  const names = [];
-  for (const impact of entry.arch_impacts || []) {{
-    const id = String(impact.ref_id || "").replace(/^arch\\//, "");
-    if (id && ids.has(id)) names.push(archTitle(id));
-  }}
-  return names;
-}}
-
-function collectPrItems(keys) {{
-  const items = [];
-  const seen = {{}};
-  (keys || []).forEach(key => {{
-    if (!key.startsWith("history:")) return;
-    const slug = key.slice("history:".length);
-    const entry = DATA.history_entries[slug];
-    if (!entry || !entry.pr_ref_id) return;
-    const r = DATA.refs[entry.pr_ref_id];
-    if (!r) return;
-    const dedupe = r.route || entry.pr_ref_id;
-    if (seen[dedupe]) return;
-    seen[dedupe] = true;
-    items.push({{
-      ref_id: entry.pr_ref_id,
-      label: r.label,
-      href: r.route,
-      source: timelineTitle(slug),
-    }});
-  }});
-  return items;
-}}
-
-function fillPrSlot(board, items) {{
-  const body = slotBody(board, "prs");
-  const zone = board.querySelector('.zone[data-slot="prs"]');
-  if (!body || !zone) return;
-  if (!(items || []).length) {{
-    zone.hidden = true;
-    return;
-  }}
-  zone.hidden = false;
-  const list = el("div", {{ className: "pr-list" }});
-  items.forEach(item => {{
-    const row = el("div", {{ className: "pr-item" }});
-    row.appendChild(ref(item.ref_id));
-    row.appendChild(el("span", {{ className: "muted", textContent: item.source }}));
-    list.appendChild(row);
-  }});
-  body.appendChild(list);
-}}
-
-function fillConnectionNotes(board, rows) {{
-  const extras = board.querySelector('[data-extras="connections"]');
-  if (!extras || !(rows || []).length) return;
-  rows.forEach(row => {{
-    if (!row.note && !row.forceNote) return;
-    const note = connectionNoteText(row.note);
-    const line = el("p", {{
-      className: "connection-note-row" + (note.missing ? " is-missing" : ""),
-    }});
-    line.appendChild(el("strong", {{ textContent: row.title + " · " + relationLabel(row) + ": " }}));
-    line.appendChild(document.createTextNode(note.text));
-    extras.appendChild(line);
-  }});
-}}
-
-function syncCardSelection(board, slug, activeName, moduleId) {{
-  board.querySelectorAll(".arch-card").forEach(card => {{
-    card.classList.toggle("selected", !!moduleId && card.dataset.id === moduleId);
-    card.classList.remove("hot", "link", "dim", "modified", "touches", "created");
-  }});
-  board.querySelectorAll(".history-card").forEach(card => {{
-    const on = !!slug && card.dataset.slug === slug;
-    card.classList.toggle("selected", on);
-    card.classList.remove("dim", "linked");
-    if (on) enrichHistoryCard(card, slug, {{ omitPr: true }});
-  }});
-  board.querySelectorAll(".active-card").forEach(card => {{
-    card.classList.toggle("selected", !!activeName && card.dataset.active === activeName);
-    card.classList.remove("dim");
-  }});
-}}
-
-function enrichHistoryCard(card, slug, options) {{
-  if (!card || card.dataset.enriched === "1") return;
-  options = options || {{}};
-  const entry = DATA.history_entries[slug];
-  if (!entry) return;
-  const paragraphs = entry.body && entry.body.length ? entry.body : [];
-  if (paragraphs.length) paragraphs.forEach(text => card.appendChild(markdownParagraph(text)));
-  else {{
-    const summaryList = bullets((DATA.timeline.find(item => item.slug === slug) || {{}}).summaries);
-    if (summaryList) card.appendChild(summaryList);
-  }}
-  const chips = el("div", {{ className: "chip-row" }});
-  if (entry.plan_ref_id) chips.appendChild(planToggle(entry.plan_ref_id));
-  if (entry.updates_ref_id) chips.appendChild(ref(entry.updates_ref_id));
-  // PR links live in the Pull requests dashboard section when focusing.
-  if (entry.pr_ref_id && !options.omitPr) chips.appendChild(ref(entry.pr_ref_id));
-  if (chips.childNodes.length) card.appendChild(chips);
-  card.dataset.enriched = "1";
 }}
 
 function historyForArch(archId) {{
@@ -2157,234 +1583,195 @@ function activeImpactRows(name) {{
   }}));
 }}
 
-function appendChangesExtra(board, node) {{
-  const extras = board.querySelector('[data-extras="changes"]');
-  if (extras && node) extras.appendChild(node);
-}}
-
 function paintFocus(board) {{
   if (!board.isConnected) return;
-  const first = measureCards(board);
-  returnCardsToZones(board);
-  resetCardChrome(board);
+  board.querySelectorAll(".impact-tag").forEach(node => node.remove());
+  clearFocusDots(board);
+  board.querySelectorAll(".arch-card").forEach(card => {{
+    card.classList.remove("hot", "link", "dim", "modified", "touches", "created", "selected");
+  }});
+  board.querySelectorAll(".history-card").forEach(card => card.classList.remove("dim", "linked"));
+  board.querySelectorAll(".active-card").forEach(card => card.classList.remove("dim"));
   const slug = board.dataset.slug || "";
   const activeName = board.dataset.active || "";
   const moduleId = board.dataset.module || "";
-  const hint = board.querySelector("#floatHint");
-  syncCardSelection(board, slug, activeName, moduleId);
-  board.classList.add("is-focus");
-  setClearFocusVisible(true);
-
-  const keep = [];
-  const connectionRows = [];
-  let focusLabel = "focus";
+  const hint = board.querySelector(".arch-hint");
+  setClearFocusVisible(!!(slug || activeName || moduleId));
 
   if (activeName) {{
-    focusLabel = "active";
     const impacts = activeImpactRows(activeName);
+    const byId = {{}};
+    impacts.forEach(impact => {{ byId[impact.id] = impact; }});
+    const selectedCard = board.querySelector('.active-card[data-active="' + CSS.escape(activeName) + '"]')
+      || board.querySelector(".active-card.selected");
+    placeFocusDot(selectedCard, "active", "selected", true);
+    board.querySelectorAll(".arch-card").forEach(card => {{
+      const impact = byId[card.dataset.id];
+      if (impact) {{
+        card.classList.add(impact.action);
+        card.appendChild(el("span", {{ className: "impact-tag", textContent: impact.action }}));
+        placeFocusDot(card, "active", impact.action, false);
+      }} else if (impacts.length) {{
+        card.classList.add("dim");
+      }}
+    }});
     const related = relatedHistory(impacts).filter(s => DATA.history_entries[s]);
-    const selectedKey = "active:" + activeName;
-    keep.push(selectedKey);
-    moveCardToSlot(board, selectedKey, "hero");
-    const selectedWrap = board.querySelector('.float-card[data-key="' + CSS.escape(selectedKey) + '"]');
-    if (selectedWrap) {{
-      selectedWrap.classList.add("is-selected");
-      placeFocusDot(selectedWrap.querySelector(".active-card"), "active", "selected", true);
-    }}
-    impacts.forEach(impact => {{
-      const key = "arch:" + impact.id;
-      keep.push(key);
-      const wrap = moveCardToSlot(board, key, "connections");
-      if (wrap) {{
-        wrap.classList.add("is-related");
-        const card = wrap.querySelector(".arch-card");
-        if (card) {{
-          card.classList.add(impact.action || "modified");
-          card.appendChild(el("span", {{ className: "impact-tag", textContent: impact.action }}));
-          placeFocusDot(card, "active", impact.action, false);
-        }}
+    board.querySelectorAll(".history-card").forEach(card => {{
+      if (related.indexOf(card.dataset.slug) !== -1) {{
+        card.classList.add("linked");
+        placeFocusDot(card, "active", "history", false);
+      }} else if (related.length || impacts.length) {{
+        card.classList.add("dim");
       }}
-      connectionRows.push({{ title: impact.title, action: impact.action, note: impact.note, forceNote: true }});
     }});
-    related.forEach(relatedSlug => {{
-      const key = "history:" + relatedSlug;
-      keep.push(key);
-      const wrap = moveCardToSlot(board, key, "changes");
-      if (wrap) {{
-        wrap.classList.add("is-related");
-        const card = wrap.querySelector(".history-card");
-        if (card) {{
-          card.classList.add("linked");
-          placeFocusDot(card, "active", "history", false);
-        }}
-      }}
-      const shared = sharedModuleLabels(impacts, relatedSlug);
-      connectionRows.push({{
-        title: timelineTitle(relatedSlug),
-        roleLabel: "Shared module",
-        note: shared.length ? ("Shares " + shared.join(", ")) : "",
-        forceNote: true,
-      }});
-    }});
-    const open = el("button", {{
-      className: "open-full-link", type: "button", textContent: "Open plan steps",
-    }});
-    open.onclick = event => {{
-      event.preventDefault();
-      event.stopPropagation();
-      navigate("#/plan/" + activeName);
-    }};
-    appendChangesExtra(board, open);
-    const item = (DATA.active_work || []).find(row => row.name === activeName);
-    if (item && item.plan_ref_id) {{
-      const toggleHost = el("div", {{ className: "chip-row" }});
-      toggleHost.appendChild(planToggle(item.plan_ref_id));
-      appendChangesExtra(board, toggleHost);
+    const railItems = impacts.map(impact => ({{
+      kind: "arch",
+      kindLabel: capitalize(impact.action),
+      title: impact.title,
+      href: "#/module/" + impact.id,
+    }})).concat(related.map(relatedSlug => ({{
+      kind: "history",
+      kindLabel: "History",
+      title: timelineTitle(relatedSlug),
+      href: "#/history/" + relatedSlug,
+    }})));
+    fillRelatedRail(board, railItems);
+    fillConnectionPanel(board, impacts.map(impact => ({{
+      title: impact.title,
+      action: impact.action,
+      note: impact.note,
+    }})));
+    highlightDependencyGraph(board, impacts.map(impact => impact.id));
+    setFocusStat("active");
+    if (hint) {{
+      const moduleLabel = impacts.length === 1 ? "module" : "modules";
+      const updateLabel = related.length === 1 ? "related update" : "related updates";
+      hint.textContent = "Focus: " + impacts.length + " " + moduleLabel + " · " + related.length + " " + updateLabel;
     }}
-    if (hint) hint.textContent = "Focused active work — modules stayed left, related updates on the right.";
-  }} else if (slug) {{
-    focusLabel = "history";
+    return;
+  }}
+
+  if (slug) {{
     const impacts = historyImpactRows(slug);
-    const related = relatedHistory(impacts, {{ excludeSlug: slug }});
-    const selectedKey = "history:" + slug;
-    keep.push(selectedKey);
-    moveCardToSlot(board, selectedKey, "hero");
-    const selectedWrap = board.querySelector('.float-card[data-key="' + CSS.escape(selectedKey) + '"]');
-    if (selectedWrap) {{
-      selectedWrap.classList.add("is-selected");
-      placeFocusDot(selectedWrap.querySelector(".history-card"), "history", "selected", true);
-    }}
-    impacts.forEach(impact => {{
-      const key = "arch:" + impact.id;
-      keep.push(key);
-      const wrap = moveCardToSlot(board, key, "connections");
-      if (wrap) {{
-        wrap.classList.add("is-related");
-        const card = wrap.querySelector(".arch-card");
-        if (card) {{
-          card.classList.add(impact.action || "modified");
-          card.appendChild(el("span", {{ className: "impact-tag", textContent: impact.action }}));
-          placeFocusDot(card, "history", impact.action, false);
-        }}
+    const byId = {{}};
+    impacts.forEach(impact => {{ byId[impact.id] = impact; }});
+    const selectedCard = board.querySelector('.history-card[data-slug="' + CSS.escape(slug) + '"]');
+    placeFocusDot(selectedCard, "history", "selected", true);
+    board.querySelectorAll(".arch-card").forEach(card => {{
+      const impact = byId[card.dataset.id];
+      if (impact) {{
+        card.classList.add(impact.action);
+        card.appendChild(el("span", {{ className: "impact-tag", textContent: impact.action }}));
+        placeFocusDot(card, "history", impact.action, false);
+      }} else if (impacts.length) {{
+        card.classList.add("dim");
       }}
-      connectionRows.push({{ title: impact.title, action: impact.action, note: impact.note, forceNote: true }});
     }});
-    related.forEach(relatedSlug => {{
-      const key = "history:" + relatedSlug;
-      keep.push(key);
-      const wrap = moveCardToSlot(board, key, "changes");
-      if (wrap) {{
-        wrap.classList.add("is-related");
-        const card = wrap.querySelector(".history-card");
-        if (card) {{
-          card.classList.add("linked");
-          placeFocusDot(card, "history", "history", false);
-        }}
-      }}
-      const shared = sharedModuleLabels(impacts, relatedSlug);
-      connectionRows.push({{
-        title: timelineTitle(relatedSlug),
-        roleLabel: "Shared module",
-        note: shared.length ? ("Shares " + shared.join(", ")) : "",
-        forceNote: true,
-      }});
+    board.querySelectorAll(".history-card").forEach(card => {{
+      if (card.dataset.slug !== slug && impacts.length) card.classList.add("dim");
     }});
-    const entry = DATA.history_entries[slug];
-    if (entry && entry.plan_ref_id) {{
-      const toggleHost = el("div", {{ className: "chip-row" }});
-      toggleHost.appendChild(planToggle(entry.plan_ref_id));
-      appendChangesExtra(board, toggleHost);
+    board.querySelectorAll(".active-card").forEach(card => {{
+      if (impacts.length) card.classList.add("dim");
+    }});
+    fillRelatedRail(board, impacts.map(impact => ({{
+      kind: "arch",
+      kindLabel: capitalize(impact.action),
+      title: impact.title,
+      href: "#/module/" + impact.id,
+    }})));
+    fillConnectionPanel(board, impacts.map(impact => ({{
+      title: impact.title,
+      action: impact.action,
+      note: impact.note,
+    }})));
+    highlightDependencyGraph(board, impacts.map(impact => impact.id));
+    setFocusStat("history");
+    if (hint) {{
+      const moduleLabel = impacts.length === 1 ? "module" : "modules";
+      hint.textContent = "Focus: " + impacts.length + " " + moduleLabel + " changed by this update";
     }}
-    if (hint) hint.textContent = "Focused update — affected modules left, shared work right.";
-  }} else if (moduleId) {{
-    focusLabel = "module";
+    return;
+  }}
+
+  if (moduleId) {{
     const neighbors = moduleNeighborEdges(moduleId);
+    const neighborIds = neighbors.map(row => row.id);
     const related = historyForArch(moduleId);
-    const activeHits = (DATA.active_work || []).filter(item =>
-      activeImpactRows(item.name).some(impact => impact.id === moduleId)
-    );
-    const selectedKey = "arch:" + moduleId;
-    keep.push(selectedKey);
-    moveCardToSlot(board, selectedKey, "hero");
-    const selectedWrap = board.querySelector('.float-card[data-key="' + CSS.escape(selectedKey) + '"]');
-    if (selectedWrap) {{
-      selectedWrap.classList.add("is-selected");
-      const card = selectedWrap.querySelector(".arch-card");
-      if (card) {{
+    board.querySelectorAll(".arch-card").forEach(card => {{
+      if (card.dataset.id === moduleId) {{
         card.classList.add("selected", "hot");
         placeFocusDot(card, "arch", "selected", true);
+      }} else if (neighborIds.indexOf(card.dataset.id) !== -1) {{
+        const edge = neighbors.find(row => row.id === card.dataset.id);
+        card.classList.add("link");
+        placeFocusDot(card, "arch", (edge && edge.relation) || "link", false);
+      }} else {{
+        card.classList.add("dim");
       }}
-    }}
-    neighbors.forEach(row => {{
-      const key = "arch:" + row.id;
-      keep.push(key);
-      const wrap = moveCardToSlot(board, key, "connections");
-      if (wrap) {{
-        wrap.classList.add("is-related");
-        const card = wrap.querySelector(".arch-card");
-        if (card) {{
-          card.classList.add("link");
-          placeFocusDot(card, "arch", row.relation || "link", false);
-        }}
-      }}
-      connectionRows.push({{
-        title: archTitle(row.id),
-        relation: row.relation,
-        direction: row.direction,
-        note: row.note,
-        forceNote: true,
-      }});
     }});
-    related.forEach(relatedSlug => {{
-      const key = "history:" + relatedSlug;
-      keep.push(key);
-      const wrap = moveCardToSlot(board, key, "changes");
-      if (wrap) {{
-        wrap.classList.add("is-related");
-        const card = wrap.querySelector(".history-card");
-        if (card) {{
-          card.classList.add("linked");
-          placeFocusDot(card, "arch", "history", false);
-        }}
+    board.querySelectorAll(".history-card").forEach(card => {{
+      if (related.indexOf(card.dataset.slug) !== -1) {{
+        card.classList.add("linked");
+        placeFocusDot(card, "arch", "history", false);
+      }} else if (related.length) {{
+        card.classList.add("dim");
       }}
+    }});
+    board.querySelectorAll(".active-card").forEach(card => {{
+      if (related.length) card.classList.add("dim");
+    }});
+    const railItems = [
+      {{
+        kind: "open-full",
+        kindLabel: "Open module details",
+        title: "Open " + archTitle(moduleId),
+        href: "#/arch/" + moduleId,
+      }},
+    ].concat(neighbors.map(row => ({{
+      kind: "arch",
+      kindLabel: relationLabel(row),
+      title: archTitle(row.id),
+      href: "#/module/" + row.id,
+    }}))).concat(related.map(relatedSlug => ({{
+      kind: "history",
+      kindLabel: "History",
+      title: timelineTitle(relatedSlug),
+      href: "#/history/" + relatedSlug,
+    }})));
+    fillRelatedRail(board, railItems);
+    const explain = neighbors.map(row => ({{
+      title: archTitle(row.id),
+      relation: row.relation,
+      direction: row.direction,
+      note: row.note,
+    }})).concat(related.map(relatedSlug => {{
       const entry = DATA.history_entries[relatedSlug] || {{}};
       const impact = (entry.arch_impacts || []).find(item =>
         String(item.ref_id || "").replace(/^arch\\//, "") === moduleId
       );
-      connectionRows.push({{
+      return {{
         title: timelineTitle(relatedSlug),
+        action: "history",
         roleLabel: "Related update",
         note: (impact && impact.note) || "",
-        forceNote: true,
-      }});
-    }});
-    activeHits.forEach(item => {{
-      const key = "active:" + item.name;
-      keep.push(key);
-      const wrap = moveCardToSlot(board, key, "changes");
-      if (wrap) wrap.classList.add("is-related");
-    }});
-    const open = el("button", {{
-      className: "open-full-link", type: "button",
-      textContent: "Open module details",
-    }});
-    open.onclick = event => {{
-      event.preventDefault();
-      event.stopPropagation();
-      navigate("#/arch/" + moduleId);
-    }};
-    appendChangesExtra(board, open);
-    if (hint) hint.textContent = "Focused module — connections stay in Architecture; work stays on the right.";
+      }};
+    }}));
+    fillConnectionPanel(board, explain);
+    highlightDependencyGraph(board, [moduleId].concat(neighborIds));
+    setFocusStat("module");
+    if (hint) {{
+      const moduleLabel = neighbors.length === 1 ? "linked module" : "linked modules";
+      const hitLabel = related.length === 1 ? "history hit" : "history hits";
+      hint.textContent = "Focus: " + neighbors.length + " " + moduleLabel + " · " + related.length + " " + hitLabel;
+    }}
+    return;
   }}
 
-  hideUnrelatedCards(board, keep);
-  board.querySelectorAll(".zone-surface").forEach(surface => {{
-    surface.style.minHeight = "0";
-  }});
-  fillConnectionNotes(board, connectionRows);
-  fillPrSlot(board, collectPrItems(keep.concat(slug ? ["history:" + slug] : [])));
-  setFocusStat(focusLabel);
-  requestAnimationFrame(() => playFlip(board, first));
+  fillRelatedRail(board, []);
+  fillConnectionPanel(board, []);
+  highlightDependencyGraph(board, []);
+  setFocusStat("idle");
+  if (hint) hint.textContent = "Tap a module or update to focus related items.";
 }}
 
 function renderHistoryEntry(root, slug) {{
@@ -2497,6 +1884,11 @@ function umlArrow(label) {{
   return edge;
 }}
 
+function setClearFocusVisible(on) {{
+  const btn = document.getElementById("clearFocus");
+  if (btn) btn.classList.toggle("visible", !!on);
+}}
+
 function moduleStereo(nodeId) {{
   const node = (DATA.architecture.nodes || []).find(n => n.id === nodeId);
   if (!node) return "";
@@ -2541,7 +1933,6 @@ function dependencyGraphRows() {{
       return;
     }}
     if (edge.relation === "used-by") {{
-      // Skip mirror of an existing depends-on edge.
       if (dependsPairs.has(edge.target + "→" + edge.source)) return;
       groups["Used by"].push(edge);
     }}
@@ -2573,6 +1964,9 @@ function renderDependencyGraph() {{
     edges.forEach(edge => {{
       rows += 1;
       const row = el("div", {{ className: "graph-row" }});
+      row.dataset.source = edge.source;
+      row.dataset.target = edge.target;
+      row.dataset.relation = edge.relation;
       row.appendChild(graphModuleBox(edge.source));
       row.appendChild(umlArrow(edge.relation));
       row.appendChild(graphModuleBox(edge.target));
@@ -2593,6 +1987,16 @@ function renderDependencyGraph() {{
     }}));
   }}
   return panel;
+}}
+
+function highlightDependencyGraph(board, keepIds) {{
+  const ids = new Set(keepIds || []);
+  board.querySelectorAll(".graph-row").forEach(row => {{
+    row.classList.remove("is-hot", "is-dim");
+    if (!ids.size) return;
+    const hit = ids.has(row.dataset.source) || ids.has(row.dataset.target);
+    row.classList.add(hit ? "is-hot" : "is-dim");
+  }});
 }}
 
 function renderImpactDiagram(step, stepId) {{
@@ -2806,26 +2210,17 @@ function renderNotFound(root) {{
   ]));
 }}
 
-function isBoardRoute(parts) {{
-  if (!parts.length) return true;
-  return parts[0] === "history" || parts[0] === "active" || parts[0] === "module";
-}}
-
 function route() {{
   const app = document.getElementById("app");
-  const {{ parts }} = parseRoute();
-  if (isBoardRoute(parts)) {{
-    if (!parts.length) {{ renderBoard(app, ""); return; }}
-    if (parts[0] === "history" && parts[1]) {{ renderBoard(app, decodeURIComponent(parts[1])); return; }}
-    if (parts[0] === "active" && parts[1]) {{ renderBoard(app, "", decodeURIComponent(parts[1])); return; }}
-    if (parts[0] === "module" && parts[1]) {{
-      renderBoard(app, "", "", decodeURIComponent(parts.slice(1).join("/"))); return;
-    }}
-  }}
-  BOARD = null;
   app.innerHTML = "";
   setFocusStat("idle");
-  setClearFocusVisible(false);
+  const {{ parts }} = parseRoute();
+  if (!parts.length) {{ renderBoard(app, ""); return; }}
+  if (parts[0] === "history" && parts[1]) {{ renderBoard(app, decodeURIComponent(parts[1])); return; }}
+  if (parts[0] === "active" && parts[1]) {{ renderBoard(app, "", decodeURIComponent(parts[1])); return; }}
+  if (parts[0] === "module" && parts[1]) {{
+    renderBoard(app, "", "", decodeURIComponent(parts.slice(1).join("/"))); return;
+  }}
   if (parts[0] === "plan" && parts[1]) {{ renderPlan(app, parts[1]); return; }}
   if (parts[0] === "step" && parts[1] && parts[2]) {{ renderStep(app, parts[1], parts[2]); return; }}
   if (parts[0] === "arch" && parts[1]) {{
@@ -2835,6 +2230,11 @@ function route() {{
     renderFile(app, parts.slice(1).join("--")); return;
   }}
   renderNotFound(app);
+}}
+
+function isBoardRoute(parts) {{
+  if (!parts.length) return true;
+  return parts[0] === "history" || parts[0] === "active" || parts[0] === "module";
 }}
 
 document.getElementById("clearFocus").onclick = () => navigate("#/");
