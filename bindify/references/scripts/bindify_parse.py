@@ -747,6 +747,18 @@ def parse_yaml_frontmatter(text: str) -> tuple[dict[str, Any], str]:
     return data, text[end + 5 :]
 
 
+MISSING_ARCH_NOTE_RE = re.compile(
+    r"`?missing\s*[—-]\s*fill at log-pr`?",
+    re.IGNORECASE,
+)
+
+
+def clean_arch_note(note: str) -> str:
+    """Drop packaging placeholders so overview can treat the note as missing."""
+    text = MISSING_ARCH_NOTE_RE.sub("", note or "")
+    return re.sub(r"\s{2,}", " ", text).strip(" .")
+
+
 def yaml_wiki_targets(value: Any) -> list[str]:
     values = value if isinstance(value, list) else [value]
     targets: list[str] = []
@@ -758,6 +770,29 @@ def yaml_wiki_targets(value: Any) -> list[str]:
         if not links:
             targets.append(str(item).strip())
     return [target for target in targets if target]
+
+
+def yaml_arch_impacts(value: Any) -> list[tuple[str, str]]:
+    """Parse history-card YAML impact rows: optional `[[target]] — note`."""
+    values = value if isinstance(value, list) else [value]
+    rows: list[tuple[str, str]] = []
+    for item in values:
+        if not item:
+            continue
+        text = str(item).strip()
+        note = ""
+        if " — " in text:
+            text, note = text.split(" — ", 1)
+            note = clean_arch_note(note)
+        links = wiki_links(text)
+        if links:
+            for target, _ in links:
+                rows.append((target, note))
+        else:
+            target = text.strip()
+            if target:
+                rows.append((target, note))
+    return rows
 
 
 def history_card_body(body: str) -> list[str]:
@@ -909,10 +944,10 @@ def parse_history_card(path: Path, index: RefIndex, yaml: dict[str, Any], body: 
     paragraphs = history_card_body(body)
     arch_impacts: list[dict[str, Any]] = []
     for action in ("touches", "modified", "created"):
-        for target in yaml_wiki_targets(yaml.get(action, [])):
+        for target, note in yaml_arch_impacts(yaml.get(action, [])):
             ref = index.get_arch(target, path)
             if ref:
-                arch_impacts.append({"action": action, "ref_id": ref.id, "note": ""})
+                arch_impacts.append({"action": action, "ref_id": ref.id, "note": note})
 
     plan_targets = yaml_wiki_targets(yaml.get("plan", ""))
     updates_targets = yaml_wiki_targets(yaml.get("updates", ""))
@@ -1220,7 +1255,7 @@ def plan_step_notes(
             if action not in rank:
                 continue
             prev = best.get(link["ref_id"])
-            note = (link.get("note") or "").strip()
+            note = clean_arch_note(link.get("note") or "")
             if not prev or rank[action] > rank[prev["action"]]:
                 best[link["ref_id"]] = {
                     "action": action,
@@ -1245,6 +1280,7 @@ def fill_history_impacts_from_steps(
         step_best = plan_step_notes(entry, step_views, index)
         if entry.get("arch_impacts"):
             for impact in entry["arch_impacts"]:
+                impact["note"] = clean_arch_note(impact.get("note") or "")
                 if impact.get("note"):
                     continue
                 match = step_best.get(impact.get("ref_id", ""))
@@ -1252,8 +1288,13 @@ def fill_history_impacts_from_steps(
                     impact["note"] = match["note"]
                     impact["note_source"] = "plan steps"
             continue
-        entry["arch_impacts"] = list(step_best.values())
-        if step_best:
+        cleaned = []
+        for item in step_best.values():
+            row = dict(item)
+            row["note"] = clean_arch_note(row.get("note") or "")
+            cleaned.append(row)
+        entry["arch_impacts"] = cleaned
+        if cleaned:
             entry["arch_impacts_source"] = "plan steps"
 
 
