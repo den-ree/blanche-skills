@@ -1492,7 +1492,8 @@ function relationLabel(item) {{
 }}
 
 function connectionNoteText(note) {{
-  const text = String(note || "").trim();
+  let text = String(note || "").trim();
+  text = text.replace(/`?missing\\s*[—-]\\s*fill at log-pr`?/gi, "").replace(/\\s{{2,}}/g, " ").trim().replace(/[. ]+$/, "");
   if (text) return {{ text, missing: false }};
   return {{ text: "No explanation was recorded.", missing: true }};
 }}

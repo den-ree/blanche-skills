@@ -38,7 +38,7 @@ def main() -> None:
     by_ref = {item["ref_id"]: item for item in modern["arch_impacts"]}
     assert by_ref["arch/modules/app-shell"]["note"] == "panel explains shell relationships"
     assert by_ref["arch/modules/auth-service"]["note"] == (
-        "dependency note reused when history note missing"
+        "explicit history note wins over plan steps"
     )
 
     legacy = data["history_entries"]["sparse-content"]

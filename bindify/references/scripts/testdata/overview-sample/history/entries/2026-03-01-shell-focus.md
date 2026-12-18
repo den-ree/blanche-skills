@@ -10,7 +10,7 @@ merge: ""
 plan: "[[development/features/demo/plans/modern-plan/brief.md]]"
 updates: "[[development/features/demo/plans/modern-plan/updates.md]]"
 touches:
-  - "[[architecture/modules/auth-service]]"
+  - "[[architecture/modules/auth-service]] — explicit history note wins over plan steps"
 modified:
   - "[[architecture/modules/app-shell]]"
 created: []

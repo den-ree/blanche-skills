@@ -130,7 +130,7 @@ merge: ""
 plan: "[[plan]]"
 updates: "[[updates]]"
 touches:
-  - "[[object-id]]"
+  - "[[object-id]] — optional one-line why this object matters"
 modified: []
 created: []
 ---
@@ -142,7 +142,7 @@ Two or three sentences.
 Touches [[object-id|Object Name]].
 ```
 
-Properties are the contract for Obsidian / agents. The body is what humans read.
+Properties are the contract for Obsidian / agents. The body is what humans read. Optional ` — note` suffixes on `touches` / `modified` / `created` rows feed the overview connection panel; without them the overview reuses matching plan-step Architecture notes when present.
 
 ---
 
