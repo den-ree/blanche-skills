@@ -141,32 +141,35 @@ a { color: var(--arch); }
 }
 .focus-edge-label {
   position: absolute; z-index: 2; transform: translate(-50%, -50%);
-  max-width: 10.5rem; padding: .2rem .5rem .22rem;
-  background: #fff; border: 1px solid var(--frame); border-radius: 10px;
-  font-size: .66rem; font-weight: 650; color: var(--text); text-align: center;
+  max-width: 8rem; padding: .16rem .48rem .18rem;
+  background: #fff; border: 1px solid var(--frame); border-radius: 999px;
+  font-size: .66rem; font-weight: 650; color: var(--muted); text-align: center;
   pointer-events: none; line-height: 1.25; box-shadow: 0 0 0 4px var(--surface-2);
+  text-transform: lowercase;
 }
-.focus-edge-note {
-  display: block; margin-top: .12rem; font-size: .62rem; font-weight: 450; color: var(--muted);
-}
-.focus-edge-note.is-missing { font-style: italic; }
+.focus-diagram .map-edges path.tone-touched { stroke: #b45309; }
+.focus-diagram .map-edges path.tone-modified { stroke: var(--arch); }
+.focus-diagram .map-edges path.tone-created { stroke: var(--select); }
+.focus-edge-label.tone-touched { color: #b45309; border-color: #fdba74; background: #fff7ed; }
+.focus-edge-label.tone-modified { color: var(--arch); border-color: #93c5fd; background: var(--arch-soft); }
+.focus-edge-label.tone-created { color: var(--select); border-color: #86efac; background: var(--select-soft); }
 .focus-cols {
   position: relative; z-index: 3;
   display: grid; justify-content: center; align-items: center;
-  gap: 1.8rem 12.5rem;
+  gap: 1.6rem 5.5rem;
 }
 .focus-cols.cols-3 {
-  grid-template-columns: minmax(150px, 210px) minmax(170px, 230px) minmax(150px, 210px);
+  grid-template-columns: minmax(170px, 250px) minmax(180px, 260px) minmax(170px, 250px);
 }
 .focus-cols.cols-2 {
-  grid-template-columns: minmax(180px, 240px) minmax(180px, 240px);
+  grid-template-columns: minmax(190px, 270px) minmax(190px, 270px);
 }
 .focus-col { display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
 .focus-col.center { align-items: center; }
 .focus-node {
   appearance: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
   position: relative; z-index: 3;
-  width: 100%; max-width: 220px; padding: .5rem .6rem .45rem;
+  width: 100%; max-width: 260px; padding: .55rem .65rem .5rem;
   background: #fff; border: 1px solid var(--frame); border-radius: var(--radius-sm);
 }
 .focus-node.is-selected {
@@ -178,8 +181,8 @@ a { color: var(--arch); }
 .focus-node.kind-active.is-selected {
   border-color: var(--active); background: var(--active-soft);
 }
-.focus-node-kind { display: block; font-size: .66rem; color: var(--muted-2); }
-.focus-node-name { display: block; margin-top: .12rem; font-size: .9rem; font-weight: 650; line-height: 1.25; }
+.focus-node-name { display: block; font-size: .9rem; font-weight: 650; line-height: 1.25; }
+.focus-node-note { display: block; margin-top: .28rem; font-size: .74rem; font-weight: 450; color: var(--muted); line-height: 1.35; }
 .focus-empty { margin: .7rem 0 0; font-size: .8rem; color: var(--muted); }
 @media (max-width: 900px) {
   .focus-cols, .focus-cols.cols-2, .focus-cols.cols-3 { grid-template-columns: 1fr; gap: 3.2rem; }
@@ -1521,6 +1524,23 @@ function connectionNoteText(note) {
   return { text: "No explanation was recorded.", missing: true };
 }
 
+function recordedNote(note) {
+  const parsed = connectionNoteText(note);
+  return parsed.missing ? "" : parsed.text;
+}
+
+function edgeTone(item) {
+  const action = String((item && (item.action || item.relation)) || "").toLowerCase();
+  if (action === "touches" || action === "touched") return "touched";
+  if (action === "modified") return "modified";
+  if (action === "created") return "created";
+  return "";
+}
+
+function edgeWord(item) {
+  return relationLabel(item).toLowerCase();
+}
+
 function capitalize(text) {
   text = String(text || "");
   return text ? text[0].toUpperCase() + text.slice(1) : text;
@@ -1778,8 +1798,10 @@ function focusNode(model) {
     type: "button",
   });
   btn.dataset.focusKey = focusKey(model.kind, model.id);
-  btn.appendChild(el("span", { className: "focus-node-kind", textContent: model.kindLabel }));
   btn.appendChild(el("span", { className: "focus-node-name", textContent: model.title }));
+  if (model.note) {
+    btn.appendChild(el("span", { className: "focus-node-note", textContent: model.note }));
+  }
   btn.onclick = event => {
     event.preventDefault();
     event.stopPropagation();
@@ -1793,39 +1815,31 @@ function focusModelForModule(moduleId, neighbors, related) {
     kind: "arch",
     id: row.id,
     title: archTitle(row.id),
-    kindLabel: relationLabel(row),
+    note: recordedNote(row.note),
     href: "#/module/" + row.id,
   }));
   const right = related.map(slug => ({
     kind: "history",
     id: slug,
     title: timelineTitle(slug),
-    kindLabel: "History",
     href: "#/history/" + slug,
   }));
   const edges = neighbors.map(row => ({
     from: focusKey("arch", moduleId),
     to: focusKey("arch", row.id),
-    label: relationLabel(row),
-    note: row.note || "",
-  })).concat(related.map(slug => {
-    const entry = DATA.history_entries[slug] || {};
-    const impact = (entry.arch_impacts || []).find(item =>
-      String(item.ref_id || "").replace(/^arch\//, "") === moduleId
-    );
-    return {
-      from: focusKey("history", slug),
-      to: focusKey("arch", moduleId),
-      label: "Related update",
-      note: (impact && impact.note) || "",
-    };
-  }));
+    label: edgeWord(row),
+    tone: edgeTone(row),
+  })).concat(related.map(slug => ({
+    from: focusKey("history", slug),
+    to: focusKey("arch", moduleId),
+    label: "related update",
+    tone: "",
+  })));
   return {
     selected: {
       kind: "arch",
       id: moduleId,
       title: archTitle(moduleId),
-      kindLabel: "Module",
       href: "#/arch/" + moduleId,
       selected: true,
     },
@@ -1840,33 +1854,31 @@ function focusModelForUpdate(kind, id, title, href, impacts, related) {
     kind: "arch",
     id: impact.id,
     title: impact.title,
-    kindLabel: relationLabel(impact),
+    note: recordedNote(impact.note),
     href: "#/module/" + impact.id,
   }));
   const left = (related || []).map(slug => ({
     kind: "history",
     id: slug,
     title: timelineTitle(slug),
-    kindLabel: "History",
     href: "#/history/" + slug,
   }));
   const edges = impacts.map(impact => ({
     from: focusKey(kind, id),
     to: focusKey("arch", impact.id),
-    label: relationLabel(impact),
-    note: impact.note || "",
+    label: edgeWord(impact),
+    tone: edgeTone(impact),
   })).concat((related || []).map(slug => ({
     from: focusKey(kind, id),
     to: focusKey("history", slug),
-    label: "Related update",
-    note: "",
+    label: "related update",
+    tone: "",
   })));
   return {
     selected: {
       kind,
       id,
       title,
-      kindLabel: kind === "active" ? "Active work" : "History",
       href,
       selected: true,
     },
@@ -1948,16 +1960,12 @@ function layoutFocusEdges(board) {
     const target = root.querySelector('[data-focus-key="' + CSS.escape(edge.to) + '"]');
     if (!source || !target) return;
     const geom = edgePath(nodeRect(box, source), nodeRect(box, target));
-    svg.appendChild(svgEl("path", { d: geom.d }));
-    const label = el("div", { className: "focus-edge-label" });
+    const toneClass = edge.tone ? " tone-" + edge.tone : "";
+    svg.appendChild(svgEl("path", { d: geom.d, className: edge.tone ? "tone-" + edge.tone : "" }));
+    const label = el("div", { className: "focus-edge-label" + toneClass });
     label.style.left = geom.mx + "px";
     label.style.top = geom.my + "px";
-    label.appendChild(document.createTextNode(edge.label || "Related"));
-    const note = connectionNoteText(edge.note);
-    label.appendChild(el("span", {
-      className: "focus-edge-note" + (note.missing ? " is-missing" : ""),
-      textContent: note.text,
-    }));
+    label.appendChild(document.createTextNode(edge.label || "related"));
     root.appendChild(label);
   });
 }
