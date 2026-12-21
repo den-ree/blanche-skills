@@ -805,8 +805,15 @@ def history_card_body(body: str) -> list[str]:
         if text:
             paragraphs.append(text)
 
+    in_fence = False
     for line in body.splitlines():
         stripped = line.strip()
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            flush()
+            continue
+        if in_fence:
+            continue
         if re.match(r"^(Touches|Modified|Created)\b", stripped):
             flush()
             continue

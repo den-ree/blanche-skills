@@ -7,7 +7,7 @@ description: Use when the user references wip-docs/, .bindify/, bindify commands
 
 Filesystem protocol for AI agents on software work. Active plan docs live in `wip-docs/<feature>/<plan>/` at the project root. The tracking repo (`.bindify/` or `bindify/`) holds architecture, migrated plans, and `history/`.
 
-Load command and template files from this skill's `references/` on demand. Layout detail: `references/docs/layout.md`. Pipeline diagrams: `references/docs/workflow.md`. Roles and triggers: `references/docs/roles-triggers-and-handoffs.md`.
+Load command and template files from this skill's `references/` on demand. Layout detail: `references/docs/layout.md`. Pipeline diagrams: `references/docs/workflow.md`. Nested change diagrams live in markdown `## Diagram` fences (`layout.md`). Roles and triggers: `references/docs/roles-triggers-and-handoffs.md`.
 
 ## Three path layers
 
@@ -74,7 +74,8 @@ Project defaults for executor/reviewer live in tracking `project/profile.md` (**
 - Chat is caveman; artifacts stay normal prose. Plan/build with ponytail (`references/docs/working-style.md`).
 - Agent PRs use a project-configured GitHub App so the human can approve: `gh pr create` via `github_app_token.py` (legacy alias `blanche_gh_token.py`). Commit `--author` uses the project override when set, otherwise the existing git identity. Missing App credentials → stop; never open agent PRs as the human approver. See `references/docs/github-app.md`.
 - After `publish-plan`, the orchestrator returns the handoff and stops. It does not poll and does not implement unless the human explicitly asks for local execute (`iterate-planning-mode`).
-- `update-links` runs at `generate-verify` and at migration (plus history/hotfix/architecture writes) — not after every WIP write.
+- `update-links` runs at `generate-verify` and at migration (plus history/hotfix/architecture writes) — not after every WIP write. Leave mermaid fences unchanged.
+- Nested mermaid diagrams: plan + coordinator at `save-agent-plan`; history card + `architecture/_map.md` overlay at `generate-history-summary`; map rewrite at `scan-architecture`. Do not rewrite diagrams after each `updates.md` step. Do not write tracking `_map.md` from WIP.
 
 ## Two responsibilities
 
@@ -93,7 +94,7 @@ Project defaults for executor/reviewer live in tracking `project/profile.md` (**
 - `references/docs/working-style.md` — clarify, caveman, ponytail
 - `references/docs/workflow.md` — branch stack visuals, roles
 - `references/docs/roles-triggers-and-handoffs.md` — orchestrator / executor / reviewer contract
-- `references/docs/layout.md` — folder trees
+- `references/docs/layout.md` — folder trees and nested diagram homes
 - `references/docs/github-app.md` — App token setup (Blanche aliases still work)
 - `references/commands/<name>.md` — load before invoking
 - `references/templates/<name>.md` — when creating artifacts

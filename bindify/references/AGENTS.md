@@ -28,8 +28,9 @@ Defaults live in tracking `project/profile.md` → **Agents**.
 2. Feature/fix question before a brief → `investigate`
 3. `wip-docs/<feature>/<plan>/` for the branch you are on, plus sibling plan folders under that feature
 4. Tracking `project/profile.md` + `project/environment.md`
-5. Tracking `architecture/_map.md` when reasoning about impact
+5. Tracking `architecture/_map.md` when reasoning about impact (read the `## Diagram` fence plus object edges)
 6. Skill `references/docs/workflow.md` when branch or link graph is unclear
+7. Plan `## Diagram` and feature coordinator `## Diagram` when a step needs the change slice
 
 ## Cloud & Linux agents (macOS/iOS codebases)
 

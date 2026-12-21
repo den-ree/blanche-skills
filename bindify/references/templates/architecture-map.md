@@ -44,11 +44,31 @@ _Every architecture object, grouped by type. `scan-architecture` keeps this inde
 
 ---
 
+## Diagram
+
+Bigger picture. Generate from object **Depends on** / **Used by** / **Standards & patterns** edges.
+Overlay `created` / `modified` / `touches` from history cards onto object labels. Rewrite this fence
+after `scan-architecture` and after `generate-history-summary`. See `references/docs/layout.md`.
+
+```mermaid
+flowchart TB
+  subgraph ui ["ui"]
+    ui_shell["<ui-shell>"]
+  end
+  subgraph domain ["domain"]
+    domain_core["<domain-core>"]
+  end
+  ui_shell --> domain_core
+```
+
+---
+
 ## Conventions
 
 - One object = one file. Filenames are the object `id`.
 - Edges are derived from `[[wiki-links]]` in **Depends on**, **Used by**, and **Standards & patterns**.
 - Object **Responsibility** is stable; `scan-architecture fill` only appends to **Change log** and adds edges.
+- The `## Diagram` fence is generated from those edges plus history-card link lists. Do not hand-draw a second graph.
 
 ---
 

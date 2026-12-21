@@ -36,6 +36,7 @@ Required in every entry (never empty):
 3. Append to `wip-docs/<feature-slug>/<plan-slug>/updates.md` (create with feature overview header if missing — include Category / Feature / Plan)
 4. Do not rewrite past entries
 5. Do not run `update-links` or `scan-architecture` here
+6. Do not rewrite `plan.md`, coordinator, history, or `architecture/_map.md` diagrams. Those refresh at plan save and at history-card write, not after each step
 
 ## Output Format
 

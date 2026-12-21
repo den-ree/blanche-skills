@@ -88,6 +88,29 @@ sequenceDiagram
 
 ---
 
+## Nested change diagrams
+
+Each plan is its own change map and a slice of the architecture picture. History cards write that outcome back onto the bigger picture. Detail and refresh points: `layout.md`.
+
+```mermaid
+flowchart TB
+  map["_map.md bigger picture"]
+  coord["coordinator.md feature slice"]
+  plan["plan.md plan + steps"]
+  hist["history card outcome"]
+  map --> coord
+  coord --> plan
+  hist --> map
+  plan -->|"shared object ids"| map
+```
+
+- `save-agent-plan` writes the plan diagram and refreshes the feature coordinator diagram. It does not write tracking `_map.md`.
+- `generate-history-summary` writes the card diagram and regenerates the `_map.md` overlay from architecture edges plus all history cards.
+- `scan-architecture` rewrites the map diagram from object edges after bootstrap or fill.
+- `updates.md` stays append-only evidence. Diagrams are not rewritten after each step.
+
+---
+
 ## Markdown link graph
 
 Use inline `[[wiki-links]]` and a `## Related` section on non-history files. Run `update-links` at `generate-verify` and at migration (not after every write).

@@ -17,3 +17,10 @@ created: []
 # Docs cleanup
 
 Housekeeping docs with no architecture impact.
+
+## Diagram
+
+```mermaid
+flowchart LR
+  docs_cleanup["Docs cleanup"]
+```
