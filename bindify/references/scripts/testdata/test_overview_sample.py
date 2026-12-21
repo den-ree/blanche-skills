@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from bindify_parse import scan_bindify  # noqa: E402
+from overview import render_html  # noqa: E402
 
 
 def edge_note(edges, source, target, relation=None):
@@ -73,6 +74,16 @@ def main() -> None:
     assert not data["history_entries"]["docs-cleanup"].get("arch_impacts")
     assert "flowchart" not in " ".join(modern["body"])
     assert "flowchart" not in " ".join(data["history_entries"]["docs-cleanup"]["body"])
+
+    html = render_html(data)
+    assert "focus-dot" not in html
+    assert "impact-tag" not in html
+    assert "related-rail" not in html
+    assert "Why they’re connected" not in html
+    assert "map-surface" in html
+    assert "focus-diagram" in html
+    assert "function renderArchitectureMap" in html
+    assert "function renderFocusDiagram" in html
 
     print("overview sample assertions passed")
     print(f"  nodes={len(data['architecture']['nodes'])} edges={len(edges)}")
