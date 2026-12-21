@@ -158,18 +158,18 @@ a {{ color: var(--arch); }}
 }}
 .focus-edge-label {{
   position: absolute; z-index: 2; transform: translate(-50%, -50%);
-  max-width: 8rem; padding: .16rem .48rem .18rem;
-  background: #fff; border: 1px solid var(--frame); border-radius: 999px;
-  font-size: .66rem; font-weight: 650; color: var(--muted); text-align: center;
-  pointer-events: none; line-height: 1.25; box-shadow: 0 0 0 4px var(--surface-2);
+  max-width: 8rem; padding: 0 .28rem;
+  background: var(--surface-2); border: 0; border-radius: 0;
+  font-size: .7rem; font-weight: 650; color: var(--muted); text-align: center;
+  pointer-events: none; line-height: 1.25;
   text-transform: lowercase;
 }}
 .focus-diagram .map-edges path.tone-touched {{ stroke: #b45309; }}
 .focus-diagram .map-edges path.tone-modified {{ stroke: var(--arch); }}
 .focus-diagram .map-edges path.tone-created {{ stroke: var(--select); }}
-.focus-edge-label.tone-touched {{ color: #b45309; border-color: #fdba74; background: #fff7ed; }}
-.focus-edge-label.tone-modified {{ color: var(--arch); border-color: #93c5fd; background: var(--arch-soft); }}
-.focus-edge-label.tone-created {{ color: var(--select); border-color: #86efac; background: var(--select-soft); }}
+.focus-edge-label.tone-touched {{ color: #b45309; }}
+.focus-edge-label.tone-modified {{ color: var(--arch); }}
+.focus-edge-label.tone-created {{ color: var(--select); }}
 .focus-cols {{
   position: relative; z-index: 3;
   display: grid; justify-content: center; align-items: center;
@@ -200,6 +200,9 @@ a {{ color: var(--arch); }}
 }}
 .focus-node-name {{ display: block; font-size: .9rem; font-weight: 650; line-height: 1.25; }}
 .focus-node-note {{ display: block; margin-top: .28rem; font-size: .74rem; font-weight: 450; color: var(--muted); line-height: 1.35; }}
+.focus-node-note.tone-touched {{ color: #b45309; }}
+.focus-node-note.tone-modified {{ color: var(--arch); }}
+.focus-node-note.tone-created {{ color: var(--select); }}
 .focus-empty {{ margin: .7rem 0 0; font-size: .8rem; color: var(--muted); }}
 @media (max-width: 900px) {{
   .focus-cols, .focus-cols.cols-2, .focus-cols.cols-3 {{ grid-template-columns: 1fr; gap: 3.2rem; }}
@@ -1817,7 +1820,10 @@ function focusNode(model) {{
   btn.dataset.focusKey = focusKey(model.kind, model.id);
   btn.appendChild(el("span", {{ className: "focus-node-name", textContent: model.title }}));
   if (model.note) {{
-    btn.appendChild(el("span", {{ className: "focus-node-note", textContent: model.note }}));
+    btn.appendChild(el("span", {{
+      className: "focus-node-note" + (model.tone ? " tone-" + model.tone : ""),
+      textContent: model.note,
+    }}));
   }}
   btn.onclick = event => {{
     event.preventDefault();
@@ -1872,6 +1878,7 @@ function focusModelForUpdate(kind, id, title, href, impacts, related) {{
     id: impact.id,
     title: impact.title,
     note: recordedNote(impact.note),
+    tone: edgeTone(impact),
     href: "#/module/" + impact.id,
   }}));
   const left = (related || []).map(slug => ({{
