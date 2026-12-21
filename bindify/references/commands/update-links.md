@@ -58,6 +58,7 @@ Works for:
 5. Preserve manual edits
    - Do not rewrite body sections unrelated to linking
    - Do not remove manually added links unless broken
+   - Leave fenced ` ```mermaid ` blocks unchanged. Do not add wiki-links, rewrite node ids, or reflow the fence. Still normalize `[[wiki-links]]` outside the fence, including on the same file
 
 6. Save updates
    - Update only files needing link changes
@@ -77,6 +78,7 @@ For each `history/entries/*.md`:
 5. Do **not** add a `## Related` section. Do **not** insert path rows into the body.
 6. Leave `pr` / `merge` as plain URL strings in properties (not wikilinks).
 7. After migration, if `plan` / `updates` still point at `wip-docs/`, rewrite them to the durable `development/...` destinations (see `log-pr`).
+8. Leave the card `## Diagram` mermaid fence unchanged. Diagram refresh belongs to `generate-history-summary`.
 
 ---
 
@@ -95,6 +97,7 @@ For each `history/entries/*.md`:
 - Never alter execution logs or checklist content except link markup
 - Never remove historical entries from `updates.md` or `hotfixes.md`
 - Never add `## Related` path lists to history cards
+- Never rewrite mermaid fences
 - If target file is ambiguous, stop and ask
 
 ---
@@ -104,4 +107,5 @@ For each `history/entries/*.md`:
 - All changed plan/WIP files contain valid wiki-links where needed
 - Every updated non-history file has a `## Related` section
 - History cards keep property link lists and body aliases on the same targets, with no `## Related` dump
+- Mermaid fences are byte-identical after the link pass
 - Cross-file navigation is consistent and non-duplicative for active WIP, tracking plans, and history

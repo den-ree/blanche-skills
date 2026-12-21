@@ -82,6 +82,7 @@ Read `references/docs/working-style.md` first. Chat is caveman. Code comments an
 
 2. Read the plan step; validate schema.
    - Re-read sibling plan folders under `wip-docs/<feature-slug>/` and `## Nearby work`.
+   - Read this plan's `## Diagram` and the feature coordinator `## Diagram` as the change slice. Do not rewrite those fences. Execution state goes to `updates.md`.
    - If this step would change an area a sibling doc says it owns, stop and ask. Do not widen the step.
 
 3. If `test-failure.log` exists at repo root, read it first; compiler/test errors take priority.

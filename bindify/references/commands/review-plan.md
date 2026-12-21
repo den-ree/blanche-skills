@@ -134,16 +134,17 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md`, the c
      ```
    - Do not reset or force-push the fixes branch.
    - If that branch already contains `**Origin:** review-plan` steps that are not on the reviewed head, do not append those defects again. Open the draft if it is still missing, then stop.
-   - On the fixes head only, append new steps at the end of `## Execution Steps` (before `## Related` when that section exists).
+   - On the fixes head only, append new steps at the end of `## Execution Steps` (before `## Diagram` when that section exists, else before `## Related`).
    - Number from the next free `Step-###`. Never renumber or rewrite earlier steps.
    - One step per distinct defect. Each step is the minimum fix and must include `Goal`, `Inputs/Dependencies`, `Implementation Tasks`, `Expected Outputs`, and `Done Criteria`.
    - `Goal` names the missed criterion. `Inputs/Dependencies` cites the plan step or brief criterion it repairs.
    - Add `**Origin:** review-plan` on each new step.
+   - After appending, rewrite `plan.md` `## Diagram` so the new steps appear in the plan subgraph. Do not change earlier step sections. Follow `references/docs/layout.md`.
    - Do not edit `updates.md` or `verify.md` here. The executor writes those while implementing the new steps.
    - Run `update-links` for `wip-docs/`.
 
 7. Commit and push the fixes branch
-   - Stage the `plan.md` append only (plus link updates inside `wip-docs/` if `update-links` changed them)
+   - Stage the `plan.md` append and rewritten `## Diagram` (plus link updates inside `wip-docs/` if `update-links` changed them)
    - Use profile commit-author override when set. Never change git config:
      ```bash
      git commit --author="<Name> <email>" -m "$(cat <<'EOF'

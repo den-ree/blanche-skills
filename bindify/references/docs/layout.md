@@ -50,6 +50,30 @@ A later plan reads the other plan folders under the same feature. Those docs are
 
 Packaging (`publish-bindify-pr`) copies one plan folder to `development/<category>/<feature>/plans/<plan>/`, merges the feature coordinator, opens the tracking PR with logs/history, then deletes that plan folder on the **existing** product PR (and bumps the submodule gitlink when applicable). The feature folder, including `coordinator.md`, goes away only when no plan folders remain. Sibling plan folders stay.
 
+## Nested diagrams
+
+Diagrams live in markdown as one `## Diagram` mermaid fence per file. Markdown stays the source of truth. Shared node ids: architecture object ids (`app-shell`) and plan/step ids (`modern-plan`, `Step-001`). Wiki-links stay outside the fence. Obsidian mermaid does not follow `[[wiki-links]]`.
+
+| Home | File | What it shows | Refresh when |
+|---|---|---|---|
+| Bigger picture | tracking `architecture/_map.md` | Object edges, with history-card `created` / `modified` / `touches` overlaid on labels | `scan-architecture` bootstrap/fill, and `generate-history-summary` |
+| Feature slice | `wip-docs/<feature>/coordinator.md` (later the migrated coordinator) | This feature's plans and the architecture objects those plans name | `save-agent-plan` (and `coordinate-updates` when the Plans table changes) |
+| Plan + steps | `plan.md` | One subgraph for the plan, a node per step, edges from each step to the architecture objects that step will change | `save-agent-plan`. `review-plan` rewrites the fence after appending fix steps. Executors do not rewrite it during apply |
+| History outcome | `history/entries/<date>-<slug>.md` | That card's YAML `touches` / `modified` / `created` lists | `generate-history-summary` |
+
+`save-agent-plan` does **not** write tracking `architecture/_map.md`. Active work stays in `wip-docs/` until packaging. History cards may start at draft PR, so the map overlay can move before migration.
+
+Do not rewrite diagrams after each `updates.md` step. Step evidence stays in the log until the history card synthesizes it.
+
+### Mermaid rules
+
+- Flowchart only. No `click` handlers. No `style` / `classDef` directives.
+- Mermaid node ids use underscores: `app-shell` → `app_shell`, `Step-001` → `Step_001`. Labels keep the real ids: `app_shell["app-shell"]`.
+- Quote labels that contain spaces, colons, or other special characters.
+- Draw map edges from object files. Draw the overlay from history-card YAML, not from a second hand-drawn graph.
+- If architecture is missing, still draw the step sequence and flag `missing`. Do not invent objects.
+- `update-links` leaves mermaid fences unchanged and still normalizes wiki-links outside them.
+
 ## Tracking tree
 
 ```

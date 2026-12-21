@@ -88,6 +88,7 @@ Naming guidance for entry files:
    - After the sentences, list architecture connections as aliased wikilinks only, matching the property lists:
      - `Touches [[session-store|Session store]].`
      - `Modified [[…|…]].` / `Created [[…|…]].` when applicable.
+   - After the connection sentences, write `## Diagram` with one mermaid fence from the same `touches` / `modified` / `created` lists as the YAML properties. Empty lists still get the outcome node. Follow `references/docs/layout.md` mermaid rules. Shared object ids with `architecture/_map.md`.
    - No status block, no path rows, no Evidence section, no `## Related` dump. Step evidence stays in `updates.md`.
 
 5. **Write or refresh properties.**
@@ -107,9 +108,14 @@ Naming guidance for entry files:
    - Omit empty sections, or leave them with no bullets. Never put path rows or status words in the line body.
 
 7. **Refresh links.**
-   - Run `update-links` for tracking `history/` (history-card rules: sync properties with body aliases; do not add `## Related`).
+   - Run `update-links` for tracking `history/` (history-card rules: sync properties with body aliases; do not add `## Related`). Leave the mermaid fence unchanged.
 
-8. **Rebuild the overview.**
+8. **Refresh the architecture map diagram.**
+   - Rewrite tracking `architecture/_map.md` `## Diagram` from object **Depends on** / **Used by** / **Standards & patterns** edges.
+   - Overlay every history card's `touches` / `modified` / `created` lists onto object labels (`app-shell · modified`). Strongest action wins when several cards name the same object: `created`, then `modified`, then `touches`.
+   - If `_map.md` is missing, skip the overlay and continue. Do not invent architecture objects here.
+
+9. **Rebuild the overview.**
    - Run `regenerate-overview` with `OPEN` false.
    - The dashboard is written to `<tracking-root>/overview.html` from the history cards and architecture graph just written.
 
@@ -140,6 +146,15 @@ created: []
 Two or three sentences.
 
 Touches [[object-id|Object Name]].
+
+## Diagram
+
+```mermaid
+flowchart LR
+  feature_plan["Short Outcome Title"]
+  object_id["object-id"]
+  feature_plan -->|touches| object_id
+```
 ```
 
 Properties are the contract for Obsidian / agents. The body is what humans read. Optional ` — note` suffixes on `touches` / `modified` / `created` rows feed the overview connection panel; without them the overview reuses matching plan-step Architecture notes when present.
@@ -177,6 +192,7 @@ Do not copy the card body into the index. Do not list plan/updates paths.
 - **`merged` means the plan PR merged into its base**, not feature → `main`.
 - **No path dumps in the body or index.** Paths belong in properties (`plan`, `updates`, `pr`, `merge`) or stay in `updates.md`.
 - **No `## Related` on history cards.** Properties + aliased body links are the graph edges.
+- **The card `## Diagram` matches the YAML link lists.** Do not invent extra architecture objects.
 - **Repo-relative / vault-relative targets only.** No absolute paths in markdown.
 
 ---
@@ -189,6 +205,8 @@ Do not copy the card body into the index. Do not list plan/updates paths.
 - `pr-open` / `merged` cards synthesize outcomes and fill architecture link roles; `in-progress` cards use brief intent and may leave those lists empty; `abandoned` cards state the reason.
 - Property link lists and body aliases target the same objects.
 - The card does not contain a status block, path rows, Evidence section, or `## Related` dump.
+- The card has a `## Diagram` mermaid fence drawn from the same architecture link lists as YAML.
+- Tracking `architecture/_map.md` `## Diagram` was regenerated from object edges plus all history-card overlays, when `_map.md` exists.
 - `<tracking-root>/overview.html` was regenerated after the card and index write.
 
 ---
@@ -203,3 +221,4 @@ Do not copy the card body into the index. Do not list plan/updates paths.
 - `[[references/commands/log-pr.md]]`
 - `[[references/commands/update-links.md]]`
 - `[[references/commands/regenerate-overview.md]]`
+- `[[references/docs/layout.md]]`

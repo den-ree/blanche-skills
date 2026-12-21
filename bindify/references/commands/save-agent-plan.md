@@ -72,8 +72,10 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md` stays 
    - If the approved proposal is heavier than an earlier rung and the human was not shown that rung, stop and ask once. If they approved after seeing it, follow the approval
    - Prototype-First: for interactive UI features, `Step-001` is a full-flow UI prototype using static/mock state; set `**Checkpoint:** human` on Prototype steps
    - Each step must include: `Step ID`, `Goal`, `Inputs/Dependencies`, `Implementation Tasks`, `Expected Outputs`, `Done Criteria` (and `Checkpoint` when set)
+   - Each step includes `**Architecture:**` bullets (`created` / `modified` / `touches` plus a wiki-link) when the proposal or brief names modules. If architecture is missing, write `missing` and keep the step. Do not invent objects
    - Include explicit Scope / Out of scope and Risks/Assumptions
    - Add `## Nearby work`: one bullet per sibling plan, with its repo-relative path and the areas its docs say will change. Steps stay off those areas, or say how they account for them. Omit the section when there are no siblings
+   - Add `## Diagram` with one mermaid fence: a subgraph for this plan, one node per step, and edges from each step to the architecture object ids that step names. Follow `references/docs/layout.md` mermaid rules. If a step has no Architecture targets, still draw the step sequence
 
 5. Save as markdown
    - Create `wip-docs/` if needed
@@ -81,6 +83,8 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md` stays 
    - Save to `wip-docs/<feature-slug>/<plan-slug>/plan.md`
    - Include header metadata: `Category`, `Feature`, `Plan`
    - Keep content plain markdown only
+   - Refresh `wip-docs/<feature-slug>/coordinator.md` `## Diagram`: list every plan folder under that feature and the architecture objects those plans name. Create the coordinator from the template if it is missing. Do not rewrite session log entries
+   - Do **not** write tracking `architecture/_map.md` from WIP
 
 6. Link maintenance
    - Do not run `update-links` here; that runs at `generate-verify` and at migration
@@ -96,6 +100,7 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md` stays 
 - Do not execute implementation work in this command
 - Do not modify `updates.md` or `verify.md`
 - Do not write the plan into the Bindify tracking submodule yet
+- Do not write tracking `architecture/_map.md` from this command
 - Do not create `plan-v*.md` fallbacks
 - If proposal approval state is missing or invalid, stop and ask
 
@@ -109,3 +114,7 @@ Read `references/docs/working-style.md` first. Chat is caveman. `plan.md` stays 
 - Done Criteria match proposal Done when lines (typed prefixes preserved)
 - Prototype steps carry `Checkpoint: human`
 - Contains `Context`, Scope, Out of scope, and Risks/Assumptions
+- Steps that name modules carry `Architecture` bullets, or `missing` when architecture is absent
+- `plan.md` has a `## Diagram` mermaid fence of its steps and architecture slice
+- Feature `coordinator.md` `## Diagram` lists this plan on the feature slice
+- Tracking `architecture/_map.md` was not written

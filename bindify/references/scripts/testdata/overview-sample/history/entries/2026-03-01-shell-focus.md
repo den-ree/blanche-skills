@@ -19,3 +19,14 @@ created: []
 # Shell focus connections
 
 Matched dots and recorded relationship notes under the architecture grid.
+
+## Diagram
+
+```mermaid
+flowchart LR
+  demo_modern_plan["Shell focus connections"]
+  app_shell["app-shell"]
+  auth_service["auth-service"]
+  demo_modern_plan -->|modified| app_shell
+  demo_modern_plan -->|touches| auth_service
+```

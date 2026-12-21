@@ -56,7 +56,8 @@ Run once per product.
 4. Create the seed `standard` / `pattern` objects the codebase clearly follows.
 5. Wire **Depends on** / **Used by** edges only where the relationship is obvious.
 6. Set each object's **status** honestly (`stable` vs `evolving`).
-7. Run `update-links`.
+7. Rewrite `architecture/_map.md` `## Diagram` from object edges. Overlay history-card actions when cards already exist. Follow `references/docs/layout.md` mermaid rules.
+8. Run `update-links`. Leave the mermaid fence unchanged.
 
 Bootstrap output should be small. If you have more than ~12 objects, you are decomposing too early.
 
@@ -76,7 +77,8 @@ Run whenever a change references architecture that is missing or has shifted (us
      the plan/PR, and add any new edges to **Depends on** / **Used by** / **Standards & patterns**.
 3. Keep `architecture/_map.md`'s **Top-level objects** index in sync — add new objects under the right type.
 4. Maintain reciprocity: if A now depends-on B, ensure B lists A under **Used by**.
-5. Run `update-links`.
+5. Rewrite `architecture/_map.md` `## Diagram` from the updated object edges. Keep any history-card overlay already on the map, then refresh overlay labels from current history cards.
+6. Run `update-links`. Leave the mermaid fence unchanged.
 
 ---
 
@@ -95,9 +97,9 @@ Run whenever a change references architecture that is missing or has shifted (us
 
 ## Acceptance criteria
 
-- `bootstrap`: `_map.md` + a small, correct set of objects exist; edges resolve.
+- `bootstrap`: `_map.md` + a small, correct set of objects exist; edges resolve; `_map.md` has a `## Diagram` fence generated from those edges.
 - `fill`: every object the source change referenced now exists; existing objects gained change-log lines and
-  edges but kept their responsibilities; `_map.md` index updated.
+  edges but kept their responsibilities; `_map.md` index updated; `_map.md` `## Diagram` rewritten from the updated edges.
 
 ---
 

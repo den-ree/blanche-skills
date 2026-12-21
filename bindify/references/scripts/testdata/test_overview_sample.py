@@ -71,6 +71,8 @@ def main() -> None:
     assert data["refs"][modern_pr]["external"] is True
     assert "docs-cleanup" in data["history_entries"]
     assert not data["history_entries"]["docs-cleanup"].get("arch_impacts")
+    assert "flowchart" not in " ".join(modern["body"])
+    assert "flowchart" not in " ".join(data["history_entries"]["docs-cleanup"]["body"])
 
     print("overview sample assertions passed")
     print(f"  nodes={len(data['architecture']['nodes'])} edges={len(edges)}")

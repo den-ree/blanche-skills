@@ -25,6 +25,22 @@ Written from the human's perspective — not a spec, just the honest reason._
 
 ---
 
+## Diagram
+
+Feature slice: this feature's plans and the architecture objects those plans name. Rewrite from sibling `plan.md` Architecture bullets. Shared object ids with each plan diagram and tracking `architecture/_map.md`. See `references/docs/layout.md`.
+
+```mermaid
+flowchart TB
+  subgraph feature_slug ["<feature-name>"]
+    plan_slug["<plan-name>"]
+    other_plan["<other-plan-name>"]
+  end
+  object_id["<object-id>"]
+  plan_slug -->|modified| object_id
+```
+
+---
+
 ## Session log
 
 Each entry below is a summary of one human–AI dialogue session.

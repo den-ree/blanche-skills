@@ -39,6 +39,7 @@ Run this when `wip-docs/<feature-slug>/coordinator.md` does not exist yet.
 4. Fill **Intent** — what this feature is and why. Use only what the user stated. If intention or necessity was never answered, ask (see `references/docs/working-style.md`) and stop before writing. Chat is caveman; `coordinator.md` stays normal prose.
 5. Write the first session log entry (see [Session entry format](#session-entry-format) below)
 6. If a `brief.md` or `proposal.md` was created this session, add it to the **Plans** table with status `proposed`
+7. Write `## Diagram` from the Plans table and any sibling `plan.md` Architecture bullets. Follow `references/docs/layout.md`. If no plan names architecture objects yet, still draw the feature and its plan nodes
 
 ---
 
@@ -52,6 +53,7 @@ Run this when `wip-docs/<feature-slug>/coordinator.md` already exists.
 4. Prepend it at the top of the session log section (newest first)
 5. Update the **Plans** table if any plan status changed this session
 6. Update the top-level **Status** field if the feature moved to `paused` or `done`
+7. If the Plans table or a sibling plan's Architecture targets changed, rewrite `## Diagram` from those plans. Do not rewrite session log entries. Do not write tracking `architecture/_map.md`
 
 **Never rewrite or remove existing session entries.** Append only.
 
