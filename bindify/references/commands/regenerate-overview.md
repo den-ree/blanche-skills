@@ -1,6 +1,6 @@
 # Command: regenerate-overview
 
-Build the history dashboard from the tracking vault. Idle view shows Architecture and Active/History side by side, with a **Dependencies & connections** graph underneath. Selecting a card highlights related modules and updates in place (unrelated cards dim, nothing is hidden or rearranged). **Clear focus**, Escape, or Back clears the focus.
+Build the history dashboard from the tracking vault. Idle view shows Architecture and Active/History side by side, with a compact **Connections** map underneath. Selecting a module or update collapses unrelated cards and opens a focused connection diagram in that same strip. **Clear focus**, Escape, or Back restores the idle map.
 
 ---
 
@@ -56,10 +56,10 @@ The page embeds no absolute paths. Paths in its data are relative to the trackin
 
 ### Board layout and focus
 
-- Idle layout keeps **Architecture** on the left (modules grouped by layer bands) and **Active work / History** on the right (timeline order). Under both sits a full-width **Dependencies & connections** graph (depends-on / follows / used-by rows) plus a **Why they’re connected** panel when focused.
-- Selecting a card **highlights** related modules and updates in place with focus dots; unrelated cards **dim** but stay visible. Cards do not rearrange into dashboard slots and are not hidden.
-- Module focus highlights neighbor edges in the dependency graph. History and active-work focus highlight impacted modules and related updates. Deep links to `#/module/…`, `#/history/…`, and `#/active/…` open that focus. **Clear focus**, Escape, and Back return to idle.
-- Module detail, plan, and step pages stay separate routes.
+- Idle layout keeps **Architecture** on the left (modules grouped by layer bands) and **Active work / History** on the right (timeline order). Under both sits a full-width **Connections** map: the same layer bands, architecture nodes, and drawn depends-on / follows edges. Reciprocal used-by duplicates are omitted. Hover still previews a module’s dependencies.
+- Selecting a module, history entry, or active-work card collapses unrelated modules and updates out of the way. The selected item stays, and the bottom strip swaps to a focused diagram of that item, its neighbors or impacted modules, related history, labeled edges (`depends on`, `modified`, `touches`), and notes on the edges. There are no corner focus dots, impact-tag pills, Related rail, or separate “Why they’re connected” list.
+- Empty connections keep the selected node and one line that no links were recorded. Deep links to `#/module/…`, `#/history/…`, and `#/active/…` open that focus. **Clear focus**, Escape, and Back reverse the motion and restore the idle map. `prefers-reduced-motion: reduce` skips the motion and swaps instantly.
+- Cards that stay keep their place. The left/right panes do not rearrange into a new dashboard. Module detail, plan, and step pages stay separate routes.
 
 ### Plan → steps → detail
 
